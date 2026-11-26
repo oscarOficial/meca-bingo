@@ -16,12 +16,12 @@
 
   // ICE states and a count of local candidate types; the candidate string itself holds IPs.
   // addEventListener only: PeerJS uses the on* properties.
-  // onBlocked, at most once: ICE failed, dropped before ever connecting, or not open after 15 s.
+  // onBlocked, at most once: ICE failed, dropped before ever connecting, or not open 15 s after the
+  // other side's offer/answer arrived. A wrong code or offline host never answers: not blocked.
   function watchIce(c, onBlocked) {
-    let done = false, up = false;
+    let done = false, up = false, tm = 0;
     const blocked = () => { if (!done) { done = true; clearTimeout(tm); onBlocked(); } };
-    const tm = setTimeout(blocked, 15000);
-    c.on('open', () => clearTimeout(tm)); c.on('close', () => clearTimeout(tm));
+    c.on('open', () => clearTimeout(tm)); c.on('close', () => { done = true; clearTimeout(tm); });
     const pc = c.peerConnection; if (!pc) return;
     const n = { host: 0, srflx: 0, relay: 0, prflx: 0 };
     pc.addEventListener('icecandidate', e => { const t = e.candidate && / typ (\w+)/.exec(e.candidate.candidate || ''); if (t) n[t[1]] = (n[t[1]] || 0) + 1; });
@@ -32,6 +32,7 @@
       if (st === 'connected' || st === 'completed') up = true;
       if (st === 'failed' || (st === 'disconnected' && !up)) blocked();
     });
+    pc.addEventListener('signalingstatechange', () => { if (pc.remoteDescription && !tm && !up) tm = setTimeout(blocked, 15000); });
     pc.addEventListener('icegatheringstatechange', () => {
       log('ice gathering: ' + pc.iceGatheringState);
       if (pc.iceGatheringState === 'complete') log('candidates: host ' + n.host + ', srflx ' + n.srflx + ', relay ' + n.relay + (n.prflx ? ', prflx ' + n.prflx : ''));
