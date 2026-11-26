@@ -320,6 +320,26 @@ def run():
                       return { off, w: Math.round(q('#callBtn').width) }; })()""")
                     check(f'player card {tag} ({dev}): prize and card number in the header row', not r['off'], ', '.join(r['off']) + ' outside it')
                     check(f'player card {tag} ({dev}): call button 56–64px wide', 56 <= r['w'] <= 64, f"{r['w']}px")
+            if tag == 'us':
+                # the browser or network blocks the connection (faked): tips on the card, a toast on the host
+                # (in the us pass: its 5x5 card shows in phone portrait, the 3x9 one asks to turn the phone)
+                player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.4)
+                player.evaluate("NET.fake('blocked')"); time.sleep(0.4)
+                check('player blocked: tips box shown with 4 tips', player.is_visible('#blocked') and player.locator('#blocked li').count() == 4, f"visible={player.is_visible('#blocked')} tips={player.locator('#blocked li').count()}")
+                shot(player, 'player-blocked-phone'); page_checks(player, 'player blocked (phone)', card=True)
+                r = player.evaluate("(() => { const r = document.getElementById('blocked').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
+                check('player blocked (phone): tips box inside the screen width', r[0] >= 0 and r[1] <= r[2] + 0.5, str(r))
+                tb = host.evaluate("[document.getElementById('toast').classList.contains('on'), document.getElementById('toast').innerText.trim(), I18N.get(document.documentElement.lang).playerBlocked]")
+                check('host: toast says a player could not connect', tb[0] and tb[1] == tb[2], str(tb[:2]))
+                shot(host, 'host-player-blocked')
+                player.evaluate("NET.fake('open')"); time.sleep(0.4)
+                check('player: tips box hidden once the connection opens', not player.is_visible('#blocked'))
+                # no card yet (still connecting): a game nobody hosts keeps the player on the message screen
+                joinp = ctx.new_page(); joinp.set_viewport_size({'width': 375, 'height': 740})
+                joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); time.sleep(0.6)
+                joinp.evaluate("NET.fake('blocked')"); time.sleep(0.3)
+                check('player blocked (connecting): tips box shown on the message screen', joinp.is_visible('#msg') and joinp.is_visible('#blocked'))
+                shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
             if tag == 'es':
                 # host game screen with a played song and a valid call shown
                 host.click('#unlock'); host.click('#todo .song >> nth=0'); time.sleep(1.4)
