@@ -150,7 +150,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] UX check: each run writes its own report folder → task/ux-check-each-run-writes-its-own-report
     Dos UX checks arrancados a la vez se pisan: los dos borran las capturas de `ux-report/` y uno se cae.
     Note: `tools/ux/ux_check.py:21` (`OUT`) and the clean-up near line 171. Let `UX_OUT=<dir>` choose the folder (default `ux-report/`, so CI and docs don't change), and make the clean-up tolerate a file that is already gone. Update AGENTS.md § Validation (ask the human: AGENTS.md).
-- [ ] UX check: photo moment step waits for the photo instead
+- [x] UX check: photo moment step waits for the photo instead → task/ux-check-photo-moment-step-waits-for-the
     Con la máquina cargada el UX check local se cae en `host.click('#moment')`: el clic se agota a los 30 s porque la foto ya se está yendo.
     Note: `tools/ux/ux_check.py` around lines 391–393: after playing a song it does `time.sleep(1.4)`, then checks `#moment` is visible and clicks it, then `time.sleep(0.9)`. Wait for `#moment` to be shown (the `settle()` helper) before the check and the screenshot, and click it while it is still up (or close it another way that doesn't depend on its fade timer); after the click, wait for it to be gone. Fails on develop 38e702b too. Found by the UX_OUT task.
 - [ ] UX check: quick mode for one area
