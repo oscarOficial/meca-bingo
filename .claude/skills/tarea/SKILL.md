@@ -1,6 +1,6 @@
 ---
 name: tarea
-description: Run the next task from factory/backlog.md through spec → build → review on its own branch and worktree, then ask the human whether to merge it into main. Use only when the user types /tarea.
+description: Run the next task from factory/backlog.md through spec → build → review on its own branch and worktree, then ask the human whether to merge it into develop. Use only when the user types /tarea.
 disable-model-invocation: true
 argument-hint: "[number of an unchecked item | words from its title]"
 ---
@@ -9,7 +9,8 @@ argument-hint: "[number of an unchecked item | words from its title]"
 
 You are the orchestrator of the Meca Bingo task factory (`factory/README.md`). You run the loop
 from this session, start the three roles as subagents (`spec-writer`, `builder`, `reviewer`),
-check their results yourself, and stop for the human before anything reaches `main`.
+check their results yourself, and stop for the human before anything reaches `develop`.
+`main` is production and only moves by a pull request `develop → main`; never touch it here.
 You never write code yourself in this loop, never push, and never merge without the human's yes.
 
 Arguments: `$ARGUMENTS`
@@ -20,9 +21,9 @@ Keep the app's task list with one step per phase (pick, spec, build, review roun
 
 Run in the main checkout:
 
-- `git cat-file -e main:AGENTS.md` and `git cat-file -e main:.claude/agents/builder.md`. If either
-  fails, stop: the factory files must be committed on `main` first, because worktrees are cut
-  from `main`.
+- `git cat-file -e develop:AGENTS.md` and `git cat-file -e develop:.claude/agents/builder.md`. If
+  either fails, stop: the factory files must be committed on `develop` first, because worktrees
+  are cut from `develop`.
 - `git status --porcelain -- factory/backlog.md` is empty (a backlog edited but not committed
   won't be what the task branch sees; ask the human to commit it, or go on if they say so).
 
@@ -41,7 +42,7 @@ Its **id** is the title in kebab-case: lowercase ASCII, accents removed, `a-z0-9
 
 - Job folder: `<repo>/factory/jobs/<id>/`
 - Worktree: `<repo>/.worktrees/<id>/`
-- Branch: `task/<id>`, Base: `main`
+- Branch: `task/<id>`, Base: `develop`
 
 If the job folder already exists, this is a **resume**: skip to the first phase whose output is
 missing or stale (no `spec.md` → 3; Questions without `answers.md` → 3; no `build.md`, or the last
@@ -51,7 +52,7 @@ last review `PASS` → 6). Tell the human you are resuming and from where.
 Otherwise create them:
 
 ```bash
-git worktree add .worktrees/<id> -b task/<id> main
+git worktree add .worktrees/<id> -b task/<id> develop
 mkdir -p factory/jobs/<id>
 ```
 
@@ -83,7 +84,7 @@ N is 1 the first time, then one more than the last `round-*` folder. Start the `
 Job folder: <abs job folder>
 Worktree: <abs worktree>
 Branch: task/<id>
-Base: main
+Base: develop
 Round: <N>
 [From round 2:] Address the findings in <abs job folder>/round-<N-1>/review.md.
 ```
@@ -99,7 +100,7 @@ the `## Blocked` section; on their answer, add it to `answers.md` and build agai
 Job folder: <abs job folder>
 Worktree: <abs worktree>
 Branch: task/<id>
-Base: main
+Base: develop
 Round: <N>
 Write <abs job folder>/round-<N>/review.md.
 ```
@@ -131,8 +132,8 @@ If a gate fails, stop and tell the human exactly what happened. Don't fix it you
 
 Collect:
 
-- `git log --oneline main..task/<id>` and `git diff --stat main...task/<id>`.
-- Paths in `git diff --name-only main...task/<id>` that are in AGENTS.md § "Ask the human before
+- `git log --oneline develop..task/<id>` and `git diff --stat develop...task/<id>`.
+- Paths in `git diff --name-only develop...task/<id>` that are in AGENTS.md § "Ask the human before
   touching".
 - Criteria in `build.md` that are `[manual]` or `not verified`.
 - The Notes of the last review.
@@ -143,9 +144,9 @@ manual/unverified criteria and review Notes worth acting on. Mention the screens
 `<worktree>/ux-report/` if the change is visible, and that they can try it from the worktree with
 `npx wrangler dev`.
 
-Then ask one question: merge into `main`, ask for changes, or leave it for later.
+Then ask one question: merge into `develop`, ask for changes, or leave it for later.
 
-- **Merge** (only on the human's yes). In the main checkout, which must be on `main` with no
+- **Merge** (only on the human's yes). In the main checkout, which must be on `develop` with no
   uncommitted changes to tracked files:
   ```bash
   git merge --no-ff task/<id> -m "Merge task/<id>: <title>"
@@ -157,8 +158,9 @@ Then ask one question: merge into `main`, ask for changes, or leave it for later
   git worktree remove .worktrees/<id>
   git branch -d task/<id>
   ```
-  The job folder stays (gitignored) for reference. **Don't push**: say that pushing `main`
-  deploys, and push only if the human asks in this conversation.
+  The job folder stays (gitignored) for reference. **Don't push** unless the human asks in this
+  conversation. Pushing `develop` doesn't deploy; publishing is a pull request `develop → main`
+  that the human opens and merges once CI passes.
 - **Changes**: write the human's words to `answers.md` (append, with a heading for this round) and
   go back to 4 with the next round number. In the builder's message, replace the round-2 line
   with: `Address the human's latest request at the end of <abs job folder>/answers.md.`

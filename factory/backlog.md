@@ -141,6 +141,18 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] UX check waits for the host scripts instead of a fixed pause → task/ux-check-waits-for-the-host-scripts
     El UX check falla a veces con `ReferenceError: Events is not defined` y pasa al repetirlo; también ha fallado en `main`.
     Note: `tools/ux/ux_check.py:151` reloads the host page and sleeps 0.6 s, then line 153 calls `Events.inDates(...)`. On a busy machine the scripts aren't loaded yet. Wait for them (e.g. `page.wait_for_function("window.Events && window.FX")`) here and in the other fixed `time.sleep` waits after a navigation. Found by the sign-in detection review (it failed 3 of 4 runs).
+- [ ] UX check gives the same result on any day of the year
+    El UX check falla todo diciembre en cualquier rama: el evento de Navidad está "en temporada" (1 dic – 6 ene) y se aplica solo, así que 3 checks normales fallan y con `EVENT=test` sale "christmas" en vez de "test".
+    Note: `Events.suggested()` (`public/js/events.js:18`) uses `new Date()`, and an in-season event wins over the saved one. In the check, pin the date (e.g. Playwright `page.clock` / an init script that fixes `Date` to a day outside every event) so that with no `EVENT=` no event is on, and `EVENT=<id>` always gets exactly that event. No change to the game itself. Found by the task/ux-check-waits-for-the-host-scripts build and review. Do first: CI on `develop` and on pull requests to `main` is red until this is fixed.
+- [ ] UX check: click-then-pause checks wait for the result instead
+    Dos checks fallan a veces con la máquina cargada: `landing /<lang>/ (desktop): language menu closes, arrow back` y `host (desktop): open event list inside the screen, arrow turned`.
+    Note: they click and then `time.sleep(0.1–0.4)` before checking (`tools/ux/ux_check.py` around lines 109–125, 219, 255–263). Wait for the state the check reads (e.g. `details[open]` gone, the arrow's transform) with `page.wait_for_function`, like the `ready()` helper does after a page load. Found by the same task.
+- [ ] UX check: each run writes its own report folder
+    Dos UX checks arrancados a la vez se pisan: los dos borran las capturas de `ux-report/` y uno se cae.
+    Note: `tools/ux/ux_check.py:21` (`OUT`) and the clean-up near line 171. Let `UX_OUT=<dir>` choose the folder (default `ux-report/`, so CI and docs don't change), and make the clean-up tolerate a file that is already gone. Update AGENTS.md § Validation (ask the human: AGENTS.md).
+- [ ] UX check: quick mode for one area
+    Un modo rápido del UX check para las tareas: solo la parte que toca la tarea.
+    Note: tasks now run the check once with the default skin; CI runs every skin on `develop` and on pull requests to `main`. Add `UX_ONLY=host|player|landing` (default: everything) that skips the other sections and their checks, and say in the report which sections ran. Then mention it in AGENTS.md § Validation and the builder role (ask the human: AGENTS.md, `.claude/`).
 - [ ] Extension build doesn't rewrite the download zips in a task
     `python tools/build_extension.py` reescribe los `public/download/*.zip` en cada ejecución, aunque nada haya cambiado, y cada tarea tiene que restaurarlos con `git checkout -- public/download`.
     Note: `tools/build_extension.py:98-118` always writes the zips. The zips are release files (AGENTS.md: "Only the release workflow"). Option: write them only with a flag (e.g. `--zip`) that the release workflow passes, and keep `dist/` for local builds; or make the zips reproducible (fixed timestamps and file order) so an unchanged build leaves git clean. The release workflow is in `.github/`: ask the human before changing it.

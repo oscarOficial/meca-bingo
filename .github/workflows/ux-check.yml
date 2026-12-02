@@ -1,22 +1,24 @@
 name: UX check
 
-# Every push plays a small game in a headless browser, takes screenshots on phone,
-# tablet and desktop, and checks the layout (no sideways scroll, song names fit and are
-# readable, buttons big enough, call button not covering the card...).
-# Screenshots and report: the run's "ux-report" artifact.
+# Every push to develop or main, and every pull request (develop → main is how a release
+# reaches production), plays a small game in a headless browser for every skin, takes
+# screenshots on phone, tablet and desktop, and checks the layout (no sideways scroll, song
+# names fit and are readable, buttons big enough, call button not covering the card...).
+# Tasks only run it once with the default skin; this is the full check.
+# Screenshots and report: the run's "ux-report-<skin>" artifacts.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 jobs:
-  ux:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: node tests/patterns.test.js
       - name: Landing pages are up to date
         run: python3 tools/site/build_site.py --check
       - name: Skins are built and valid
@@ -25,13 +27,28 @@ jobs:
         run: python3 tools/site/build_events.py --check
       - name: SEO checks
         run: python3 tools/site/seo_check.py | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Run UX checks
+
+  ux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        skin: [dance-floor, classic, street-party, flamenco-fair, board-game]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Run UX checks (${{ matrix.skin }})
+        env: { SKIN: '${{ matrix.skin }}' }
         run: python3 tools/ux/ux_check.py
       - name: Add report to the run summary
         if: always()
-        run: cat ux-report/report.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "## ${{ matrix.skin }}" >> "$GITHUB_STEP_SUMMARY"
+          cat ux-report/report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ux-report
+          name: ux-report-${{ matrix.skin }}
           path: ux-report/
