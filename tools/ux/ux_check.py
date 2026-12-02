@@ -12,13 +12,15 @@ Exit code 1 if a check fails, so CI marks the commit.
     EVENT=test python3 tools/ux/ux_check.py   # with a special event on; meant for hidden or out-of-season events
                                               # (the saved choice only holds while no shown event is in season)
     UX_PORT=8098 python3 tools/ux/ux_check.py # another port, e.g. to run two checks at once
+    UX_OUT=/tmp/ux2 UX_PORT=8098 python3 tools/ux/ux_check.py  # and its own report folder, so the
+                                              # two runs don't delete each other's screenshots
 """
 import datetime, functools, http.server, json, os, sys, threading, time
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, 'ux-report')
+OUT = os.path.abspath(os.environ['UX_OUT']) if os.environ.get('UX_OUT') else os.path.join(ROOT, 'ux-report')
 SONGS = open(os.path.join(os.path.dirname(__file__), 'songs.txt'), encoding='utf-8').read()
 PORT = int(os.environ.get('UX_PORT', 8099))
 EVENT = os.environ.get('EVENT')
@@ -200,7 +202,9 @@ def ready(page, cond=READY):
 def run():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
-        if f.endswith('.png'): os.remove(os.path.join(OUT, f))
+        if f.endswith('.png'):
+            try: os.remove(os.path.join(OUT, f))
+            except FileNotFoundError: pass  # another run sharing the folder removed it first
     class Quiet(http.server.SimpleHTTPRequestHandler):
         protocol_version = 'HTTP/1.1'  # keep-alive: a new connection per file times out under load
         def log_message(self, *a): pass
