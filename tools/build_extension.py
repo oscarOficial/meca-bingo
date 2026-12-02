@@ -4,11 +4,12 @@
     python3 tools/build_extension.py
 
 Writes dist/<browser>/ folders and public/download/meca-bingo-sync-<browser>.zip
+(the zips only when their contents change, so an unchanged build leaves git clean)
   chrome  - Chrome, Edge, Brave, Opera (service worker background)
   firefox - Firefox 128+ (event page background, gecko id)
   safari  - input for Apple's converter / Safari Web Extension Packager
 """
-import json, os, re, shutil, zipfile
+import io, json, os, re, shutil, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'extension')
@@ -97,11 +98,22 @@ def build(browser):
     json.dump(manifest_for(browser), open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8'), indent=2)
     z = os.path.join(ROOT, 'public', 'download', f'meca-bingo-sync-{browser}.zip')
     os.makedirs(os.path.dirname(z), exist_ok=True)
-    with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
         for d, _, fs in os.walk(out):
             for f in fs:
                 p = os.path.join(d, f); zf.write(p, os.path.relpath(p, out))
+    if os.path.exists(z) and zip_entries(z) == zip_entries(buf):
+        print(browser, 'unchanged'); return
+    open(z, 'wb').write(buf.getvalue())
     print(browser, '->', os.path.relpath(z, ROOT))
+
+def zip_entries(z):
+    # compare contents, not zip bytes (timestamps and zlib output differ between runs and machines),
+    # and text without CRLF: a Windows checkout has CRLF sources, the committed zips (CI) have LF
+    with zipfile.ZipFile(z) as zf:
+        return {n: zf.read(n).replace(b'\r\n', b'\n') if n.endswith(('.js', '.json', '.html')) else zf.read(n)
+                for n in zf.namelist()}
 
 if __name__ == '__main__':
     import argparse
@@ -115,4 +127,6 @@ if __name__ == '__main__':
     for b in ('chrome', 'firefox', 'safari'):
         build(b)
     # keep the old download name working (Chrome build)
-    shutil.copy(os.path.join(ROOT, 'public/download/meca-bingo-sync-chrome.zip'), os.path.join(ROOT, 'public/download/meca-bingo-sync.zip'))
+    src, dst = (os.path.join(ROOT, 'public/download', n) for n in ('meca-bingo-sync-chrome.zip', 'meca-bingo-sync.zip'))
+    if not os.path.exists(dst) or open(src, 'rb').read() != open(dst, 'rb').read():
+        shutil.copy(src, dst)
