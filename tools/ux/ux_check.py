@@ -101,6 +101,9 @@ EVENT_OPEN = """(() => { const m = document.getElementById('eventMenu'), p = doc
   return m.open && !['none', '0deg', ''].includes(r) && !m.getAnimations({subtree: true}).length && p.left >= 0 && p.right <= innerWidth; })()"""
 
 VISIBLE = "!!document.getElementById('%s')?.getClientRects().length"
+# photo moment shown, not fading, entry animations done (the photo's slow zoom `kb` runs for the whole moment)
+MOMENT_UP = """(() => { const m = document.getElementById('moment');
+  return m.classList.contains('on') && !m.classList.contains('out') && m.getAnimations({subtree: true}).every(a => a.animationName === 'kb' || a.playState === 'finished'); })()"""
 
 def settle(page, cond, timeout=3000):
     """Wait until a JS condition holds (an animation ended, a menu closed); the check reports it if not."""
@@ -388,9 +391,12 @@ def run():
                 shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
             if tag == 'es':
                 # host game screen with a played song and a valid call shown
-                host.click('#unlock'); host.click('#todo .song >> nth=0'); time.sleep(1.4)
+                host.click('#unlock'); host.click('#todo .song >> nth=0'); settle(host, MOMENT_UP)
                 shot(host, 'host-photo-moment-desktop'); check('host: photo moment shows after a new song', host.is_visible('#moment'))
-                host.click('#moment'); time.sleep(0.9)
+                # click while it is still up: on a slow machine its own timer may already be fading it
+                try: host.click('#moment', timeout=3000)
+                except PWTimeout: pass
+                settle(host, "!document.getElementById('moment').classList.contains('on')")
                 for dev in ('desktop', 'tablet', 'phone-portrait'):
                     w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
                     shot(host, f'host-game-{dev}', full=True); page_checks(host, f'host game ({dev})')
