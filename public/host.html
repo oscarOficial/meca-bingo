@@ -123,8 +123,19 @@
 .fold summary{cursor:pointer;font-weight:700;min-height:28px}
 .fold[open] summary{margin-bottom:12px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.createbar{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--page) 40%);z-index:4}
-.createbar .btn{width:100%}
+.createbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:10px;padding:12px max(16px,calc(50% - 414px)) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--page) 40%)}
+.createbar .btn.big{flex:1}
+/* setup steps: numbered dots, the current one with its name (all names on wider screens) */
+.stepper{display:flex;align-items:center;list-style:none;margin:0 0 14px}
+.stepper li{display:flex;align-items:center;flex:1 1 auto}.stepper li:last-child{flex:0 1 auto}.stepper li:has([aria-current]){min-width:0}   /* only the current name gives way */
+.stepper li:not(:last-child)::after{content:'';flex:1;min-width:6px;height:2px;margin:0 4px;background:var(--border);border-radius:2px}
+.stepper button{display:flex;align-items:center;gap:8px;min-width:44px;min-height:44px;padding:4px 10px 4px 6px;border:0;border-radius:999px;background:none;color:var(--text-muted);font:700 14px var(--font-body);cursor:pointer}
+.stepper button:disabled{cursor:default}
+.stepper .sn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--border);background:var(--surface-2);font:800 14px var(--font-display);color:var(--text-muted)}
+.stepper .sl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stepper .done .sn{border-color:var(--selected);color:var(--text-accent)}
+.stepper [aria-current=step]{color:var(--text)}.stepper [aria-current=step] .sn{background:var(--selected);border-color:var(--selected);color:var(--on-selected)}
+@media (max-width:620px){.stepper button:not([aria-current]) .sl{display:none}.stepper button:not([aria-current]){padding:4px 6px}.stepper button{gap:6px;padding-left:4px}.stepper li:not(:last-child)::after{min-width:4px;margin:0 2px}}
 /* prize editor sheet */
 .sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:#000a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .sheet.on{display:flex}
@@ -167,7 +178,13 @@
 
   <!-- ============ SETUP ============ -->
   <section id="setup">
-    <!-- step 1: only the playlist -->
+    <nav id="stepNav"><ol class="stepper" id="stepper">
+      <li><button type="button" data-go="1"><span class="sn">1</span><span class="sl"></span></button></li>
+      <li><button type="button" data-go="2"><span class="sn">2</span><span class="sl"></span></button></li>
+      <li><button type="button" data-go="3"><span class="sn">3</span><span class="sl"></span></button></li>
+      <li><button type="button" data-go="4"><span class="sn">4</span><span class="sl"></span></button></li>
+    </ol></nav>
+    <!-- step 1 before a playlist: only the paste box -->
     <div id="step1" class="pastebox">
       <h2 id="tPasteTitle"></h2>
       <p class="mut" id="tPasteSub"></p>
@@ -180,66 +197,74 @@
       </details>
     </div>
 
-    <!-- step 2: the game settings -->
+    <!-- the game settings, one step at a time: 1 music, 2 how to play, 3 prizes, 4 extras and start -->
     <div id="step2" class="hidden">
-      <div class="card plbar">
-        <div class="row"><b id="plTitle"></b><span class="pill" id="plCount"></span><a class="pill hidden" id="plOpen" target="_blank" rel="noopener" style="color:var(--text-accent);text-decoration:none"></a><button class="btn" id="plChange" style="margin-left:auto"></button></div>
-        <p id="plCheck" class="mut" style="margin-top:8px"></p>
-        <details style="margin-top:6px"><summary class="mut" id="tSongList" style="cursor:pointer"></summary><div class="tracks" id="plTracks"></div></details>
-      </div>
-
-      <div class="card">
-        <label class="lbl" id="tModeTitle"></label>
-        <div class="modes" id="modePick">
-          <button type="button" data-mode="auto"><span class="mh"><b id="tModeAuto"></b><span class="pill" id="extState"></span></span><span class="md" id="tModeAutoDesc"></span><ul id="modeAutoFacts"></ul></button>
-          <button type="button" data-mode="manual"><span class="mh"><b id="tModeManual"></b></span><span class="md" id="tModeManualDesc"></span><ul id="modeManualFacts"></ul></button>
-        </div>
-        <p class="extwarn hidden" id="extWarn"><span id="tExtMissing"></span> <a href="extension.html" target="_blank" id="getExtBtn"></a></p>
-        <details class="steps" open><summary id="tSteps"></summary><ol id="stepsList"></ol></details>
-      </div>
-
-      <div class="card">
-        <label class="chk" id="freeWrap" style="min-height:44px"><input type="checkbox" id="freeCenter"><span><b id="tFree"></b><span class="mut" id="tFreeHint" style="display:block;font-size:13px"></span></span></label>
-      </div>
-
-      <div class="card">
-        <label class="lbl" id="tPrizesTitle"></label>
-        <p class="mut" id="tPrizesHint" style="margin-bottom:12px"></p>
-        <div class="prizes" id="prizeList"></div>
-      </div>
-
-      <div class="card">
-        <label class="lbl" data-prefs-t="mood"></label>
-        <p class="mut" data-prefs-t="moodLead" style="margin-bottom:12px"></p>
-        <div class="moods" data-skin-cards></div>
-        <div id="eventWrap" class="hidden" style="margin-top:18px">
-          <label class="lbl" id="tSpecialEvent"></label>
-          <p class="mut" id="tSpecialEventLead" style="margin-bottom:12px"></p>
-          <details class="dd" id="eventMenu"><summary id="eventCur"></summary><div class="dd-pop" id="eventPick"></div></details>
+      <div data-step="1">
+        <div class="card plbar">
+          <div class="row"><b id="plTitle"></b><span class="pill" id="plCount"></span><a class="pill hidden" id="plOpen" target="_blank" rel="noopener" style="color:var(--text-accent);text-decoration:none"></a><button class="btn" id="plChange" style="margin-left:auto"></button></div>
+          <p id="plCheck" class="mut" style="margin-top:8px"></p>
+          <details style="margin-top:6px"><summary class="mut" id="tSongList" style="cursor:pointer"></summary><div class="tracks" id="plTracks"></div></details>
         </div>
       </div>
 
-      <details class="card fold"><summary id="tMore"></summary>
-        <div class="grid3">
-          <div><label class="lbl" id="tClip"></label><details class="dd" id="clip"><summary></summary><div class="dd-pop"></div></details></div>
-          <div><label class="lbl" id="tGap"></label><details class="dd" id="gap"><summary></summary><div class="dd-pop"></div></details></div>
-          <div><label class="lbl" id="tMax"></label><input type="number" id="maxPlayers" min="1" max="30"></div>
-          <div><label class="lbl" id="tMoment"></label><details class="dd" id="momentSecs"><summary></summary><div class="dd-pop"></div></details></div>
+      <div data-step="2">
+        <div class="card">
+          <label class="lbl" id="tModeTitle"></label>
+          <div class="modes" id="modePick">
+            <button type="button" data-mode="auto"><span class="mh"><b id="tModeAuto"></b><span class="pill" id="extState"></span></span><span class="md" id="tModeAutoDesc"></span><ul id="modeAutoFacts"></ul></button>
+            <button type="button" data-mode="manual"><span class="mh"><b id="tModeManual"></b></span><span class="md" id="tModeManualDesc"></span><ul id="modeManualFacts"></ul></button>
+          </div>
+          <p class="extwarn hidden" id="extWarn"><span id="tExtMissing"></span> <a href="extension.html" target="_blank" id="getExtBtn"></a></p>
+          <details class="steps" open><summary id="tSteps"></summary><ol id="stepsList"></ol></details>
         </div>
-      </details>
+      </div>
 
-      <details class="card fold"><summary id="tPhotos"></summary>
-        <p class="mut" id="tPhotosHint"></p>
-        <div class="thumbs" id="thumbs"></div>
-        <div class="row"><label class="btn" style="cursor:pointer"><span id="tAddPhotos"></span><input type="file" id="photoIn" accept="image/*" multiple hidden></label><button class="btn" id="clearPhotos"></button></div>
-        <div class="grid2" style="margin-top:14px">
-          <div><label class="lbl" id="tMsgWait"></label><textarea id="msgWait"></textarea></div>
-          <div><label class="lbl" id="tMsgWin"></label><textarea id="msgWin"></textarea></div>
-          <div><label class="lbl" id="tMsgLose"></label><textarea id="msgLose"></textarea></div>
+      <div data-step="3">
+        <div class="card">
+          <label class="chk" id="freeWrap" style="min-height:44px"><input type="checkbox" id="freeCenter"><span><b id="tFree"></b><span class="mut" id="tFreeHint" style="display:block;font-size:13px"></span></span></label>
         </div>
-        <p class="mut" id="tOnePerLine" style="margin-top:6px"></p>
-      </details>
-      <div class="createbar"><button class="btn big" id="create" disabled></button></div>
+
+        <div class="card">
+          <label class="lbl" id="tPrizesTitle"></label>
+          <p class="mut" id="tPrizesHint" style="margin-bottom:12px"></p>
+          <div class="prizes" id="prizeList"></div>
+        </div>
+      </div>
+
+      <div data-step="4">
+        <div class="card">
+          <label class="lbl" data-prefs-t="mood"></label>
+          <p class="mut" data-prefs-t="moodLead" style="margin-bottom:12px"></p>
+          <div class="moods" data-skin-cards></div>
+          <div id="eventWrap" class="hidden" style="margin-top:18px">
+            <label class="lbl" id="tSpecialEvent"></label>
+            <p class="mut" id="tSpecialEventLead" style="margin-bottom:12px"></p>
+            <details class="dd" id="eventMenu"><summary id="eventCur"></summary><div class="dd-pop" id="eventPick"></div></details>
+          </div>
+        </div>
+
+        <details class="card fold"><summary id="tMore"></summary>
+          <div class="grid3">
+            <div><label class="lbl" id="tClip"></label><details class="dd" id="clip"><summary></summary><div class="dd-pop"></div></details></div>
+            <div><label class="lbl" id="tGap"></label><details class="dd" id="gap"><summary></summary><div class="dd-pop"></div></details></div>
+            <div><label class="lbl" id="tMax"></label><input type="number" id="maxPlayers" min="1" max="30"></div>
+            <div><label class="lbl" id="tMoment"></label><details class="dd" id="momentSecs"><summary></summary><div class="dd-pop"></div></details></div>
+          </div>
+        </details>
+
+        <details class="card fold"><summary id="tPhotos"></summary>
+          <p class="mut" id="tPhotosHint"></p>
+          <div class="thumbs" id="thumbs"></div>
+          <div class="row"><label class="btn" style="cursor:pointer"><span id="tAddPhotos"></span><input type="file" id="photoIn" accept="image/*" multiple hidden></label><button class="btn" id="clearPhotos"></button></div>
+          <div class="grid2" style="margin-top:14px">
+            <div><label class="lbl" id="tMsgWait"></label><textarea id="msgWait"></textarea></div>
+            <div><label class="lbl" id="tMsgWin"></label><textarea id="msgWin"></textarea></div>
+            <div><label class="lbl" id="tMsgLose"></label><textarea id="msgLose"></textarea></div>
+          </div>
+          <p class="mut" id="tOnePerLine" style="margin-top:6px"></p>
+        </details>
+      </div>
+      <div class="createbar"><button class="btn" id="stepBack" type="button"></button><button class="btn big" id="stepNext" type="button"></button><button class="btn big" id="create" disabled></button></div>
     </div>
   </section>
 
