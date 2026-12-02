@@ -14,6 +14,8 @@ Exit code 1 if a check fails, so CI marks the commit.
     UX_PORT=8098 python3 tools/ux/ux_check.py # another port, e.g. to run two checks at once
     UX_OUT=/tmp/ux2 UX_PORT=8098 python3 tools/ux/ux_check.py  # and its own report folder, so the
                                               # two runs don't delete each other's screenshots
+    UX_ONLY=player python3 tools/ux/ux_check.py  # only one area: host, player or landing (default: all);
+                                              # the host is still driven to make the player's game
 """
 import datetime, functools, http.server, json, os, sys, threading, time
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
@@ -24,6 +26,9 @@ OUT = os.path.abspath(os.environ['UX_OUT']) if os.environ.get('UX_OUT') else os.
 SONGS = open(os.path.join(os.path.dirname(__file__), 'songs.txt'), encoding='utf-8').read()
 PORT = int(os.environ.get('UX_PORT', 8099))
 EVENT = os.environ.get('EVENT')
+SECTIONS = ('host', 'player', 'landing')
+ONLY = os.environ.get('UX_ONLY', '')
+if ONLY and ONLY not in SECTIONS: sys.exit(f"UX_ONLY={ONLY}: use one of {', '.join(SECTIONS)} (or leave it unset for all)")
 # pages see this date, outside every event's season, so the result is the same on any day of the
 # year: no event unless EVENT= picks one (an event in season would override it)
 OFF_SEASON = datetime.datetime(2026, 6, 15, 12)
@@ -33,9 +38,16 @@ DEVICES = {  # name: (width, height)
 }
 MIN_TAP = 40  # px, smallest acceptable tap target
 results = []
+section = 'host'  # the area the next checks and screenshots belong to; under UX_ONLY the others record nothing
+
+def on(s):
+    return not ONLY or ONLY == s
+
+def part(s):
+    global section; section = s
 
 def check(name, ok, detail=''):
-    results.append((name, bool(ok), detail))
+    if on(section): results.append((name, bool(ok), detail))
 
 # Layout checks run inside the page
 JS_CHECKS = r"""
@@ -111,6 +123,7 @@ def settle(page, cond, timeout=3000):
     except PWTimeout: pass
 
 def page_checks(page, label, card=False):
+    if not on(section): return
     r = page.evaluate(JS_CHECKS)
     if card and page.evaluate("!!document.getElementById('rotate') && !document.getElementById('rotate').classList.contains('hidden')"):
         check(f'{label}: asks to turn the phone (card too wide for portrait)', True); check(f'{label}: no sideways scroll', r['hscroll'] <= 1, f"{r['hscroll']}px")
@@ -183,7 +196,7 @@ def stage_checks(page, label, min_font):
     check(f'{label}: titles break between words only, wrong titles readable', not r['split'] and r['wrongTitle'], f"split: {', '.join(r['split'])}; wrong title readable={r['wrongTitle']}")
 
 def shot(page, name, full=False):
-    page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
+    if on(section): page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
 
 READY = "document.readyState === 'complete' && !!window.Events && !!window.FX"
 FAILED = {}  # page -> its failed requests, to say why it never got ready
@@ -218,8 +231,8 @@ def run():
     with sync_playwright() as p:
         kw = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
         browser = p.chromium.launch(**kw)
-        for fmt, vertical in (('es', False), ('es', True), ('us', False)):
-            tag = f"{fmt}{'-vertical' if vertical else ''}"
+        for fmt, vertical in ((('es', False), ('es', True), ('us', False)) if ONLY != 'landing' else ()):
+            tag = f"{fmt}{'-vertical' if vertical else ''}"; part('host')
             ctx = off_season(browser.new_context())
             if os.environ.get('SKIN'): ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(os.environ['SKIN'])})")
             if EVENT: ctx.add_init_script(f"localStorage.setItem('meca-event', JSON.stringify({{pick: {json.dumps(EVENT)}, sug: null}}))")
@@ -235,6 +248,7 @@ def run():
                     check('host: event picker shows it pressed', host.evaluate(f"!!document.querySelector('#eventPick [data-v={json.dumps(EVENT)}][aria-pressed=true]') && !document.getElementById('eventWrap').classList.contains('hidden')"))
                 else:
                     check('host: no special event', host.evaluate("!('event' in document.documentElement.dataset)"))
+            if tag == 'es' and on('host'):
                 # skins renamed to English ids: an old id saved on a device, or sent by an older host, maps to the new one
                 old = watch(off_season(browser.new_page())); old.add_init_script("localStorage.setItem('meca-skin', 'pista')")
                 old.goto(base + '/host.html?net=local'); ready(old)
@@ -279,7 +293,7 @@ def run():
                 check('prize estimates shown', 'canci' in host.inner_text('#prizeList').lower() or 'song' in host.inner_text('#prizeList').lower())
                 shot(host, 'host-prizes-us-phone', full=True); page_checks(host, 'host setup us (phone-portrait)')
                 host.set_viewport_size({'width': 1366, 'height': 850})
-            if tag == 'es':
+            if tag == 'es' and on('host'):
                 for dev in ('desktop', 'phone-portrait'):
                     w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
                     shot(host, f'host-setup-{dev}', full=True); page_checks(host, f'host setup ({dev})')
@@ -315,7 +329,7 @@ def run():
                 host.set_viewport_size({'width': 1366, 'height': 850})
                 host.click('#modePick [data-mode="manual"]')
             host.click('#create'); time.sleep(0.6)
-            if tag == 'es':
+            if tag == 'es' and on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")
                 check('game screen says the mode', 'manual' in host.inner_text('#modeBanner').lower())
                 ctx.set_offline(True); time.sleep(0.3)
@@ -331,7 +345,7 @@ def run():
                 w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
                 confirm_checks(host, 'host game (phone-portrait)', '#game', 'host-confirm-phone', small=True)
                 host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2)
-            code = host.inner_text('#codeBig')
+            code = host.inner_text('#codeBig'); part('player')
             player = watch(ctx.new_page())
             player.on('console', lambda m: '[mb-net]' in m.text and logs['player'].append(m.text))
             player.goto(f'{base}/play.html?r={code}&net=local')
@@ -358,7 +372,7 @@ def run():
                 else:
                     check('player: no special event', pev[0] is None, str(pev[0]))
                     check('player: marking a cell adds no effect', pev[1] == 0, f'{pev[1]} .evfx')
-            for dev, (w, h) in DEVICES.items():
+            for dev, (w, h) in (DEVICES.items() if on('player') else ()):
                 if tag != 'es' and dev in ('tablet', 'desktop'): continue
                 player.set_viewport_size({'width': w, 'height': h}); time.sleep(0.4)
                 shot(player, f'player-{tag}-{dev}'); page_checks(player, f'player card {tag} ({dev})', card=True)
@@ -378,19 +392,21 @@ def run():
                 shot(player, 'player-blocked-phone'); page_checks(player, 'player blocked (phone)', card=True)
                 r = player.evaluate("(() => { const r = document.getElementById('blocked').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
                 check('player blocked (phone): tips box inside the screen width', r[0] >= 0 and r[1] <= r[2] + 0.5, str(r))
-                tb = host.evaluate("[document.getElementById('toast').classList.contains('on'), document.getElementById('toast').innerText.trim(), I18N.get(document.documentElement.lang).playerBlocked]")
+                part('host'); tb = host.evaluate("[document.getElementById('toast').classList.contains('on'), document.getElementById('toast').innerText.trim(), I18N.get(document.documentElement.lang).playerBlocked]")
                 check('host: toast says a player could not connect', tb[0] and tb[1] == tb[2], str(tb[:2]))
-                shot(host, 'host-player-blocked')
+                shot(host, 'host-player-blocked'); part('player')
                 player.evaluate("NET.fake('open')"); time.sleep(0.4)
                 check('player: tips box hidden once the connection opens', not player.is_visible('#blocked'))
-                # no card yet (still connecting): a game nobody hosts keeps the player on the message screen
-                joinp = watch(ctx.new_page()); joinp.set_viewport_size({'width': 375, 'height': 740})
-                joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); ready(joinp, READY + " && !!document.querySelector('#status.ok')")
-                joinp.evaluate("NET.fake('blocked')"); time.sleep(0.3)
-                check('player blocked (connecting): tips box shown on the message screen', joinp.is_visible('#msg') and joinp.is_visible('#blocked'))
-                shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
+                if on('player'):
+                    # no card yet (still connecting): a game nobody hosts keeps the player on the message screen
+                    joinp = watch(ctx.new_page()); joinp.set_viewport_size({'width': 375, 'height': 740})
+                    joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); ready(joinp, READY + " && !!document.querySelector('#status.ok')")
+                    joinp.evaluate("NET.fake('blocked')"); time.sleep(0.3)
+                    check('player blocked (connecting): tips box shown on the message screen', joinp.is_visible('#msg') and joinp.is_visible('#blocked'))
+                    shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
             if tag == 'es':
                 # host game screen with a played song and a valid call shown
+                part('host')
                 host.click('#unlock'); host.click('#todo .song >> nth=0'); settle(host, MOMENT_UP)
                 shot(host, 'host-photo-moment-desktop'); check('host: photo moment shows after a new song', host.is_visible('#moment'))
                 # click while it is still up: on a slow machine its own timer may already be fading it
@@ -402,32 +418,35 @@ def run():
                     shot(host, f'host-game-{dev}', full=True); page_checks(host, f'host game ({dev})')
                     r = host.evaluate("(() => { const r = document.querySelector('#joinUrl').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()")
                     check(f'host game ({dev}): join link tap target ≥ 40px', min(r) >= 40, f'{r[0]}x{r[1]}px')
-                w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h})
+                w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h}); part('player')
                 player.click('#callBtn'); time.sleep(0.8)
                 shot(player, 'player-result-phone')
                 if EVENT: check('player: the call shows the event\'s win/nope effect', player.evaluate("!!document.querySelector('.evfx[data-fx=win], .evfx[data-fx=nope]')"))
-                host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2); shot(host, 'host-call-desktop')
+                part('host'); host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2); shot(host, 'host-call-desktop')
                 stage_checks(host, 'host call stage (desktop)', 16)
                 w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
                 shot(host, 'host-call-phone'); stage_checks(host, 'host call stage (phone-portrait)', 9)
                 check('host call stage: still on within the 6 s Nope hold', host.evaluate("document.getElementById('stage').classList.contains('on')"))
-                # a new phone (no name yet, its own other skin): the name screen follows the host's skin
-                hs = host.evaluate('document.documentElement.dataset.skin')
-                own = next(k for k in ('street-party', 'dance-floor') if k != hs)
-                fresh = watch(ctx.new_page()); fresh.set_viewport_size({'width': 375, 'height': 740})
-                fresh.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(own)}); localStorage.removeItem('meca-name')")
-                fresh.goto(f'{base}/play.html?r={code}&net=local'); ready(fresh, READY + f' && document.documentElement.dataset.skin === {json.dumps(hs)}')
-                check('player name screen uses the host\'s skin', fresh.is_visible('#name') and fresh.evaluate('document.documentElement.dataset.skin') == hs, f"{fresh.evaluate('document.documentElement.dataset.skin')} vs host {hs}")
-                if EVENT: check(f'player name screen follows the host\'s event "{EVENT}" (peek)', fresh.evaluate('document.documentElement.dataset.event') == EVENT, str(fresh.evaluate('document.documentElement.dataset.event')))
-                check('player name screen keeps the phone\'s own saved skin', fresh.evaluate("localStorage.getItem('meca-skin')") == own)
-                shot(fresh, 'player-name-phone'); page_checks(fresh, 'player name (phone)'); fresh.close()
+                part('player')
+                if on('player'):
+                    # a new phone (no name yet, its own other skin): the name screen follows the host's skin
+                    hs = host.evaluate('document.documentElement.dataset.skin')
+                    own = next(k for k in ('street-party', 'dance-floor') if k != hs)
+                    fresh = watch(ctx.new_page()); fresh.set_viewport_size({'width': 375, 'height': 740})
+                    fresh.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(own)}); localStorage.removeItem('meca-name')")
+                    fresh.goto(f'{base}/play.html?r={code}&net=local'); ready(fresh, READY + f' && document.documentElement.dataset.skin === {json.dumps(hs)}')
+                    check('player name screen uses the host\'s skin', fresh.is_visible('#name') and fresh.evaluate('document.documentElement.dataset.skin') == hs, f"{fresh.evaluate('document.documentElement.dataset.skin')} vs host {hs}")
+                    if EVENT: check(f'player name screen follows the host\'s event "{EVENT}" (peek)', fresh.evaluate('document.documentElement.dataset.event') == EVENT, str(fresh.evaluate('document.documentElement.dataset.event')))
+                    check('player name screen keeps the phone\'s own saved skin', fresh.evaluate("localStorage.getItem('meca-skin')") == own)
+                    shot(fresh, 'player-name-phone'); page_checks(fresh, 'player name (phone)'); fresh.close()
+                check('player console: [mb-net] lines', bool(logs['player']), str(logs['player'][:3])); part('host')
                 check('host console: [mb-net] line for the BroadcastChannel', any('BroadcastChannel' in l for l in logs['host']), str(logs['host'][:3]))
-                check('player console: [mb-net] lines', bool(logs['player']), str(logs['player'][:3]))
                 private = ['Ana'] + [x.strip() for l in SONGS.splitlines() if ' - ' in l for x in l.split(' - ', 1)]
                 leak = [l for l in logs['host'] + logs['player'] if any(x and x in l for x in private)]
                 check('console: no [mb-net] line has the player name or a song', not leak, str(leak[:3]))
             ctx.close()
-        for lang in ('es', 'en'):
+        part('landing')
+        for lang in (('es', 'en') if on('landing') else ()):
             for dev in (('phone-portrait', 'phone-small', 'tablet', 'desktop') if lang == 'es' else ('phone-small', 'desktop')):
                 w, h = DEVICES[dev]; land = off_season(browser.new_page(viewport={'width': w, 'height': h})); land.goto(f'{base}/{lang}/'); time.sleep(0.5)
                 shot(land, f'landing-{lang}-{dev}', full=True); page_checks(land, f'landing /{lang}/ ({dev})')
@@ -443,22 +462,25 @@ def run():
                 land.close()
         # chips readable on every skin: landing hero + final section, host paste screen
         skins = json.load(open(os.path.join(ROOT, 'site', 'skins', 'skins.json'), encoding='utf-8'))['order']
-        for skin in skins:
+        for skin in (skins if ONLY != 'player' else ()):
             ctx = off_season(browser.new_context(viewport={'width': 1366, 'height': 850}))
             ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(skin)})")
             pg = ctx.new_page()
-            for path, name, png in (('/en/', 'landing /en/', 'landing'), ('/host.html?net=local', 'host paste', 'host-paste')):
-                pg.goto(base + path); time.sleep(0.4)
+            for path, name, png, sec in (('/en/', 'landing /en/', 'landing', 'landing'), ('/host.html?net=local', 'host paste', 'host-paste', 'host')):
+                if not on(sec): continue
+                part(sec); pg.goto(base + path); time.sleep(0.4)
                 shot(pg, f'chips-{skin}-{png}', full=True); chip_contrast(pg, f'skin {skin} · {name} (desktop)')
             ctx.close()
         browser.close()
     srv.shutdown()
     failed = [r for r in results if not r[1]]
-    lines = ['# Meca Bingo · UX report', '', f'{len(results) - len(failed)}/{len(results)} checks passed', '']
+    sections = f'Sections: {ONLY} (UX_ONLY={ONLY})' if ONLY else f"Sections: {', '.join(SECTIONS)} (all)"
+    lines = ['# Meca Bingo · UX report', '', sections, '', f'{len(results) - len(failed)}/{len(results)} checks passed', '']
     lines += [f"- {'✅' if ok else '❌'} {n}" + (f' — {d}' if (d and not ok) else '') for n, ok, d in results]
     lines += ['', 'Screenshots:', ''] + [f'- {f}' for f in sorted(os.listdir(OUT)) if f.endswith('.png')]
     open(os.path.join(OUT, 'report.md'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
-    print('\n'.join(lines[:3] + [l for l in lines if l.startswith('- ❌')]))
+    print('\n'.join(lines[:5] + [l for l in lines if l.startswith('- ❌')]))
+    if not results: print('No checks ran'); return 1
     return 1 if failed else 0
 
 if __name__ == '__main__':
