@@ -14,7 +14,7 @@
   "heroLead": "Paste a playlist. Every friend gets a different card on their phone, and the host's screen checks every call.",
   "heroFree": "Free · no accounts · no app to install for players · up to 30 players",
   "howTitle": "How it works",
-  "howLead": "One person hosts on a laptop or TV; everyone else plays from their phone.",
+  "howLead": "The host runs the game on the TV, where everyone sees the QR, photos, winners and effects; the rest play from their phone.",
   "s1t": "Paste a playlist",
   "s1p": "From Spotify, Deezer, Apple Music, YouTube Music or Amazon Music.",
   "s2t": "Choose the prizes",
@@ -168,6 +168,10 @@
    [
     "How can I contact you?",
     "Write to info@mecabingo.oscasais.es. Ideas, bugs and questions are welcome."
+   ],
+   [
+    "Do I need a TV?",
+    "No, but it’s much better with one. Connect the host’s laptop to the TV (HDMI cable or cast the browser tab) and go full screen, so everyone sees the QR, the photos, the winners and the effects."
    ]
   ],
   "finalTitle": "Ready for tonight?",
@@ -268,7 +272,7 @@
   "heroLead": "Pega una playlist. Cada amigo recibe un cartón distinto en su móvil y la pantalla del presentador comprueba cada canto.",
   "heroFree": "Gratis · sin cuentas · los jugadores no instalan nada · hasta 30 jugadores",
   "howTitle": "Cómo funciona",
-  "howLead": "Una persona presenta desde un portátil o la tele; el resto juega desde el móvil.",
+  "howLead": "Quien presenta dirige la partida en la tele, donde todos ven el QR, las fotos, los ganadores y los efectos; el resto juega desde el móvil.",
   "s1t": "Pega una playlist",
   "s1p": "De Spotify, Deezer, Apple Music, YouTube Music o Amazon Music.",
   "s2t": "Elige los premios",
@@ -422,6 +426,10 @@
    [
     "¿Cómo os contacto?",
     "Escribe a info@mecabingo.oscasais.es. Ideas, fallos y dudas son bienvenidos."
+   ],
+   [
+    "¿Necesito una tele?",
+    "No, pero con ella es mucho mejor. Conecta el portátil de quien presenta a la tele (cable HDMI o enviando la pestaña del navegador) y pon pantalla completa: así todos ven el QR, las fotos, los ganadores y los efectos."
    ]
   ],
   "finalTitle": "¿Listos para esta noche?",
@@ -522,7 +530,7 @@
   "heroLead": "Colle une playlist. Chaque ami reçoit un carton différent sur son téléphone, et l’écran de l’animateur vérifie chaque annonce.",
   "heroFree": "Gratuit · sans compte · aucune appli à installer pour les joueurs · jusqu’à 30 joueurs",
   "howTitle": "Comment ça marche",
-  "howLead": "Une personne anime sur un ordinateur ou la télé ; tous les autres jouent depuis leur téléphone.",
+  "howLead": "L’animateur mène la partie sur la télé, où tout le monde voit le QR, les photos, les gagnants et les effets ; les autres jouent depuis leur téléphone.",
   "s1t": "Colle une playlist",
   "s1p": "De Spotify, Deezer, Apple Music, YouTube Music ou Amazon Music.",
   "s2t": "Choisis les prix",
@@ -676,6 +684,10 @@
    [
     "Comment vous contacter ?",
     "Écris à info@mecabingo.oscasais.es. Idées, bugs et questions sont les bienvenus."
+   ],
+   [
+    "Faut-il une télé ?",
+    "Non, mais c’est bien mieux avec. Branche l’ordinateur de l’animateur sur la télé (câble HDMI ou en castant l’onglet du navigateur) et passe en plein écran : tout le monde voit le QR, les photos, les gagnants et les effets."
    ]
   ],
   "finalTitle": "Prêts pour ce soir ?",
@@ -776,7 +788,7 @@
   "heroLead": "Füge eine Playlist ein. Alle Freunde bekommen eine andere Karte aufs Handy, und der Bildschirm der Spielleitung prüft jeden Ruf.",
   "heroFree": "Kostenlos · ohne Konto · keine App für die Spieler · bis zu 30 Spieler",
   "howTitle": "So funktioniert’s",
-  "howLead": "Eine Person leitet das Spiel am Laptop oder Fernseher; alle anderen spielen mit dem Handy.",
+  "howLead": "Die Spielleitung zeigt das Spiel auf dem Fernseher, wo alle den QR-Code, die Fotos, die Gewinner und die Effekte sehen; alle anderen spielen mit dem Handy.",
   "s1t": "Playlist einfügen",
   "s1p": "Von Spotify, Deezer, Apple Music, YouTube Music oder Amazon Music.",
   "s2t": "Preise wählen",
@@ -930,6 +942,10 @@
    [
     "Wie kann ich euch erreichen?",
     "Schreib an info@mecabingo.oscasais.es. Ideen, Fehler und Fragen sind willkommen."
+   ],
+   [
+    "Brauche ich einen Fernseher?",
+    "Nein, aber damit ist es viel schöner. Verbinde den Laptop der Spielleitung mit dem Fernseher (HDMI-Kabel oder Browser-Tab streamen) und schalte auf Vollbild: So sehen alle den QR-Code, die Fotos, die Gewinner und die Effekte."
    ]
   ],
   "finalTitle": "Bereit für heute Abend?",
@@ -1030,7 +1046,7 @@
   "heroLead": "Incolla una playlist. Ogni amico riceve una cartella diversa sul telefono, e lo schermo di chi presenta controlla ogni chiamata.",
   "heroFree": "Gratis · senza account · nessuna app da installare per i giocatori · fino a 30 giocatori",
   "howTitle": "Come funziona",
-  "howLead": "Una persona presenta da un portatile o dalla TV; tutti gli altri giocano dal telefono.",
+  "howLead": "Chi presenta guida la partita sulla TV, dove tutti vedono il QR, le foto, i vincitori e gli effetti; gli altri giocano dal telefono.",
   "s1t": "Incolla una playlist",
   "s1p": "Da Spotify, Deezer, Apple Music, YouTube Music o Amazon Music.",
   "s2t": "Scegli i premi",
@@ -1184,6 +1200,10 @@
    [
     "Come vi contatto?",
     "Scrivi a info@mecabingo.oscasais.es. Idee, errori e domande sono benvenuti."
+   ],
+   [
+    "Serve una TV?",
+    "No, ma con la TV è molto meglio. Collega il portatile di chi presenta alla TV (cavo HDMI o trasmettendo la scheda del browser) e metti lo schermo intero: così tutti vedono il QR, le foto, i vincitori e gli effetti."
    ]
   ],
   "finalTitle": "Pronti per stasera?",
@@ -1284,7 +1304,7 @@
   "heroLead": "Plak een playlist. Elke vriend krijgt een andere kaart op zijn telefoon, en het scherm van de spelleider controleert elke roep.",
   "heroFree": "Gratis · geen account · geen app nodig voor de spelers · tot 30 spelers",
   "howTitle": "Hoe het werkt",
-  "howLead": "Eén persoon leidt het spel op een laptop of tv; de rest speelt met de telefoon.",
+  "howLead": "De spelleider zet het spel op de tv, waar iedereen de QR-code, foto’s, winnaars en effecten ziet; de rest speelt met de telefoon.",
   "s1t": "Plak een playlist",
   "s1p": "Van Spotify, Deezer, Apple Music, YouTube Music of Amazon Music.",
   "s2t": "Kies de prijzen",
@@ -1438,6 +1458,10 @@
    [
     "Hoe kan ik contact met jullie opnemen?",
     "Mail naar info@mecabingo.oscasais.es. Ideeën, bugs en vragen zijn welkom."
+   ],
+   [
+    "Heb ik een tv nodig?",
+    "Nee, maar met een tv is het veel leuker. Sluit de laptop van de spelleider aan op de tv (HDMI-kabel of het browsertabblad casten) en zet volledig scherm aan: zo ziet iedereen de QR-code, de foto’s, de winnaars en de effecten."
    ]
   ],
   "finalTitle": "Klaar voor vanavond?",
@@ -1538,7 +1562,7 @@
   "heroLead": "Wklej playlistę. Każdy znajomy dostaje na telefon inny kupon, a ekran prowadzącego sprawdza każde zgłoszenie.",
   "heroFree": "Za darmo · bez konta · gracze nie instalują aplikacji · do 30 graczy",
   "howTitle": "Jak to działa",
-  "howLead": "Jedna osoba prowadzi grę na laptopie lub telewizorze; reszta gra na telefonach.",
+  "howLead": "Prowadzący wyświetla grę na telewizorze, gdzie wszyscy widzą kod QR, zdjęcia, zwycięzców i efekty; reszta gra na telefonach.",
   "s1t": "Wklej playlistę",
   "s1p": "Ze Spotify, Deezer, Apple Music, YouTube Music lub Amazon Music.",
   "s2t": "Wybierz nagrody",
@@ -1692,6 +1716,10 @@
    [
     "Jak się z wami skontaktować?",
     "Napisz na info@mecabingo.oscasais.es. Pomysły, błędy i pytania są mile widziane."
+   ],
+   [
+    "Czy potrzebuję telewizora?",
+    "Nie, ale z telewizorem jest dużo lepiej. Podłącz laptop prowadzącego do telewizora (kablem HDMI albo przesyłając kartę przeglądarki) i włącz pełny ekran: wtedy wszyscy widzą kod QR, zdjęcia, zwycięzców i efekty."
    ]
   ],
   "finalTitle": "Gotowi na dzisiejszy wieczór?",
@@ -1792,7 +1820,7 @@
   "heroLead": "Vlož playlist. Každý kamarát dostane do mobilu iný tiket a obrazovka moderátora skontroluje každé ohlásenie.",
   "heroFree": "Zadarmo · bez účtu · hráči nič neinštalujú · najviac 30 hráčov",
   "howTitle": "Ako to funguje",
-  "howLead": "Jeden človek moderuje na notebooku alebo televízore; všetci ostatní hrajú z mobilu.",
+  "howLead": "Moderátor premieta hru na televízor, kde všetci vidia QR kód, fotky, víťazov a efekty; ostatní hrajú z mobilu.",
   "s1t": "Vlož playlist",
   "s1p": "Zo Spotify, Deezer, Apple Music, YouTube Music alebo Amazon Music.",
   "s2t": "Vyber výhry",
@@ -1946,6 +1974,10 @@
    [
     "Ako vás kontaktovať?",
     "Napíš na info@mecabingo.oscasais.es. Nápady, chyby aj otázky sú vítané."
+   ],
+   [
+    "Potrebujem televízor?",
+    "Nie, ale s televízorom je to oveľa lepšie. Pripoj notebook moderátora k televízoru (káblom HDMI alebo prenosom karty prehliadača) a zapni celú obrazovku: všetci tak uvidia QR kód, fotky, víťazov a efekty."
    ]
   ],
   "finalTitle": "Pripravení na dnešný večer?",
