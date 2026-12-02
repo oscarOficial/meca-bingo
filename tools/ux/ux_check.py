@@ -91,6 +91,9 @@ def chip_contrast(page, label):
 
 MENU_ROT = "getComputedStyle(document.querySelector('%SEL% > summary'), '::after').rotate"
 
+# the arrow's turn has ended (by then the list has been moved off the screen edges too)
+MENU_IDLE = "!document.querySelector('.prefs > summary').getAnimations({subtree: true}).length"
+
 def settle(page, cond, timeout=3000):
     """Wait until a JS condition holds (an animation ended, a menu closed); the check reports it if not."""
     try: page.wait_for_function(cond, timeout=timeout)
@@ -413,12 +416,12 @@ def run():
                 shot(land, f'landing-{lang}-{dev}', full=True); page_checks(land, f'landing /{lang}/ ({dev})')
                 # language menu: the arrow flips while open and the list keeps 24px off both edges
                 rot = MENU_ROT.replace('%SEL%', '.prefs')
-                closed = land.evaluate(rot); land.click('.prefs>summary'); settle(land, f"{rot} !== {json.dumps(closed)}")
+                closed = land.evaluate(rot); land.click('.prefs>summary'); settle(land, f"{rot} !== {json.dumps(closed)} && {MENU_IDLE}")
                 r = land.evaluate(DROPDOWN_JS.replace('%SEL%', '.prefs'))
                 if dev in ('phone-portrait', 'desktop'): shot(land, f'landing-{lang}-{dev}-menu')
                 check(f'landing /{lang}/ ({dev}): language menu arrow flips when open', land.evaluate(rot) != closed, f'{closed} both ways')
                 check(f'landing /{lang}/ ({dev}): language menu ≥ 24px from both edges, no sideways scroll', min(r['left'], r['right']) >= 24 and r['hscroll'] <= 1, f"left {r['left']}px, right {r['right']}px, scroll {r['hscroll']}px")
-                land.click('.prefs>summary'); settle(land, f"{rot} === {json.dumps(closed)} && !document.querySelector('.prefs').open")
+                land.click('.prefs>summary'); settle(land, f"{rot} === {json.dumps(closed)} && !document.querySelector('.prefs').open && {MENU_IDLE}")
                 check(f'landing /{lang}/ ({dev}): language menu closes, arrow back', land.evaluate(rot) == closed and not land.evaluate("document.querySelector('.prefs').open"))
                 land.close()
         # chips readable on every skin: landing hero + final section, host paste screen
