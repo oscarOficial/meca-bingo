@@ -45,9 +45,14 @@ JS_CHECKS = r"""
   out.smallTaps = [...document.querySelectorAll('button, a.btn, .cell[data-i], [data-c], [data-s]')].filter(vis)
     .filter(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < %MIN%; }).map(e => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 8);
   out.minFont = Math.min(...[...document.querySelectorAll('.cell[data-i] .tt')].filter(vis).map(e => parseFloat(getComputedStyle(e).fontSize)), 99);
-  // fixed bars covering the card
+  // fixed bars covering the card, measured at the end of the page: on a page taller than the
+  // screen the bar covers rows while scrolling, but the last row must come out from under it
   const bar = document.getElementById('callbar');
-  if (bar && vis(bar)) { const b = bar.getBoundingClientRect(); out.coveredCells = [...document.querySelectorAll('.cell[data-i]')].filter(c => { const r = c.getBoundingClientRect(); return r.bottom > b.top + 8 && r.top < b.top; }).length; }
+  if (bar && vis(bar)) {
+    const y = scrollY; scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    const b = bar.getBoundingClientRect(); out.coveredCells = [...document.querySelectorAll('.cell[data-i]')].filter(c => { const r = c.getBoundingClientRect(); return r.bottom > b.top + 8 && r.top < b.top; }).length;
+    scrollTo({ top: y, behavior: 'instant' });
+  }
   return out;
 })()
 """.replace('%MIN%', str(MIN_TAP))
@@ -85,6 +90,11 @@ def chip_contrast(page, label):
     check(f'{label}: chip text contrast ≥ 4.5:1', not low, ', '.join(f"{c['text']} {c['ratio']}:1" for c in low))
 
 MENU_ROT = "getComputedStyle(document.querySelector('%SEL% > summary'), '::after').rotate"
+
+def settle(page, cond, timeout=3000):
+    """Wait until a JS condition holds (an animation ended, a menu closed); the check reports it if not."""
+    try: page.wait_for_function(cond, timeout=timeout)
+    except PWTimeout: pass
 
 def page_checks(page, label, card=False):
     r = page.evaluate(JS_CHECKS)
@@ -403,12 +413,12 @@ def run():
                 shot(land, f'landing-{lang}-{dev}', full=True); page_checks(land, f'landing /{lang}/ ({dev})')
                 # language menu: the arrow flips while open and the list keeps 24px off both edges
                 rot = MENU_ROT.replace('%SEL%', '.prefs')
-                closed = land.evaluate(rot); land.click('.prefs>summary'); time.sleep(0.3)
+                closed = land.evaluate(rot); land.click('.prefs>summary'); settle(land, f"{rot} !== {json.dumps(closed)}")
                 r = land.evaluate(DROPDOWN_JS.replace('%SEL%', '.prefs'))
                 if dev in ('phone-portrait', 'desktop'): shot(land, f'landing-{lang}-{dev}-menu')
                 check(f'landing /{lang}/ ({dev}): language menu arrow flips when open', land.evaluate(rot) != closed, f'{closed} both ways')
                 check(f'landing /{lang}/ ({dev}): language menu ≥ 24px from both edges, no sideways scroll', min(r['left'], r['right']) >= 24 and r['hscroll'] <= 1, f"left {r['left']}px, right {r['right']}px, scroll {r['hscroll']}px")
-                land.click('.prefs>summary'); time.sleep(0.3)
+                land.click('.prefs>summary'); settle(land, f"{rot} === {json.dumps(closed)} && !document.querySelector('.prefs').open")
                 check(f'landing /{lang}/ ({dev}): language menu closes, arrow back', land.evaluate(rot) == closed and not land.evaluate("document.querySelector('.prefs').open"))
                 land.close()
         # chips readable on every skin: landing hero + final section, host paste screen
