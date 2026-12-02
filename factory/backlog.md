@@ -187,7 +187,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 
 ### Simpler setup and landing (2 Dec)
 
-- [ ] Remove the 3×9 card: every game uses the 5×5 card
+- [x] Remove the 3×9 card: every game uses the 5×5 card → task/remove-the-3-9-card-every-game-uses-the
     Simplificar la configuración: eliminar el cartón 3×9 y su lógica, dejar siempre el cartón 5×5.
     Note: the format is `fmt` ('es' = 3×9, 'us' = 5×5) and 3×9 is today the default (`DEFAULT_CFG` in `public/js/host.js:6`). Remove: `MB.FORMATS.es`, its layout, prizes and presets in `public/js/game.js` (and their cases in `tests/patterns.test.js`); the card picker (`#fmt`, `cardPic()`) in host.html/host.js; the 3×9 drawing in `public/js/patterns-ui.js`; the 3×9 code in `public/js/play.js` (turn-the-phone prompt, landscape layout, column-only verticals); the texts (`cardEs*`, `cardType`, `verticalNote`, `drawHintEs`…) in all 8 languages; the 3×9 cases in `tools/ux/ux_check.py`. A config saved in localStorage with `fmt: 'es'` (or its prizes) must load as a valid 5×5 game, not break. Keep `freeCenter`. The landing still mentions 3×9 (`thEs`, needs table, FAQ): change it here or leave it to the landing task, the spec decides.
 - [ ] Host setup as a step-by-step stepper
