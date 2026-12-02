@@ -10,8 +10,8 @@
   // S: the saved game (or the setup in progress)
   let S = store.get(KEY) || { phase: 'setup', cfg: { ...DEFAULT_CFG }, playlist: null, msgs: null };
   if (!S.msgs) S.msgs = { ...t.defaults };
-  // settings saved by older versions (line/two/bingo switches, the removed 3×9 card and free centre)
-  // → a 5×5 config; a game in progress on 3×9 cards or with a free centre (-2) can't go on, it goes back to setup
+  // settings saved by older versions (line/two/bingo switches, the removed 3×9 card) → a 5×5 config;
+  // a game in progress on 3×9 cards or with a free centre (-2) can't go on, it goes back to setup
   if (S.phase !== 'setup' && (S.cfg && S.cfg.fmt !== 'us' || (S.cards || []).some(c => c.includes(-2)))) S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs };
   S.cfg = { ...DEFAULT_CFG, ...MB.normalizeCfg(S.cfg || {}) };
   const save = () => store.set(KEY, S);

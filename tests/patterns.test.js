@@ -32,8 +32,8 @@ const m2 = MB.migratePrizes({ fmt: 'us', prizes: { line: true, bingo: true } });
 ok(m2[0].preset === 'lineH' && m2[1].preset === 'full', 'migration us horizontal');
 // saved configs from the removed 3×9 card load as valid 5×5 configs
 const us = id => MB.presetById('us', id).pat, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const n1 = MB.normalizeCfg({ fmt: 'es', freeCenter: true, prizes: [{ preset: 'lineHV', pat: { kind: 'lines', dirs: 'hv', need: 1 } }, { preset: 'full', pat: { kind: 'full' } }] });
-ok(n1.fmt === 'us' && n1.freeCenter === undefined && n1.prizes.length === 1 && n1.prizes[0].preset === 'full' && same(n1.prizes[0].pat, us('full')), 'normalize es: lineHV dropped, full kept, free centre dropped');
+const n1 = MB.normalizeCfg({ fmt: 'es', prizes: [{ preset: 'lineHV', pat: { kind: 'lines', dirs: 'hv', need: 1 } }, { preset: 'full', pat: { kind: 'full' } }] });
+ok(n1.fmt === 'us' && n1.prizes.length === 1 && n1.prizes[0].preset === 'full' && same(n1.prizes[0].pat, us('full')), 'normalize es: lineHV dropped, full kept');
 const n2 = MB.normalizeCfg({ fmt: 'es', prizes: [{ preset: 'custom', pat: { kind: 'masks', masks: [[0, 2, 4, 10, 12, 14]] } }] });
 ok(n2.fmt === 'us' && same(n2.prizes, MB.defaultPrizes('us')), 'normalize es: drawn shape dropped, default prizes');
 const n3 = MB.normalizeCfg({ fmt: 'es', prizes: [{ preset: 'corners', pat: { kind: 'masks', masks: [[0, 4, 10, 14]] } }] });

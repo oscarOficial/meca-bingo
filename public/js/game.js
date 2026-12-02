@@ -104,7 +104,7 @@
   }
   // A saved host config → a valid 5×5 config. Configs from the 3×9 card (fmt 'es', or none in very
   // old ones) keep the presets that exist on 5×5, with the 5×5 shape; other presets and drawn
-  // shapes (3×5 positions) are dropped. The removed free centre option is dropped too.
+  // shapes (3×5 positions) are dropped.
   function normalizeCfg(cfg) {
     const out = { ...cfg, fmt: 'us' };
     let prizes = migratePrizes(cfg);
@@ -113,7 +113,7 @@
       return hit ? { ...p, pat: hit.pat } : !p.preset && p.pat.kind !== 'masks' ? p : null;
     }).filter(Boolean);
     out.prizes = prizes.length ? prizes : defaultPrizes('us');
-    delete out.vertical; delete out.diagonal; delete out.freeCenter;
+    delete out.vertical; delete out.diagonal;
     return out;
   }
   // The shapes (lists of card cells) that win this prize on this card, and how many are needed.

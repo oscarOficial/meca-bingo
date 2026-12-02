@@ -335,7 +335,7 @@ def run():
                 host.click('#lang>summary'); host.click('#lang [data-v="en"]'); time.sleep(0.2)
             # step 3, prizes
             next_step(host); step_is(host, 3, 'host setup after Next')
-            check('host setup: no card-type picker, no free centre option', host.evaluate("!document.getElementById('fmt') && !document.getElementById('freeCenter') && !document.getElementById('freeWrap')"))
+            check('host setup: no card-type picker', host.evaluate("!document.getElementById('fmt')"))
             # add a drawn prize: three squares of the top row
             host.click('#addPrize'); time.sleep(0.3); host.click('#tabDraw')
             for dev in ('phone-portrait', 'desktop'):
