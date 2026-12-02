@@ -9,6 +9,12 @@ async function siteTabs() { return chrome.tabs.query({ url: SITE }); }
 async function tellSite(msg) { for (const t of await siteTabs()) chrome.tabs.sendMessage(t.id, msg).catch(() => {}); }
 async function playerTab() { const t = await chrome.tabs.query({ url: PLAYERS, audible: true }); return t[0] || (await chrome.tabs.query({ url: PLAYERS }))[0]; }
 async function amazonTab() { return (await chrome.tabs.query({ url: AMAZON }))[0]; }
+// only open https addresses whose host is one of the given match patterns ('https://<host>/*')
+function allowedUrl(url, patterns) {
+  if (typeof url !== 'string') return false;
+  let u; try { u = new URL(url); } catch (e) { return false; }
+  return u.protocol === 'https:' && patterns.some(p => new URL(p.replace('/*', '/')).hostname === u.hostname);
+}
 
 // open (or reuse) the Amazon tab in the background, wait until its script answers
 async function openAmazon(url, cover) {
@@ -35,12 +41,14 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     switch (msg && msg.type) {
       // ---- from the host page (through bridge.js) ----
       case 'mb-import': {
+        if (!allowedUrl(msg.url, AMAZON)) return reply({ ok: false, error: 'badurl' });
         const tab = await openAmazon(msg.url, true);
         if (!tab) return reply({ ok: false, error: 'notab' });
         const r = await chrome.tabs.sendMessage(tab.id, { type: 'mb-import' }).catch(() => null);
         return reply(r || { ok: false, error: 'noscript' });
       }
       case 'mb-start': {
+        if (!allowedUrl(msg.url, AMAZON)) return reply({ ok: false, error: 'badurl' });
         const host = sender.tab;
         await chrome.storage.session.set({ hostTab: host && host.id });
         let tab = await amazonTab();
@@ -55,6 +63,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         return reply(r || { ok: false, error: 'noscript' });
       }
       case 'mb-open': {   // other players can't start a playlist: open it on screen once (so it may play sound), back to the host
+        if (!allowedUrl(msg.url, PLAYERS)) return reply({ ok: false, error: 'badurl' });
         const host = sender.tab;
         await chrome.storage.session.set({ hostTab: host && host.id });
         const tab = await whenReady(await chrome.tabs.create({ url: msg.url, active: true, ...(host ? { windowId: host.windowId } : {}) }));

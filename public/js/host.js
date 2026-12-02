@@ -59,9 +59,9 @@
   }
   const extToast = (r, ctx) => toast(extError(r, ctx), 8000, 'triangle-exclamation-point');
   const isAmazon = u => /^https?:\/\/music\.amazon\./i.test(u || '');
-  // the extension only runs on music.youtube.com, so YouTube links open there
+  // the extension only runs on music.youtube.com, so YouTube links open there; it only opens https player addresses
   function openUrl(pl) {
-    if (pl.provider !== 'youtube') return pl.url;
+    if (pl.provider !== 'youtube') return pl.url.replace(/^http:/i, 'https:');
     try { const l = new URL(pl.url).searchParams.get('list'); if (l) return 'https://music.youtube.com/playlist?list=' + encodeURIComponent(l); } catch (e) {}
     return pl.url;
   }
@@ -388,7 +388,7 @@
         STATS.track('import', { provider: d.provider || 'unknown', ok: false, error: d.error || 'failed' });
         throw fail(() => d.error === 'unsupported' ? t.errUnsupported : d.error === 'empty' ? t.errEmpty(prov()) : t.errFailed(prov()));
       }
-      S.playlist = { title: d.title, provider: d.provider, tracks: d.tracks, note: d.note, url };
+      S.playlist = { title: d.title, provider: d.provider, tracks: d.tracks, note: d.note, url: d.url || url };
       scrollTo(0, 0);
       STATS.track('import', { provider: d.provider, ok: true, songs: d.tracks.length });
       save(); drawSetup();
