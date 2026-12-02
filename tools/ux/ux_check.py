@@ -187,7 +187,7 @@ STAGE_JS = r"""
 (() => {
   const st = document.getElementById('stage'), card = st.querySelector('.scard'), stamp = st.querySelector('.stamp');
   const inV = e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; };
-  const cells = [...card.querySelectorAll('.sc')], songs = cells.filter(c => !c.matches('.free')), s = st.getBoundingClientRect(), k = stamp.getBoundingClientRect();
+  const cells = [...card.querySelectorAll('.sc')], songs = cells.filter(c => c.querySelector('.tt')), s = st.getBoundingClientRect(), k = stamp.getBoundingClientRect();
   return { on: st.classList.contains('on') && getComputedStyle(st).display !== 'none', fmt: card.className, songs: songs.length, cells: cells.length,
     marked: card.querySelectorAll('.sc.on').length, wrong: card.querySelectorAll('.sc.wrong').length, cardIn: inV(card), stampIn: inV(stamp),
     stampOff: !cells.some(e => { const r = e.getBoundingClientRect(); return k.left < r.right && k.right > r.left && k.top < r.bottom && k.bottom > r.top; }), stamp: stamp.textContent, nope: I18N.get(document.documentElement.lang).nope,
@@ -204,7 +204,7 @@ STAGE_JS = r"""
 
 def stage_checks(page, label, min_font):
     r = page.evaluate(STAGE_JS)
-    check(f'{label}: stage shown with the claimed 5x5 card', r['on'] and 'us' in r['fmt'].split() and r['cells'] == 25 and r['songs'] == 24, f"on={r['on']} {r['fmt']} cells={r['cells']} songs={r['songs']}")
+    check(f'{label}: stage shown with the claimed 5x5 card', r['on'] and 'us' in r['fmt'].split() and r['cells'] == 25 and r['songs'] == 25, f"on={r['on']} {r['fmt']} cells={r['cells']} songs={r['songs']}")
     check(f'{label}: both marks of the player shown, at least one crossed as wrong', r['marked'] == 2 and r['wrong'] >= 1, f"marked={r['marked']} wrong={r['wrong']}")
     check(f'{label}: NOPE stamp shown, covering no card cell', r['stamp'] == r['nope'] and r['stampOff'], f"{r['stamp']!r} off the cells={r['stampOff']}")
     check(f'{label}: card and stamp inside the viewport, no scroll', r['cardIn'] and r['stampIn'] and r['scroll'] <= 1, f"card={r['cardIn']} stamp={r['stampIn']} scroll={r['scroll']}px")
@@ -335,8 +335,7 @@ def run():
                 host.click('#lang>summary'); host.click('#lang [data-v="en"]'); time.sleep(0.2)
             # step 3, prizes
             next_step(host); step_is(host, 3, 'host setup after Next')
-            check('host setup: no card-type picker, free centre option shown', host.evaluate("!document.getElementById('fmt') && " + VISIBLE % 'freeWrap'))
-            host.click('#freeCenter')
+            check('host setup: no card-type picker, no free centre option', host.evaluate("!document.getElementById('fmt') && !document.getElementById('freeCenter') && !document.getElementById('freeWrap')"))
             # add a drawn prize: three squares of the top row
             host.click('#addPrize'); time.sleep(0.3); host.click('#tabDraw')
             for dev in ('phone-portrait', 'desktop'):

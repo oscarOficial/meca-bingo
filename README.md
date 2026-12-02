@@ -22,7 +22,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 | Setting | Options |
 |---|---|
 | Playlist | Link to a public playlist, or paste `Song - Artist` lines |
-| Card | 5×5 (25 songs, like 75-ball bingo), optionally with a free centre square; prizes are shapes (gallery or drawn) |
+| Card | 5×5 (25 songs, like 75-ball bingo); prizes are shapes (gallery or drawn) |
 | Lines | Any row, column or diagonal, or horizontal only |
 | Prizes | Line, 2 lines, Bingo (full card) – any combination, in that order |
 | Song length | Whole song, 30 / 45 / 60 / 90 s (timer reminds the host) |

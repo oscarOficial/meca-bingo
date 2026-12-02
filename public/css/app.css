@@ -117,9 +117,8 @@ textarea{min-height:110px;resize:vertical}
 .scard.us .sc{font-size:clamp(12px,3.6cqi,44px)}
 .sc:nth-child(4n+2){--lit:var(--lit-2)}.sc:nth-child(4n+3){--lit:var(--lit-3)}.sc:nth-child(4n){--lit:var(--lit-4)}
 .sc .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;max-width:100%}
-.sc.free{background:var(--highlight);color:var(--on-highlight);border-color:transparent;font-size:2em}
 .sc.on{background:var(--lit);border-color:var(--cell-on-border);color:var(--cell-on-text);box-shadow:var(--cell-on-shadow)}
-.scard.pat .sc:not(.on):not(.free){opacity:.35}
+.scard.pat .sc:not(.on){opacity:.35}
 .sc.in{outline:clamp(3px,.45vw,8px) solid var(--highlight);outline-offset:2px;z-index:1}
 .sc.wrong{outline:clamp(3px,.45vw,8px) solid var(--text-danger);outline-offset:2px;z-index:1;overflow:visible;animation:stWrong .6s 4}
 /* the ✕ badge sits on the corner, so the title stays readable */
@@ -145,7 +144,6 @@ dialog.modal{border:0;margin:0;width:auto;height:auto;max-width:none;max-height:
 .patsvg{display:block}
 .patsvg .pon{fill:var(--accent)}
 .patsvg .poff{fill:var(--tint-strong)}
-.patsvg .pf{fill:var(--highlight)}
 .patpic{display:inline-block;line-height:0}
 /* the landing's language menu (a .dd; js/skin.js fills the labels) */
 .prefs .dd-pop{width:230px;padding:12px}

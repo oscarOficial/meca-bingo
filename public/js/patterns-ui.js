@@ -28,11 +28,10 @@
   // SVG picture of one frame
   function svg(fmt, on, opts = {}) {
     const { rows, cols } = GRID[fmt], s = 10, g = 2.2, W = cols * s + (cols - 1) * g, H = rows * s + (rows - 1) * g;
-    const set = new Set(on || []), free = opts.free;
+    const set = new Set(on || []);
     let cells = '';
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const i = r * cols + c, x = c * (s + g), y = r * (s + g);
-      if (free && i === 12) { cells += `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="2.4" class="pf"/><text x="${x + s / 2}" y="${y + s * .74}" text-anchor="middle" font-size="7.5" fill="#1a1630">★</text>`; continue; }
       cells += `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="2.4" class="${set.has(i) ? 'pon' : 'poff'}"/>`;
     }
     return `<svg viewBox="-1 -1 ${W + 2} ${H + 2}" class="patsvg ${fmt}" role="img" aria-label="${opts.label ? String(opts.label).replace(/"/g, '&quot;') : ''}">${cells}</svg>`;
@@ -41,7 +40,7 @@
   // element with the picture; animated when the pattern has several positions
   function html(fmt, pat, opts = {}) {
     const f = frames(fmt, pat);
-    const data = f.length > 1 ? ` data-pf='${JSON.stringify(f)}' data-pfmt="${fmt}" data-pfree="${opts.free ? 1 : 0}"` : '';
+    const data = f.length > 1 ? ` data-pf='${JSON.stringify(f)}' data-pfmt="${fmt}"` : '';
     return `<span class="patpic ${opts.cls || ''}"${data}>${svg(fmt, f[0], opts)}</span>`;
   }
 
@@ -51,9 +50,7 @@
     tick++;
     document.querySelectorAll('.patpic[data-pf]').forEach(el => {
       const f = JSON.parse(el.dataset.pf), on = new Set(f[tick % f.length]);
-      el.querySelectorAll('rect').forEach((r, i) => {
-        if (!r.classList.contains('pf')) r.setAttribute('class', on.has(i) ? 'pon' : 'poff');
-      });
+      el.querySelectorAll('rect').forEach((r, i) => r.setAttribute('class', on.has(i) ? 'pon' : 'poff'));
     });
   }, 900);
 

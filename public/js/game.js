@@ -16,7 +16,6 @@
     us: { rows: 5, cols: 5, songs: 25, perRow: 5, minSongs: 55, label: '5×5' }
   };
   const MAX_PLAYERS = 30;
-  const FREE = -2, FREE_CELL = 12;   // free centre square on the 5×5 card (always marked)
 
   // Songs needed for a number of players. From simulations (500 games per point) with the
   // cards this app makes: first-line ties ≤ 20% and full-card ties ≤ 25%. Smoothed and rounded up.
@@ -37,10 +36,8 @@
   function shuffle(arr, rnd) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
 
   // Build `count` different cards. Songs are spread evenly so every song matters.
-  function makeCards(nSongs, count, fmt, seed, opts = {}) {
-    const F = { ...FORMATS[fmt] };
-    const free = fmt === 'us' && opts.freeCenter;
-    if (free) F.songs = 24;
+  function makeCards(nSongs, count, fmt, seed) {
+    const F = FORMATS[fmt];
     const rnd = mulberry32(hashStr(String(seed)));
     const usage = new Array(nSongs).fill(0);
     const seen = new Set(), cards = [];
@@ -55,11 +52,7 @@
       if (seen.has(key)) continue;
       seen.add(key);
       pick.forEach(s => usage[s]++);
-      shuffle(pick, rnd);
-      const cells = new Array(F.rows * F.cols).fill(-1);
-      let k = 0;
-      for (let i = 0; i < 25; i++) cells[i] = free && i === FREE_CELL ? FREE : pick[k++];
-      cards.push(cells);
+      cards.push(shuffle(pick, rnd));
     }
     return cards;
   }
@@ -111,7 +104,7 @@
   }
   // A saved host config → a valid 5×5 config. Configs from the 3×9 card (fmt 'es', or none in very
   // old ones) keep the presets that exist on 5×5, with the 5×5 shape; other presets and drawn
-  // shapes (3×5 positions) are dropped.
+  // shapes (3×5 positions) are dropped. The removed free centre option is dropped too.
   function normalizeCfg(cfg) {
     const out = { ...cfg, fmt: 'us' };
     let prizes = migratePrizes(cfg);
@@ -120,12 +113,12 @@
       return hit ? { ...p, pat: hit.pat } : !p.preset && p.pat.kind !== 'masks' ? p : null;
     }).filter(Boolean);
     out.prizes = prizes.length ? prizes : defaultPrizes('us');
-    delete out.vertical; delete out.diagonal;
+    delete out.vertical; delete out.diagonal; delete out.freeCenter;
     return out;
   }
   // The shapes (lists of card cells) that win this prize on this card, and how many are needed.
   function shapesFor(cells, fmt, pat) {
-    const F = FORMATS[fmt], song = i => cells[i] >= 0;   // free square needs no mark
+    const F = FORMATS[fmt], song = i => cells[i] >= 0;
     const keep = list => list.filter(song);
     let shapes = [], need = 1;
     if (pat.kind === 'full') shapes = [keep(cells.map((_, i) => i))];
@@ -158,7 +151,7 @@
     const runs = opts.runs || 200, out = prizes.map(() => ({ at: [], ties: 0 }));
     const rnd = mulberry32(opts.seed || 12345);
     for (let g = 0; g < runs; g++) {
-      const cards = makeCards(nSongs, players, fmt, 'sim' + g + '-' + (opts.seed || 1), opts);
+      const cards = makeCards(nSongs, players, fmt, 'sim' + g + '-' + (opts.seed || 1));
       const order = shuffle([...Array(nSongs).keys()], rnd), pos = new Array(nSongs);
       order.forEach((s, i) => { pos[s] = i + 1; });   // song s plays as song number pos[s]
       prizes.forEach((p, k) => {
@@ -195,5 +188,5 @@
     }).filter(t => t.title);
   }
 
-  G.MB = { FORMATS, MAX_PLAYERS, MAX_PRIZES, FREE, FREE_CELL, GRID, PRESETS, presetById, defaultPrizes, migratePrizes, normalizeCfg, shapesFor, prizeDone, minSongs, maxPlayersFor, makeCards, lines, checkClaim, simulate, roomCode, parsePasted, mulberry32, hashStr };
+  G.MB = { FORMATS, MAX_PLAYERS, MAX_PRIZES, GRID, PRESETS, presetById, defaultPrizes, migratePrizes, normalizeCfg, shapesFor, prizeDone, minSongs, maxPlayersFor, makeCards, lines, checkClaim, simulate, roomCode, parsePasted, mulberry32, hashStr };
 })(typeof window !== 'undefined' ? window : globalThis);
