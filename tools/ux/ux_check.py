@@ -24,6 +24,7 @@ sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.abspath(os.environ['UX_OUT']) if os.environ.get('UX_OUT') else os.path.join(ROOT, 'ux-report')
 SONGS = open(os.path.join(os.path.dirname(__file__), 'songs.txt'), encoding='utf-8').read()
+SONG_LIST = SONGS.rstrip('\n') + '\n' + '\n'.join(f'Extra Song {i} - Extra Artist' for i in range(20))  # enough songs for 30 players
 PORT = int(os.environ.get('UX_PORT', 8099))
 EVENT = os.environ.get('EVENT')
 SECTIONS = ('host', 'player', 'landing')
@@ -113,6 +114,24 @@ EVENT_OPEN = """(() => { const m = document.getElementById('eventMenu'), p = doc
   return m.open && !['none', '0deg', ''].includes(r) && !m.getAnimations({subtree: true}).length && p.left >= 0 && p.right <= innerWidth; })()"""
 
 VISIBLE = "!!document.getElementById('%s')?.getClientRects().length"
+# the host setup step: current one in the indicator, step blocks on screen, Next (hidden/disabled/enabled), the saved step
+STEP_JS = """(() => { const c = document.querySelector('#stepper [aria-current=step]'), n = document.getElementById('stepNext');
+  return { cur: c ? +c.dataset.go : 0, shown: [...document.querySelectorAll('#step2 [data-step]')].filter(e => e.getClientRects().length).map(e => +e.dataset.step),
+    next: !n.getClientRects().length ? 'hidden' : n.disabled ? 'disabled' : 'enabled', label: document.getElementById('stepNav').getAttribute('aria-label'),
+    saved: JSON.parse(localStorage.getItem('meca-host') || '{}').setupStep }; })()"""
+
+def step_is(page, k, label):
+    r = page.evaluate(STEP_JS)
+    check(f'{label}: on step {k} of 4, only its cards shown', r['cur'] == k and r['shown'] == [k] and r['label'] == f'Step {k} of 4', str(r))
+    return r
+
+def next_step(page):
+    page.click('#stepNext'); time.sleep(0.2)
+
+def step_shot(page, k):
+    vp = page.viewport_size; w, h = DEVICES['phone-portrait']; page.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+    shot(page, f'host-step-{k}-phone'); page_checks(page, f'host step {k} (phone-portrait)')
+    page.set_viewport_size(vp); time.sleep(0.2)
 # photo moment shown, not fading, entry animations done (the photo's slow zoom `kb` runs for the whole moment)
 MOMENT_UP = """(() => { const m = document.getElementById('moment');
   return m.classList.contains('on') && !m.classList.contains('out') && m.getAnimations({subtree: true}).every(a => a.animationName === 'kb' || a.playState === 'finished'); })()"""
@@ -253,11 +272,14 @@ def run():
                 got = old.evaluate("['pista', 'verbena', 'feria', 'mesa', 'clasico'].map(Skin.id)")
                 check('skin: Skin.id maps the old ids to the new ones', got == ['dance-floor', 'street-party', 'flamenco-fair', 'board-game', 'classic'], str(got))
                 old.close()
-                # first screen: only "paste your playlist"
+                # first screen: only "paste your playlist", the indicator on step 1 of 4, no Next
                 for dev in ('desktop', 'phone-small'):
                     w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
                     shot(host, f'host-paste-{dev}'); page_checks(host, f'host paste ({dev})')
                     check(f'host paste ({dev}): playlist box visible without scrolling', host.evaluate("document.getElementById('plUrl').getBoundingClientRect().bottom < innerHeight"))
+                r = host.evaluate(STEP_JS)
+                check('host paste: indicator on step 1 of 4, no step cards, no Next, steps 2-4 not tappable', r['cur'] == 1 and r['shown'] == [] and r['next'] == 'hidden' and r['label'] == 'Step 1 of 4'
+                      and host.evaluate("[...document.querySelectorAll('#stepper [data-go]')].slice(1).every(b => b.disabled)"), str(r))
                 # header language dropdown: the arrow flips while open and the list keeps 24px off both edges
                 w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
                 host.click('#lang>summary'); time.sleep(0.4); shot(host, 'host-lang-open-phone')
@@ -267,8 +289,52 @@ def run():
                 host.keyboard.press('Escape'); time.sleep(0.2)
                 check('host lang dropdown (phone-portrait): Escape closes it', host.evaluate("!document.getElementById('lang').open && document.activeElement === document.querySelector('#lang>summary')"))
                 host.set_viewport_size({'width': 1366, 'height': 850})
-            host.click('#tOrPaste'); host.fill('#paste', SONGS + '\n' + '\n'.join(f'Extra Song {i} - Extra Artist' for i in range(20))); host.click('#useList')
+                # too few songs: step 1 shows the failing check and Next stays disabled
+                host.click('#tOrPaste'); host.fill('#paste', '\n'.join(SONGS.splitlines()[:10])); host.click('#useList'); time.sleep(0.2)
+                r = step_is(host, 1, 'host setup with 10 songs')
+                check('host setup with 10 songs: the songs check fails, Next disabled', r['next'] == 'disabled' and host.is_visible('#plCheck .bad'), str(r))
+                host.click('#plChange'); time.sleep(0.2)
+                # a cleared playlist comes back on step 1 after a reload, even with step 3 saved before (its own storage)
+                pg = watch(off_season(browser.new_page())); pg.goto(base + '/host.html?net=local'); ready(pg)
+                pg.click('#tOrPaste'); pg.fill('#paste', SONG_LIST); pg.click('#useList'); pg.click('#stepNext'); pg.click('#stepNext')
+                pg.reload(); ready(pg); r3 = pg.evaluate(STEP_JS)
+                pg.click('#stepper [data-go="1"]'); pg.click('#plChange'); pg.reload(); ready(pg); r1 = pg.evaluate(STEP_JS)
+                check('host setup: reload on step 3 stays there; clearing the playlist and reloading shows step 1', r3['cur'] == 3 and r3['shown'] == [3] and r1['cur'] == 1 and r1['shown'] == [] and r1['saved'] == 1 and pg.is_visible('#plUrl'), f'{r3} / {r1}')
+                pg.close()
+            if not host.evaluate("document.getElementById('tOrPaste').parentElement.open"): host.click('#tOrPaste')
+            host.fill('#paste', SONG_LIST); host.click('#useList')
             host.set_input_files('#photoIn', os.path.join(os.path.dirname(__file__), 'test-photo.jpg')); time.sleep(0.8)
+            # step 1, music: the list is checked, the host goes on with Next
+            r = step_is(host, 1, 'host setup')
+            check('host setup: enough songs, Next enabled, no Back, no Start', r['next'] == 'enabled' and not host.is_visible('#stepBack') and not host.is_visible('#create'), str(r))
+            if on('host'): step_shot(host, 1)
+            # step 2, how to play
+            next_step(host); step_is(host, 2, 'host setup after Next')
+            host.click('#modePick [data-mode="auto"]'); settle(host, VISIBLE % 'extWarn')
+            check('auto mode without extension shows how to get it', host.is_visible('#extWarn'))
+            w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+            shot(host, 'host-modes-phone', full=True); page_checks(host, 'host modes (phone-portrait)')
+            host.set_viewport_size({'width': 1366, 'height': 850})
+            host.click('#modePick [data-mode="manual"]')
+            if on('host'):
+                step_shot(host, 2)
+                # the smallest phone: Back and Next side by side, inside the screen
+                w, h = DEVICES['phone-small']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+                b = host.evaluate("(() => { const a = document.getElementById('stepBack').getBoundingClientRect(), n = document.getElementById('stepNext').getBoundingClientRect(); return [Math.abs(a.top - n.top) < 1, a.left >= 0, n.right <= innerWidth, Math.round(Math.min(a.height, n.height))]; })()")
+                check('host step 2 (phone-small): Back and Next side by side inside the screen', b[0] and b[1] and b[2] and b[3] >= MIN_TAP, str(b))
+                shot(host, 'host-step-2-phone-small'); page_checks(host, 'host step 2 (phone-small)')
+                host.set_viewport_size({'width': 1366, 'height': 850})
+                host.click('#stepBack'); time.sleep(0.2); step_is(host, 1, 'host setup after Back')
+                next_step(host)
+                # a language change translates the indicator and Back/Next and keeps the step
+                host.click('#lang>summary'); host.click('#lang [data-v="es"]'); time.sleep(0.2)
+                es = host.evaluate("""(() => { const T = I18N.get('es'), c = document.querySelector('#stepper [aria-current=step]');
+                  return [c && +c.dataset.go, c && c.querySelector('.sl').textContent === T.stepNames[1], document.getElementById('stepNext').textContent.includes(T.next),
+                    document.getElementById('stepBack').textContent.includes(T.back), document.getElementById('stepNav').getAttribute('aria-label') === T.stepOf(2, 4)]; })()""")
+                check('host setup: switching to Spanish translates the indicator and Back/Next, keeps step 2', es == [2, True, True, True, True], str(es))
+                host.click('#lang>summary'); host.click('#lang [data-v="en"]'); time.sleep(0.2)
+            # step 3, prizes
+            next_step(host); step_is(host, 3, 'host setup after Next')
             check('host setup: no card-type picker, free centre option shown', host.evaluate("!document.getElementById('fmt') && " + VISIBLE % 'freeWrap'))
             host.click('#freeCenter')
             # add a drawn prize: three squares of the top row
@@ -285,7 +351,21 @@ def run():
             check('prize estimates shown', 'canci' in host.inner_text('#prizeList').lower() or 'song' in host.inner_text('#prizeList').lower())
             shot(host, 'host-prizes-us-phone', full=True); page_checks(host, 'host setup us (phone-portrait)')
             host.set_viewport_size({'width': 1366, 'height': 850})
+            if on('host'): step_shot(host, 3)
+            # reload mid-setup: back on step 3 with the prizes and the playlist
+            kept = "[document.querySelectorAll('.pz[data-k]').length, document.getElementById('plCount').textContent]"
+            before = host.evaluate(kept); host.reload(); ready(host)
+            step_is(host, 3, 'host setup after reload')
+            check('host setup after reload: prizes and playlist kept', host.evaluate(kept) == before and before[0] == 3, f'{host.evaluate(kept)} vs {before}')
+            # step 4, extras and start
+            next_step(host); r = step_is(host, 4, 'host setup after Next')
+            check('host setup step 4: Start instead of Next, Back shown', r['next'] == 'hidden' and host.is_visible('#create') and host.is_visible('#stepBack'), str(r))
             if on('host'):
+                step_shot(host, 4)
+                # a done step in the indicator goes back to it; later steps can't be tapped
+                host.click('#stepper [data-go="2"]'); time.sleep(0.2); step_is(host, 2, 'host setup after tapping step 2')
+                check('host setup: steps after the current one are not tappable', host.evaluate("[...document.querySelectorAll('#stepper [data-go]')].map(b => b.disabled).join()") == 'false,false,true,true')
+                next_step(host); next_step(host); step_is(host, 4, 'host setup back to step 4')
                 for dev in ('desktop', 'phone-portrait'):
                     w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
                     shot(host, f'host-setup-{dev}', full=True); page_checks(host, f'host setup ({dev})')
@@ -313,12 +393,6 @@ def run():
                 check('host: picking a song length closes the list, shows it, saves it and enables the gap', got == [False, want, 'true', 30, 'false'], str(got))
                 host.click('#gap>summary'); settle(host, "document.getElementById('gap').open"); check('host: with a song length the gap dropdown opens', host.evaluate("document.getElementById('gap').open"))
                 host.click('#gap [data-v="next"]'); host.click('#clip>summary'); host.click('#clip [data-v="0"]'); host.click('#tMore'); time.sleep(0.2)
-            host.click('#modePick [data-mode="auto"]'); settle(host, VISIBLE % 'extWarn')
-            check('auto mode without extension shows how to get it', host.is_visible('#extWarn'))
-            w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
-            shot(host, 'host-modes-phone', full=True); page_checks(host, 'host modes (phone-portrait)')
-            host.set_viewport_size({'width': 1366, 'height': 850})
-            host.click('#modePick [data-mode="manual"]')
             host.click('#create'); time.sleep(0.6)
             if on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")

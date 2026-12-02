@@ -142,6 +142,8 @@
     set('tabGal', t.patGallery); seti('tabDraw', 'pencil', t.patDraw); set('dClear', t.clear); set('dInvert', t.invert); set('dAll', t.all); seti('shRemove', 'trash', t.remove); set('shDone', t.done); set('shTitle', t.prizeNameLbl);
     set('tClip', t.clip); set('tGap', t.gapLbl); set('tMax', t.maxPlayers); set('tMoment', t.momentLbl); seti('tPhotos', 'camera', t.photosMsgs); set('tPhotosHint', t.photosHint); set('tAddPhotos', t.addPhotos); set('clearPhotos', t.removeAll);
     set('tMsgWait', t.msgWait); set('tMsgWin', t.msgWin); set('tMsgLose', t.msgLose); set('tOnePerLine', t.onePerLine); set('create', t.create);
+    set('stepBack', '← ' + t.back); set('stepNext', t.next + ' →');
+    document.querySelectorAll('#stepper [data-go]').forEach(b => { const s = t.stepNames[b.dataset.go - 1]; b.querySelector('.sl').textContent = s; b.setAttribute('aria-label', s); });
     set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo);
     set('tLogHidden', t.logHidden); set('tLogHint', t.logHint); set('unlock', t.showLog); seti('relock', 'lock', t.hide); $('q').placeholder = t.find;
     set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
@@ -200,7 +202,26 @@
     }
     drawPrizes();
     $('create').disabled = !(ok && c.prizes.length);
-    drawMode();
+    songsOk = ok; drawSteps(); drawMode();
+  }
+  // the setup in steps: 1 music, 2 how to play, 3 prizes, 4 extras and start. Next needs the step's check,
+  // and moving never lands past a step whose check fails (e.g. a saved step after the playlist changed)
+  const STEPS = 4;
+  let songsOk = false;
+  const stepOk = k => k === 1 ? !!S.playlist && songsOk : k === 3 ? S.cfg.prizes.length > 0 : true;
+  const lastStep = () => { let k = 1; while (k < STEPS && stepOk(k)) k++; return k; };
+  function goStep(k) { S.setupStep = Math.max(1, Math.min(+k || 1, lastStep())); save(); drawSteps(); scrollTo(0, 0); }
+  function drawSteps() {
+    if (!S.playlist) S.setupStep = 1;
+    const cur = S.setupStep || 1;
+    document.querySelectorAll('#step2 [data-step]').forEach(e => e.classList.toggle('hidden', +e.dataset.step !== cur));
+    $('stepNav').setAttribute('aria-label', t.stepOf(cur, STEPS));
+    document.querySelectorAll('#stepper [data-go]').forEach(b => {
+      const k = +b.dataset.go; b.disabled = k > cur; b.classList.toggle('done', k < cur);
+      if (k === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    $('stepBack').classList.toggle('hidden', cur === 1); $('stepNext').classList.toggle('hidden', cur === STEPS); $('create').classList.toggle('hidden', cur !== STEPS);
+    $('stepNext').disabled = !stepOk(cur);
   }
   // automatic (extension marks the songs, host can play) or manual (host marks; can play if they know every song)
   const mode = () => S.cfg.mode || (EXT.on ? 'auto' : 'manual');
@@ -610,14 +631,16 @@
   $('helpBtn').onclick = showHelp; $('helpOk').onclick = () => $('help').classList.remove('on');
   $('help').onclick = e => { if (e.target === $('help')) $('help').classList.remove('on'); };
   $('freeCenter').onchange = e => { S.cfg.freeCenter = e.target.checked; save(); drawSetup(); };
-  $('plChange').onclick = () => { S.playlist = null; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
+  $('plChange').onclick = () => { S.playlist = null; S.setupStep = 1; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
   $('plForm').onsubmit = e => { e.preventDefault(); importPlaylist(); };
   $('maxPlayers').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 30) { S.cfg.maxPlayers = v; save(); drawSetup(); } };
-  $('maxPlayers').onchange = e => { S.cfg.maxPlayers = Math.max(1, Math.min(30, +e.target.value || 30)); e.target.value = S.cfg.maxPlayers; save(); drawSetup(); };
+  $('maxPlayers').onchange = e => { S.cfg.maxPlayers = Math.max(1, Math.min(30, +e.target.value || 30)); e.target.value = S.cfg.maxPlayers; save(); drawSetup(); if (!songsOk) goStep(1); };   // too many players for the songs: back to the check
   ['msgWait', 'msgWin', 'msgLose'].forEach(id => $(id).onchange = () => { readMsgs(); save(); });
   $('photoIn').onchange = async e => { for (const f of e.target.files) { const d = await shrink(f); if (d) await addPhoto(d); } e.target.value = ''; drawThumbs(); drawReel(); };
   $('clearPhotos').onclick = clearPhotos;
   $('create').onclick = createGame;
+  $('stepBack').onclick = () => goStep(S.setupStep - 1); $('stepNext').onclick = () => goStep(S.setupStep + 1);
+  $('stepper').onclick = e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) goStep(+b.dataset.go); };
   const openLog = () => { $('lock').classList.add('hidden'); $('logBody').classList.remove('hidden'); };
   $('unlock').onclick = () => S.mode === 'auto' && EXT.on ? ask(t.showLog, t.autoUnlock, openLog) : openLog();
   $('relock').onclick = () => { $('lock').classList.remove('hidden'); $('logBody').classList.add('hidden'); q = ''; $('q').value = ''; drawGame(); };
@@ -636,13 +659,13 @@
       prizesWon: Object.keys(S.awarded || {}).length, mode: S.mode || 'manual', claims: (S.claims || []).length, ext: EXT.on, provider: (S.playlist && S.playlist.provider) || 'unknown', fmt: S.cfg.fmt });
     net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500);
     S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save();
-    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawSetup(); drawExt();
+    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawSetup(); goStep(4); drawExt();
   });
 
   if (window.Events) Events.restore();
   texts(); loadPhotos();
   if (S.phase === 'game' && S.code) startGame(); else {
-    S.phase = 'setup'; drawSetup();
+    S.phase = 'setup'; drawSetup(); goStep(S.setupStep);
     // link pasted on the landing page: /host.html?playlist=…
     const fromLanding = new URLSearchParams(location.search).get('playlist');
     if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; S.playlist = null; drawSetup(); importPlaylist(); }
