@@ -16,14 +16,24 @@
 
   // ICE states and a count of local candidate types; the candidate string itself holds IPs.
   // addEventListener only: PeerJS uses the on* properties.
-  function watchIce(c) {
+  // onBlocked, at most once and only before open: ICE failed, dropped before ever connecting, or not
+  // open 15 s after the other side's offer/answer arrived. A wrong code or offline host never
+  // answers: not blocked. A drop after open is a lost connection, not a blocked one.
+  function watchIce(c, onBlocked) {
+    let done = false, up = false, tm = 0;
+    const blocked = () => { if (!done) { done = true; clearTimeout(tm); onBlocked(); } };
+    c.on('open', () => { done = true; clearTimeout(tm); }); c.on('close', () => { done = true; clearTimeout(tm); });
     const pc = c.peerConnection; if (!pc) return;
     const n = { host: 0, srflx: 0, relay: 0, prflx: 0 };
     pc.addEventListener('icecandidate', e => { const t = e.candidate && / typ (\w+)/.exec(e.candidate.candidate || ''); if (t) n[t[1]] = (n[t[1]] || 0) + 1; });
     pc.addEventListener('iceconnectionstatechange', () => {
       log('ice ' + c.connectionId + ': ' + pc.iceConnectionState);
       if (pc.iceConnectionState === 'failed') log('ice failed: no direct route and no TURN relay (likely strict NAT / different networks)');
+      const st = pc.iceConnectionState;
+      if (st === 'connected' || st === 'completed') up = true;
+      if (st === 'failed' || (st === 'disconnected' && !up)) blocked();
     });
+    pc.addEventListener('signalingstatechange', () => { if (pc.remoteDescription && !tm && !up) tm = setTimeout(blocked, 15000); });
     pc.addEventListener('icegatheringstatechange', () => {
       log('ice gathering: ' + pc.iceGatheringState);
       if (pc.iceGatheringState === 'complete') log('candidates: host ' + n.host + ', srflx ' + n.srflx + ', relay ' + n.relay + (n.prflx ? ', prflx ' + n.prflx : ''));
@@ -42,12 +52,14 @@
   // ---------- host side ----------
   function hostRoom(code, { onMessage, onStatus, onPeerLeft }) {
     const conns = new Map();   // connection id -> send function
+    const opened = new Set();  // player peer ids that have connected: their reconnects aren't blocked
     let closed = false;
     if (useLocal()) {
       const bc = new BroadcastChannel(PREFIX + code);
       log('local: BroadcastChannel ' + PREFIX + code + ' (host)');
       bc.onmessage = e => {
         const m = e.data; if (!m || m.to !== 'host') return;
+        if (m.blocked) { onStatus('blocked'); return; }
         dlog('recv ' + (m.data && m.data.t) + ' from ' + m.from);
         if (!conns.has(m.from)) conns.set(m.from, d => bc.postMessage({ to: m.from, data: d }));
         onMessage(m.from, m.data, conns.get(m.from));
@@ -64,8 +76,8 @@
       peer.on('open', id => { log('signalling server open, id ' + id); onStatus('open'); });
       peer.on('connection', c => {
         log('incoming connection ' + c.connectionId + ' from ' + c.peer);
-        watchIce(c);
-        c.on('open', () => { log('conn ' + c.connectionId + ' open'); conns.set(c.connectionId, d => { try { c.send(d); } catch (e) {} }); });
+        watchIce(c, () => { if (!opened.has(c.peer)) onStatus('blocked'); });
+        c.on('open', () => { log('conn ' + c.connectionId + ' open'); opened.add(c.peer); conns.set(c.connectionId, d => { try { c.send(d); } catch (e) {} }); });
         c.on('data', d => { dlog('recv ' + (d && d.t) + ' from ' + c.connectionId); onMessage(c.connectionId, d, conns.get(c.connectionId) || (x => c.send(x))); });
         c.on('close', () => { log('conn ' + c.connectionId + ' close'); conns.delete(c.connectionId); onPeerLeft && onPeerLeft(c.connectionId); });
         c.on('error', e => log('conn ' + c.connectionId + ' error ' + e.type, e.message));
@@ -104,6 +116,8 @@
       bc.onmessage = e => { const m = e.data; if (m && (m.to === me || m.to === '*')) { dlog('recv ' + (m.data && m.data.t)); onMessage(m.data); } };
       send = d => bc.postMessage({ to: 'host', from: me, data: d });
       setTimeout(() => onStatus('open'), 50);
+      // test hook for the UX check: fake a blocked connection, or its recovery
+      G.NET.fake = s => { if (s === 'blocked') { onStatus('blocked'); bc.postMessage({ to: 'host', from: me, blocked: true }); } else if (s === 'open') onStatus('open'); };
       return { send: d => send(d), close: () => { log('local: close'); bc.close(); } };
     }
     log('player: room ' + code);
@@ -127,7 +141,7 @@
       if (peer.disconnected) { log('reconnect'); peer.reconnect(); return; }
       log('connecting to ' + PREFIX + code.toLowerCase());
       const c = conn = peer.connect(PREFIX + code.toLowerCase(), { reliable: true });
-      watchIce(c);
+      watchIce(c, () => { if (!everOpen) onStatus('blocked'); });
       c.on('open', () => { log('conn ' + c.connectionId + ' open'); retry = 0; everOpen = true; send = d => conn.send(d); onStatus('open'); });
       c.on('data', d => { dlog('recv ' + (d && d.t)); onMessage(d); });
       c.on('close', () => { log('conn ' + c.connectionId + ' close, retry in 2s'); send = () => {}; onStatus('lost'); setTimeout(connect, 2000); });

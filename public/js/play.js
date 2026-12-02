@@ -10,7 +10,7 @@
   let name = store.get('meca-name') || '';
   const K = () => 'meca-play-' + code;
   let P = store.get(K()) || { card: null, marks: [] };   // my card and my marks for this game
-  let state = { prize: null, winners: {}, over: false }, net = null, connected = false, busy = false;
+  let state = { prize: null, winners: {}, over: false }, net = null, connected = false, busy = false, blocked = false;
 
   const show = id => ['enter', 'name', 'play', 'msg'].forEach(s => $(s).classList.toggle('hidden', s !== id));
   function setStatus(s) { const e = $('status'); e.textContent = s === 'open' ? '● ' + t.online : s === 'lost' ? '● ' + t.reconnecting : '● ' + t.connecting; e.className = 'status pill ' + (s === 'open' ? 'ok' : 'warn'); }
@@ -18,6 +18,15 @@
     t = I18N.get(lang); document.documentElement.lang = lang;
     $('tCode').textContent = t.code; $('tJoin').textContent = t.join; $('tName').textContent = t.yourName; $('nameIn').placeholder = t.namePh; $('tGo').textContent = t.letsGo; $('hint').textContent = t.tapToMark; $('tRotate').textContent = t.rotate; $('rotateAnyway').textContent = t.rotateAnyway;
     $('helpBtn').title = t.playerHelpTitle; $('helpBtn').setAttribute('aria-label', t.playerHelpTitle); $('resBack').textContent = t.backToCard;
+    drawBlocked();
+  }
+  // the browser or network blocks the connection: what to try, until it opens
+  function drawBlocked() {
+    const b = $('blocked'), was = b.classList.contains('hidden'), hide = !blocked;
+    $('blockedTitle').textContent = t.blockedTitle;
+    $('blockedTips').innerHTML = t.blockedTips.map(x => `<li>${esc(x)}</li>`).join('');
+    b.classList.toggle('hidden', hide);
+    if (was !== hide && P.card && !$('play').classList.contains('hidden')) { sizeBoard(); fitText(); }
   }
   // prize names and shapes come from the host; very old hosts sent 'line' / 'two' / 'bingo'
   // rules: shown the first time on this phone, and from the help button
@@ -150,6 +159,7 @@
   let joining = false, last = null;
   function onStatus(s) {
     last = s; connected = s === 'open'; setStatus(s);
+    if (s === 'blocked' || s === 'open') { blocked = s === 'blocked'; drawBlocked(); }
     if (s === 'open') net.send(joining ? { t: 'join', dev, name } : { t: 'peek' });
     if (joining && s === 'notfound' && !P.card) { show('msg'); $('msgText').textContent = t.notFound; }
     drawState();
