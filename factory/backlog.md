@@ -144,7 +144,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] UX check gives the same result on any day of the year → by hand
     El UX check falla todo diciembre en cualquier rama: el evento de Navidad está "en temporada" (1 dic – 6 ene) y se aplica solo, así que 3 checks normales fallan y con `EVENT=test` sale "christmas" en vez de "test".
     Note: `Events.suggested()` (`public/js/events.js:18`) uses `new Date()`, and an in-season event wins over the saved one. In the check, pin the date (e.g. Playwright `page.clock` / an init script that fixes `Date` to a day outside every event) so that with no `EVENT=` no event is on, and `EVENT=<id>` always gets exactly that event. No change to the game itself. Found by the task/ux-check-waits-for-the-host-scripts build and review. Do first: CI on `develop` and on pull requests to `main` is red until this is fixed.
-- [ ] UX check: click-then-pause checks wait for the result instead
+- [x] UX check: click-then-pause checks wait for the result instead → task/ux-check-click-then-pause-checks-wait
     Dos checks fallan a veces con la máquina cargada: `landing /<lang>/ (desktop): language menu closes, arrow back` y `host (desktop): open event list inside the screen, arrow turned`.
     Note: they click and then `time.sleep(0.1–0.4)` before checking (`tools/ux/ux_check.py` around lines 109–125, 219, 255–263). Wait for the state the check reads (e.g. `details[open]` gone, the arrow's transform) with `page.wait_for_function`, like the `ready()` helper does after a page load. Found by the same task.
 - [ ] UX check: each run writes its own report folder
