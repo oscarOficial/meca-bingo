@@ -22,8 +22,8 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 | Setting | Options |
 |---|---|
 | Playlist | Link to a public playlist, or paste `Song - Artist` lines |
-| Card | 3×9 (15 songs with gaps, like 90-ball bingo) or 5×5 (25 songs, like 75-ball bingo); prizes are shapes (gallery or drawn) |
-| Lines | Horizontal only, or horizontal + vertical (+ diagonals on 5×5). On 3×9 a column only counts with 3 songs |
+| Card | 5×5 (25 songs, like 75-ball bingo), optionally with a free centre square; prizes are shapes (gallery or drawn) |
+| Lines | Any row, column or diagonal, or horizontal only |
 | Prizes | Line, 2 lines, Bingo (full card) – any combination, in that order |
 | Song length | Whole song, 30 / 45 / 60 / 90 s (timer reminds the host) |
 | Players | Up to 30 |
@@ -34,13 +34,13 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 
 Songs and players go together (from simulations: first-line ties ≤ 20 %, full-card ties ≤ 25 %):
 
-| Players | 3×9 card | 5×5 card |
-|---|---|---|
-| up to 4 | 28 | 48 |
-| up to 8 | 31 | 50 |
-| up to 12 | 34 | 52 |
-| up to 20 | 36 | 55 |
-| up to 30 | 38 | 58 |
+| Players | Songs |
+|---|---|
+| up to 4 | 48 |
+| up to 8 | 50 |
+| up to 12 | 52 |
+| up to 20 | 55 |
+| up to 30 | 58 |
 
 If the playlist is too short for the chosen number of players, the game cannot start; the host
 can add songs or lower the number of players with one click.

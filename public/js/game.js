@@ -11,8 +11,8 @@
   }
   function hashStr(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 
+  // the only card: 5×5 ('us'; the 3×9 'es' card was removed, `fmt` stays in messages and stats)
   const FORMATS = {
-    es: { rows: 3, cols: 9, songs: 15, perRow: 5, minSongs: 40, label: '3×9' },
     us: { rows: 5, cols: 5, songs: 25, perRow: 5, minSongs: 55, label: '5×5' }
   };
   const MAX_PLAYERS = 30;
@@ -21,7 +21,6 @@
   // Songs needed for a number of players. From simulations (500 games per point) with the
   // cards this app makes: first-line ties ≤ 20% and full-card ties ≤ 25%. Smoothed and rounded up.
   const NEED = {
-    es: [[4, 28], [8, 31], [12, 34], [20, 36], [30, 38]],
     us: [[4, 48], [8, 50], [12, 52], [20, 55], [30, 58]]
   };
   function minSongs(fmt, players = MAX_PLAYERS) {
@@ -36,15 +35,6 @@
   }
 
   function shuffle(arr, rnd) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
-
-  // Layout of the 3×9 card (90-ball style): 3 rows x 9 columns, 5 songs per row, no empty column.
-  function spanishLayout(rnd) {
-    for (;;) {
-      const rows = [0, 1, 2].map(() => shuffle([...Array(9).keys()], rnd).slice(0, 5));
-      const used = new Set(rows.flat());
-      if (used.size === 9) return rows.map(r => r.sort((a, b) => a - b));
-    }
-  }
 
   // Build `count` different cards. Songs are spread evenly so every song matters.
   function makeCards(nSongs, count, fmt, seed, opts = {}) {
@@ -67,13 +57,8 @@
       pick.forEach(s => usage[s]++);
       shuffle(pick, rnd);
       const cells = new Array(F.rows * F.cols).fill(-1);
-      if (fmt === 'es') {
-        let k = 0;
-        spanishLayout(rnd).forEach((cols, r) => cols.forEach(c => { cells[r * 9 + c] = pick[k++]; }));
-      } else {
-        let k = 0;
-        for (let i = 0; i < 25; i++) cells[i] = free && i === FREE_CELL ? FREE : pick[k++];
-      }
+      let k = 0;
+      for (let i = 0; i < 25; i++) cells[i] = free && i === FREE_CELL ? FREE : pick[k++];
       cards.push(cells);
     }
     return cards;
@@ -84,25 +69,14 @@
   //   { kind: 'lines', dirs: 'h' | 'hv' | 'hvd', need: n }  any n complete lines
   //   { kind: 'full' }                                       the whole card
   //   { kind: 'masks', masks: [[...], ...] }                 any of these shapes (one drawn shape = one mask)
-  // Masks use the card's logical grid: 5×5 on the American card; 3 rows × 5 songs on the
-  // 3×9 card (k-th song of each row), so a shape is equally hard on every card.
+  // Masks are lists of cells of the 5×5 card.
   const MAX_PRIZES = 4;
-  const GRID = { es: { rows: 3, cols: 5 }, us: { rows: 5, cols: 5 } };
+  const GRID = { us: { rows: 5, cols: 5 } };
   const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
   const US_ROWS = range(0, 5).map(r => range(0, 5).map(c => r * 5 + c));
   const US_COLS = range(0, 5).map(c => range(0, 5).map(r => r * 5 + c));
   const US_DIAG = [[0, 6, 12, 18, 24], [4, 8, 12, 16, 20]];
-  const ES_ROWS = range(0, 3).map(r => range(0, 5).map(k => r * 5 + k));
   const PRESETS = {
-    es: [
-      { id: 'line', pat: { kind: 'lines', dirs: 'h', need: 1 } },
-      { id: 'lineHV', pat: { kind: 'lines', dirs: 'hv', need: 1 } },
-      { id: 'two', pat: { kind: 'lines', dirs: 'h', need: 2 } },
-      { id: 'corners', pat: { kind: 'masks', masks: [[0, 4, 10, 14]] } },
-      { id: 'ends', pat: { kind: 'masks', masks: [[0, 4, 5, 9, 10, 14]] } },
-      { id: 'topBottom', pat: { kind: 'masks', masks: [[...ES_ROWS[0], ...ES_ROWS[2]]] } },
-      { id: 'full', pat: { kind: 'full' } },
-    ],
     us: [
       { id: 'line', pat: { kind: 'lines', dirs: 'hvd', need: 1 } },
       { id: 'lineH', pat: { kind: 'lines', dirs: 'h', need: 1 } },
@@ -126,8 +100,8 @@
   // old settings (vertical / diagonal / line-two-bingo switches) → prize list
   function migratePrizes(cfg) {
     if (Array.isArray(cfg.prizes)) return cfg.prizes;
-    const old = cfg.prizes || { line: true, bingo: true }, fmt = cfg.fmt || 'es', out = [];
-    const dirs = 'h' + (cfg.vertical ? 'v' : '') + (cfg.diagonal && fmt === 'us' ? 'd' : '');
+    const old = cfg.prizes || { line: true, bingo: true }, fmt = 'us', out = [];
+    const dirs = 'h' + (cfg.vertical ? 'v' : '') + (cfg.diagonal ? 'd' : '');
     if (old.line) out.push({ preset: '', pat: { kind: 'lines', dirs, need: 1 } });
     if (old.two) out.push({ preset: '', pat: { kind: 'lines', dirs, need: 2 } });
     if (old.bingo || !out.length) out.push({ preset: 'full', pat: { kind: 'full' } });
@@ -135,30 +109,32 @@
     for (const p of out) { const hit = PRESETS[fmt].find(x => JSON.stringify(x.pat) === JSON.stringify(p.pat)); if (hit) p.preset = hit.id; }
     return out;
   }
-
-  // logical position → card cell (null when there is no song there)
-  function cellOf(cells, fmt, i) {
-    if (fmt === 'us') return i;
-    const r = Math.floor(i / 5), k = i % 5;
-    const cols = []; for (let c = 0; c < 9; c++) if (cells[r * 9 + c] !== -1) cols.push(c);
-    return cols[k] === undefined ? null : r * 9 + cols[k];
+  // A saved host config → a valid 5×5 config. Configs from the 3×9 card (fmt 'es', or none in very
+  // old ones) keep the presets that exist on 5×5, with the 5×5 shape; other presets and drawn
+  // shapes (3×5 positions) are dropped.
+  function normalizeCfg(cfg) {
+    const out = { ...cfg, fmt: 'us' };
+    let prizes = migratePrizes(cfg);
+    if (cfg.fmt !== 'us') prizes = prizes.map(p => {
+      const hit = presetById('us', p.preset);
+      return hit ? { ...p, pat: hit.pat } : !p.preset && p.pat.kind !== 'masks' ? p : null;
+    }).filter(Boolean);
+    out.prizes = prizes.length ? prizes : defaultPrizes('us');
+    delete out.vertical; delete out.diagonal;
+    return out;
   }
   // The shapes (lists of card cells) that win this prize on this card, and how many are needed.
   function shapesFor(cells, fmt, pat) {
-    const F = FORMATS[fmt], song = i => i !== null && cells[i] >= 0;   // free square needs no mark
+    const F = FORMATS[fmt], song = i => cells[i] >= 0;   // free square needs no mark
     const keep = list => list.filter(song);
     let shapes = [], need = 1;
     if (pat.kind === 'full') shapes = [keep(cells.map((_, i) => i))];
     else if (pat.kind === 'lines') {
       need = Math.max(1, pat.need || 1);
       for (let r = 0; r < F.rows; r++) shapes.push(keep(range(0, F.cols).map(c => r * F.cols + c)));
-      if (pat.dirs.includes('v')) for (let c = 0; c < F.cols; c++) {
-        const col = range(0, F.rows).map(r => r * F.cols + c);
-        if (fmt === 'us') shapes.push(keep(col));
-        else if (col.every(i => cells[i] >= 0)) shapes.push(col);       // 3×9: only full columns
-      }
-      if (pat.dirs.includes('d') && fmt === 'us') US_DIAG.forEach(d => shapes.push(keep(d)));
-    } else if (pat.kind === 'masks') shapes = (pat.masks || []).map(m => keep(m.map(i => cellOf(cells, fmt, i))));
+      if (pat.dirs.includes('v')) US_COLS.forEach(c => shapes.push(keep(c)));
+      if (pat.dirs.includes('d')) US_DIAG.forEach(d => shapes.push(keep(d)));
+    } else if (pat.kind === 'masks') shapes = (pat.masks || []).map(keep);
     return { shapes: shapes.filter(s => s.length), need };
   }
   function prizeDone(cells, fmt, pat, isMarked) {
@@ -166,8 +142,6 @@
     const done = shapes.filter(s => s.every(isMarked));
     return { ok: done.length >= need, done };
   }
-  // does this prize need the card drawn as it really is (3×9 columns)? otherwise rows of 5 are fine
-  const needsRealLayout = (fmt, prizes) => fmt === 'es' && prizes.some(p => p.pat.kind === 'lines' && p.pat.dirs.includes('v'));
 
   // Check a claim. Only what the player marked counts; every mark must be a song that has played.
   function checkClaim(cells, fmt, pat, marks, played) {
@@ -221,5 +195,5 @@
     }).filter(t => t.title);
   }
 
-  G.MB = { FORMATS, MAX_PLAYERS, MAX_PRIZES, FREE, FREE_CELL, GRID, PRESETS, presetById, defaultPrizes, migratePrizes, shapesFor, prizeDone, needsRealLayout, minSongs, maxPlayersFor, makeCards, lines, checkClaim, simulate, roomCode, parsePasted, mulberry32, hashStr };
+  G.MB = { FORMATS, MAX_PLAYERS, MAX_PRIZES, FREE, FREE_CELL, GRID, PRESETS, presetById, defaultPrizes, migratePrizes, normalizeCfg, shapesFor, prizeDone, minSongs, maxPlayersFor, makeCards, lines, checkClaim, simulate, roomCode, parsePasted, mulberry32, hashStr };
 })(typeof window !== 'undefined' ? window : globalThis);
