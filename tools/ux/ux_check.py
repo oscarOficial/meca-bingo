@@ -13,7 +13,7 @@ Exit code 1 if a check fails, so CI marks the commit.
                                               # (the saved choice only holds while no shown event is in season)
     UX_PORT=8098 python3 tools/ux/ux_check.py # another port, e.g. to run two checks at once
 """
-import functools, http.server, json, os, sys, threading, time
+import datetime, functools, http.server, json, os, sys, threading, time
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
@@ -22,6 +22,9 @@ OUT = os.path.join(ROOT, 'ux-report')
 SONGS = open(os.path.join(os.path.dirname(__file__), 'songs.txt'), encoding='utf-8').read()
 PORT = int(os.environ.get('UX_PORT', 8099))
 EVENT = os.environ.get('EVENT')
+# pages see this date, outside every event's season, so the result is the same on any day of the
+# year: no event unless EVENT= picks one (an event in season would override it)
+OFF_SEASON = datetime.datetime(2026, 6, 15, 12)
 DEVICES = {  # name: (width, height)
     'phone-portrait': (375, 740), 'phone-small': (320, 600), 'phone-landscape': (740, 375),
     'tablet': (820, 1180), 'desktop': (1366, 850)
@@ -161,6 +164,11 @@ def shot(page, name, full=False):
 READY = "document.readyState === 'complete' && !!window.Events && !!window.FX"
 FAILED = {}  # page -> its failed requests, to say why it never got ready
 
+def off_season(x):  # a page or a context, before its first navigation
+    x.clock.set_system_time(OFF_SEASON)
+    return x
+
+
 def watch(page):
     page.on('requestfailed', lambda r: FAILED.setdefault(page, []).append(f"{r.url.split('?')[0].rsplit('/', 1)[-1]}: {r.failure}"))
     return page
@@ -186,7 +194,7 @@ def run():
         browser = p.chromium.launch(**kw)
         for fmt, vertical in (('es', False), ('es', True), ('us', False)):
             tag = f"{fmt}{'-vertical' if vertical else ''}"
-            ctx = browser.new_context()
+            ctx = off_season(browser.new_context())
             if os.environ.get('SKIN'): ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(os.environ['SKIN'])})")
             if EVENT: ctx.add_init_script(f"localStorage.setItem('meca-event', JSON.stringify({{pick: {json.dumps(EVENT)}, sug: null}}))")
             logs = {'host': [], 'player': []}  # [mb-net] console lines per page
@@ -198,11 +206,11 @@ def run():
                 check('event dates: 12-01→01-06 has Jan 3 and Dec 1, not Jul 1 (wraps over New Year)', dates == [True, False, True], str(dates))
                 if EVENT:
                     check(f'host: special event "{EVENT}" on', host.evaluate('document.documentElement.dataset.event') == EVENT, str(host.evaluate('document.documentElement.dataset.event')))
-                    check('host: event picker shows it pressed', host.evaluate(f"!!document.querySelector('#eventPick [data-event={json.dumps(EVENT)}][aria-pressed=true]') && !document.getElementById('eventWrap').classList.contains('hidden')"))
+                    check('host: event picker shows it pressed', host.evaluate(f"!!document.querySelector('#eventPick [data-v={json.dumps(EVENT)}][aria-pressed=true]') && !document.getElementById('eventWrap').classList.contains('hidden')"))
                 else:
                     check('host: no special event', host.evaluate("!('event' in document.documentElement.dataset)"))
                 # skins renamed to English ids: an old id saved on a device, or sent by an older host, maps to the new one
-                old = watch(browser.new_page()); old.add_init_script("localStorage.setItem('meca-skin', 'pista')")
+                old = watch(off_season(browser.new_page())); old.add_init_script("localStorage.setItem('meca-skin', 'pista')")
                 old.goto(base + '/host.html?net=local'); ready(old)
                 got = old.evaluate("[document.documentElement.dataset.skin, localStorage.getItem('meca-skin')]")
                 check('skin: an old saved id (pista) migrates to dance-floor and is saved again', got == ['dance-floor', 'dance-floor'], str(got))
@@ -391,7 +399,7 @@ def run():
             ctx.close()
         for lang in ('es', 'en'):
             for dev in (('phone-portrait', 'phone-small', 'tablet', 'desktop') if lang == 'es' else ('phone-small', 'desktop')):
-                w, h = DEVICES[dev]; land = browser.new_page(viewport={'width': w, 'height': h}); land.goto(f'{base}/{lang}/'); time.sleep(0.5)
+                w, h = DEVICES[dev]; land = off_season(browser.new_page(viewport={'width': w, 'height': h})); land.goto(f'{base}/{lang}/'); time.sleep(0.5)
                 shot(land, f'landing-{lang}-{dev}', full=True); page_checks(land, f'landing /{lang}/ ({dev})')
                 # language menu: the arrow flips while open and the list keeps 24px off both edges
                 rot = MENU_ROT.replace('%SEL%', '.prefs')
@@ -406,7 +414,7 @@ def run():
         # chips readable on every skin: landing hero + final section, host paste screen
         skins = json.load(open(os.path.join(ROOT, 'site', 'skins', 'skins.json'), encoding='utf-8'))['order']
         for skin in skins:
-            ctx = browser.new_context(viewport={'width': 1366, 'height': 850})
+            ctx = off_season(browser.new_context(viewport={'width': 1366, 'height': 850}))
             ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(skin)})")
             pg = ctx.new_page()
             for path, name, png in (('/en/', 'landing /en/', 'landing'), ('/host.html?net=local', 'host paste', 'host-paste')):
