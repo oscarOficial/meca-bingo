@@ -94,6 +94,12 @@ MENU_ROT = "getComputedStyle(document.querySelector('%SEL% > summary'), '::after
 # the arrow's turn has ended (by then the list has been moved off the screen edges too)
 MENU_IDLE = "!document.querySelector('.prefs > summary').getAnimations({subtree: true}).length"
 
+# the event list is open, its arrow has turned and the list has been moved inside the screen
+EVENT_OPEN = """(() => { const m = document.getElementById('eventMenu'), p = document.getElementById('eventPick').getBoundingClientRect(), r = getComputedStyle(document.getElementById('eventCur'), '::after').rotate;
+  return m.open && !['none', '0deg', ''].includes(r) && !m.getAnimations({subtree: true}).length && p.left >= 0 && p.right <= innerWidth; })()"""
+
+VISIBLE = "!!document.getElementById('%s')?.getClientRects().length"
+
 def settle(page, cond, timeout=3000):
     """Wait until a JS condition holds (an animation ended, a menu closed); the check reports it if not."""
     try: page.wait_for_function(cond, timeout=timeout)
@@ -122,7 +128,7 @@ MODAL_JS = r"""
 
 def confirm_checks(page, label, screen, shot_name, small=False):
     url = page.url
-    page.click('#homeLink'); time.sleep(0.2)
+    page.click('#homeLink'); settle(page, "document.getElementById('modal').open")
     m = page.evaluate(MODAL_JS)
     check(f'{label}: leave confirmation opens as a modal dialog', m['open'] and m['modal'], str(m))
     check(f'{label}: confirmation is an alertdialog labelled by its title and text', m['aria'] == 'alertdialog true mTitle mText', m['aria'])
@@ -273,7 +279,8 @@ def run():
                 # special event dropdown: same icon slot in every option ("None" empty), event icons loaded, list on screen
                 for dev in ('phone-small', 'desktop'):
                     w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
-                    host.evaluate("document.getElementById('eventMenu').scrollIntoView({block: 'start'})"); host.click('#eventCur'); time.sleep(0.3)
+                    host.evaluate("document.getElementById('eventMenu').scrollIntoView({block: 'start'})"); host.click('#eventCur')
+                    settle(host, EVENT_OPEN)
                     ev = host.evaluate("""(() => { const o = [...document.querySelectorAll('#eventPick [data-v]')], s = o.map(b => b.querySelector('.evico')), p = document.getElementById('eventPick').getBoundingClientRect();
                       return {n: o.length, slots: s.map(e => e ? Math.round(e.getBoundingClientRect().width) : 0), imgs: o.filter(b => b.dataset.v).map(b => { const i = b.querySelector('.evico img'); return !!i && i.complete && i.naturalWidth > 0; }),
                         none: !s[0] || !s[0].children.length, inside: p.left >= 0 && p.right <= innerWidth, arrow: getComputedStyle(document.querySelector('#eventCur'), '::after').rotate }; })()""")
@@ -281,20 +288,20 @@ def run():
                     check(f'host ({dev}): every event option shows its icon (loaded)', ev['imgs'] and all(ev['imgs']), str(ev['imgs']))
                     check(f'host ({dev}): open event list inside the screen, arrow turned', ev['inside'] and ev['arrow'] not in ('none', '0deg', ''), str(ev))
                     shot(host, f'host-event-menu-{dev}'); page_checks(host, f'host event menu open ({dev})')
-                    host.keyboard.press('Escape'); time.sleep(0.1)
+                    host.keyboard.press('Escape'); settle(host, "!document.getElementById('eventMenu').open")
                     check(f'host ({dev}): Escape closes the event list', host.evaluate("!document.getElementById('eventMenu').open && document.activeElement.id === 'eventCur'"))
                 host.set_viewport_size({'width': 1366, 'height': 850})
                 # "More options": with the full song the gap dropdown stays shut; picking a song length updates the summary and closes the list
                 host.click('#tMore'); time.sleep(0.2)
                 host.click('#gap>summary'); time.sleep(0.2)
                 check('host: with the full song the gap dropdown does not open', not host.evaluate("document.getElementById('gap').open"))
-                host.click('#clip>summary'); time.sleep(0.2); want = host.inner_text('#clip [data-v="30"]'); host.click('#clip [data-v="30"]'); time.sleep(0.2)
+                host.click('#clip>summary'); settle(host, "document.getElementById('clip').open"); want = host.inner_text('#clip [data-v="30"]'); host.click('#clip [data-v="30"]'); settle(host, "!document.getElementById('clip').open")
                 got = host.evaluate("[document.getElementById('clip').open, document.querySelector('#clip>summary').innerText, document.querySelector('#clip [data-v=\"30\"]').getAttribute('aria-pressed'), JSON.parse(localStorage.getItem('meca-host')).cfg.clip, document.querySelector('#gap>summary').getAttribute('aria-disabled')]")
                 check('host: picking a song length closes the list, shows it, saves it and enables the gap', got == [False, want, 'true', 30, 'false'], str(got))
-                host.click('#gap>summary'); time.sleep(0.2); check('host: with a song length the gap dropdown opens', host.evaluate("document.getElementById('gap').open"))
+                host.click('#gap>summary'); settle(host, "document.getElementById('gap').open"); check('host: with a song length the gap dropdown opens', host.evaluate("document.getElementById('gap').open"))
                 host.click('#gap [data-v="next"]'); host.click('#clip>summary'); host.click('#clip [data-v="0"]'); host.click('#tMore'); time.sleep(0.2)
             if tag == 'es':
-                host.click('#modePick [data-mode="auto"]'); time.sleep(0.2)
+                host.click('#modePick [data-mode="auto"]'); settle(host, VISIBLE % 'extWarn')
                 check('auto mode without extension shows how to get it', host.is_visible('#extWarn'))
                 w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
                 shot(host, 'host-modes-phone', full=True); page_checks(host, 'host modes (phone-portrait)')
@@ -313,7 +320,7 @@ def run():
                 j = host.evaluate("(() => { const a = document.querySelector('#joinUrl'); return [a.tagName, a.target, a.rel, a.href]; })()")
                 check('host: join URL is a link that opens in a new tab', j[0] == 'A' and j[1] == '_blank' and 'noopener' in j[2].split(), str(j[:3]))
                 check('host: join link goes to the player page of this game', j[3].endswith(f"play.html?r={host.inner_text('#codeBig')}&net=local"), j[3])
-                host.click('#helpBtn'); time.sleep(0.2); shot(host, 'host-help-desktop'); check('host rules help opens', host.is_visible('#help')); host.click('#helpOk')
+                host.click('#helpBtn'); settle(host, VISIBLE % 'help'); shot(host, 'host-help-desktop'); check('host rules help opens', host.is_visible('#help')); host.click('#helpOk')
                 w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
                 confirm_checks(host, 'host game (phone-portrait)', '#game', 'host-confirm-phone', small=True)
                 host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2)
