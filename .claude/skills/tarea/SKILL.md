@@ -119,6 +119,9 @@ Before starting a subagent, note `git -C <worktree> rev-parse HEAD`. After it fi
 - spec-writer and reviewer: HEAD must not have moved. builder: HEAD may move; check
   `git -C <worktree> branch --show-current` is still `task/<id>`.
 - The file the role writes exists and its first line has the expected format.
+- `cd <worktree> && python tools/dev_server.py status` says "Not running.". If not, run
+  `python tools/dev_server.py stop` there (the one fix you do yourself) and tell the human the
+  role left a dev server running.
 - Nothing changed in the main checkout except the job folder (`git status --porcelain` there
   shows no new entries beyond what was there before the run).
 
@@ -150,6 +153,7 @@ Then ask one question: merge into `main`, ask for changes, or leave it for later
   Then mark the item in `factory/backlog.md` as `- [x] <title> → task/<id>`, commit only that file
   (`Backlog: <title> done`), and clean up:
   ```bash
+  (cd .worktrees/<id> && python tools/dev_server.py stop)
   git worktree remove .worktrees/<id>
   git branch -d task/<id>
   ```

@@ -37,6 +37,7 @@ anything reaches `main` (pushing `main` deploys).
 `/tarea` on a task that already has a job folder continues where it stopped. To drop one:
 
 ```bash
+(cd .worktrees/<id> && python tools/dev_server.py stop)
 git worktree remove .worktrees/<id> && git branch -D task/<id>
 ```
 

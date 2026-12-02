@@ -39,6 +39,10 @@ start every command with `cd "<worktree>" && …`, and edit files by absolute pa
 - Run the AGENTS.md § Validation commands for every area you changed. They must pass.
 - Record evidence for each criterion: the command and its result, or the screenshot in
   `<worktree>/ux-report/` and what it shows (open the PNGs and look at them).
+- Need the Worker (`src/` changes, manual play)? Don't run `npx wrangler dev` yourself: use
+  `python tools/dev_server.py start [--port N]` and `python tools/dev_server.py stop` (it kills
+  the whole process tree). Stop it before you write build.md: a server left running blocks
+  `git worktree remove` on Windows. `python tools/dev_server.py status` must say "Not running."
 - Something you can't run here (a real music service, a phone): mark it
   `[ ] not verified: <why>`. `[manual]` criteria: unchecked, evidence `manual`. Never fake them.
 

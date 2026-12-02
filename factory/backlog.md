@@ -144,7 +144,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [ ] Extension build doesn't rewrite the download zips in a task
     `python tools/build_extension.py` reescribe los `public/download/*.zip` en cada ejecución, aunque nada haya cambiado, y cada tarea tiene que restaurarlos con `git checkout -- public/download`.
     Note: `tools/build_extension.py:98-118` always writes the zips. The zips are release files (AGENTS.md: "Only the release workflow"). Option: write them only with a flag (e.g. `--zip`) that the release workflow passes, and keep `dist/` for local builds; or make the zips reproducible (fixed timestamps and file order) so an unchanged build leaves git clean. The release workflow is in `.github/`: ask the human before changing it.
-- [ ] Factory roles stop the dev servers they start
+- [x] Factory roles stop the dev servers they start → by hand
     El builder y el revisor dejan `npx wrangler dev` corriendo dentro del worktree, y eso bloquea `git worktree remove` en Windows (archivos de `.wrangler/state` abiertos). Ha pasado dos veces el 26 nov.
     Note: the fix is in the role instructions (`.claude/agents/builder.md`, `reviewer.md`) and maybe a helper that starts wrangler and kills its process tree on exit. `.claude/` is on the "ask the human" list: this item is that ask; do it by hand or with the human's go-ahead, not from a task.
 - [ ] Extension only opens player addresses it knows

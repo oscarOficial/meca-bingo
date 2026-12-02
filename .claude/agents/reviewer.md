@@ -33,6 +33,10 @@ visible, run the UX check and open the relevant screenshots in `ux-report/` (pho
 with a skin-specific change, also `SKIN=<id>`. Spot-check at least one acceptance criterion
 yourself instead of trusting build.md.
 
+Need the Worker running? Use `python tools/dev_server.py start [--port N]`, never `npx wrangler
+dev` directly, and `python tools/dev_server.py stop` before you write review.md (`status` must
+say "Not running."): a server left running blocks `git worktree remove` on Windows.
+
 ## What to look for
 
 - **Correctness**: meets every requirement and criterion. Edge cases: 3×9 vs 5×5 cards, free
