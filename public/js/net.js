@@ -16,12 +16,13 @@
 
   // ICE states and a count of local candidate types; the candidate string itself holds IPs.
   // addEventListener only: PeerJS uses the on* properties.
-  // onBlocked, at most once: ICE failed, dropped before ever connecting, or not open 15 s after the
-  // other side's offer/answer arrived. A wrong code or offline host never answers: not blocked.
+  // onBlocked, at most once and only before open: ICE failed, dropped before ever connecting, or not
+  // open 15 s after the other side's offer/answer arrived. A wrong code or offline host never
+  // answers: not blocked. A drop after open is a lost connection, not a blocked one.
   function watchIce(c, onBlocked) {
     let done = false, up = false, tm = 0;
     const blocked = () => { if (!done) { done = true; clearTimeout(tm); onBlocked(); } };
-    c.on('open', () => clearTimeout(tm)); c.on('close', () => { done = true; clearTimeout(tm); });
+    c.on('open', () => { done = true; clearTimeout(tm); }); c.on('close', () => { done = true; clearTimeout(tm); });
     const pc = c.peerConnection; if (!pc) return;
     const n = { host: 0, srflx: 0, relay: 0, prflx: 0 };
     pc.addEventListener('icecandidate', e => { const t = e.candidate && / typ (\w+)/.exec(e.candidate.candidate || ''); if (t) n[t[1]] = (n[t[1]] || 0) + 1; });
@@ -51,6 +52,7 @@
   // ---------- host side ----------
   function hostRoom(code, { onMessage, onStatus, onPeerLeft }) {
     const conns = new Map();   // connection id -> send function
+    const opened = new Set();  // player peer ids that have connected: their reconnects aren't blocked
     let closed = false;
     if (useLocal()) {
       const bc = new BroadcastChannel(PREFIX + code);
@@ -74,8 +76,8 @@
       peer.on('open', id => { log('signalling server open, id ' + id); onStatus('open'); });
       peer.on('connection', c => {
         log('incoming connection ' + c.connectionId + ' from ' + c.peer);
-        watchIce(c, () => onStatus('blocked'));
-        c.on('open', () => { log('conn ' + c.connectionId + ' open'); conns.set(c.connectionId, d => { try { c.send(d); } catch (e) {} }); });
+        watchIce(c, () => { if (!opened.has(c.peer)) onStatus('blocked'); });
+        c.on('open', () => { log('conn ' + c.connectionId + ' open'); opened.add(c.peer); conns.set(c.connectionId, d => { try { c.send(d); } catch (e) {} }); });
         c.on('data', d => { dlog('recv ' + (d && d.t) + ' from ' + c.connectionId); onMessage(c.connectionId, d, conns.get(c.connectionId) || (x => c.send(x))); });
         c.on('close', () => { log('conn ' + c.connectionId + ' close'); conns.delete(c.connectionId); onPeerLeft && onPeerLeft(c.connectionId); });
         c.on('error', e => log('conn ' + c.connectionId + ' error ' + e.type, e.message));
@@ -139,7 +141,7 @@
       if (peer.disconnected) { log('reconnect'); peer.reconnect(); return; }
       log('connecting to ' + PREFIX + code.toLowerCase());
       const c = conn = peer.connect(PREFIX + code.toLowerCase(), { reliable: true });
-      watchIce(c, () => onStatus('blocked'));
+      watchIce(c, () => { if (!everOpen) onStatus('blocked'); });
       c.on('open', () => { log('conn ' + c.connectionId + ' open'); retry = 0; everOpen = true; send = d => conn.send(d); onStatus('open'); });
       c.on('data', d => { dlog('recv ' + (d && d.t)); onMessage(d); });
       c.on('close', () => { log('conn ' + c.connectionId + ' close, retry in 2s'); send = () => {}; onStatus('lost'); setTimeout(connect, 2000); });
