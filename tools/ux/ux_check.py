@@ -14,7 +14,7 @@ Exit code 1 if a check fails, so CI marks the commit.
     UX_PORT=8098 python3 tools/ux/ux_check.py # another port, e.g. to run two checks at once
 """
 import functools, http.server, json, os, sys, threading, time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -158,11 +158,24 @@ def stage_checks(page, label, min_font):
 def shot(page, name, full=False):
     page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
 
+READY = "document.readyState === 'complete' && !!window.Events && !!window.FX"
+FAILED = {}  # page -> its failed requests, to say why it never got ready
+
+def watch(page):
+    page.on('requestfailed', lambda r: FAILED.setdefault(page, []).append(f"{r.url.split('?')[0].rsplit('/', 1)[-1]}: {r.failure}"))
+    return page
+
+def ready(page, cond=READY):
+    # wait for what the next step needs instead of a fixed pause (a busy machine loads the scripts late)
+    try: page.wait_for_function(cond, timeout=15000)
+    except PWTimeout: raise RuntimeError(f"{page.url} not ready after 15 s: {cond}; failed requests: {', '.join(FAILED.get(page, [])) or 'none'}") from None
+
 def run():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if f.endswith('.png'): os.remove(os.path.join(OUT, f))
     class Quiet(http.server.SimpleHTTPRequestHandler):
+        protocol_version = 'HTTP/1.1'  # keep-alive: a new connection per file times out under load
         def log_message(self, *a): pass
     handler = functools.partial(Quiet, directory=os.path.join(ROOT, 'public'))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), handler)
@@ -177,9 +190,9 @@ def run():
             if os.environ.get('SKIN'): ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(os.environ['SKIN'])})")
             if EVENT: ctx.add_init_script(f"localStorage.setItem('meca-event', JSON.stringify({{pick: {json.dumps(EVENT)}, sug: null}}))")
             logs = {'host': [], 'player': []}  # [mb-net] console lines per page
-            host = ctx.new_page(); host.set_viewport_size({'width': 1366, 'height': 850})
+            host = watch(ctx.new_page()); host.set_viewport_size({'width': 1366, 'height': 850})
             host.on('console', lambda m: '[mb-net]' in m.text and logs['host'].append(m.text))
-            host.goto(base + '/host.html?net=local'); host.evaluate('localStorage.clear()'); host.reload(); time.sleep(0.6)
+            host.goto(base + '/host.html?net=local'); host.evaluate('localStorage.clear()'); host.reload(); ready(host)
             if tag == 'es':
                 dates = host.evaluate("[[2026,0,3],[2026,6,1],[2026,11,1]].map(([y,m,d]) => Events.inDates([{from:'12-01',to:'01-06'}], new Date(y,m,d)))")
                 check('event dates: 12-01→01-06 has Jan 3 and Dec 1, not Jul 1 (wraps over New Year)', dates == [True, False, True], str(dates))
@@ -189,8 +202,8 @@ def run():
                 else:
                     check('host: no special event', host.evaluate("!('event' in document.documentElement.dataset)"))
                 # skins renamed to English ids: an old id saved on a device, or sent by an older host, maps to the new one
-                old = browser.new_page(); old.add_init_script("localStorage.setItem('meca-skin', 'pista')")
-                old.goto(base + '/host.html?net=local'); time.sleep(0.3)
+                old = watch(browser.new_page()); old.add_init_script("localStorage.setItem('meca-skin', 'pista')")
+                old.goto(base + '/host.html?net=local'); ready(old)
                 got = old.evaluate("[document.documentElement.dataset.skin, localStorage.getItem('meca-skin')]")
                 check('skin: an old saved id (pista) migrates to dance-floor and is saved again', got == ['dance-floor', 'dance-floor'], str(got))
                 got = old.evaluate("['pista', 'verbena', 'feria', 'mesa', 'clasico'].map(Skin.id)")
@@ -284,10 +297,11 @@ def run():
                 confirm_checks(host, 'host game (phone-portrait)', '#game', 'host-confirm-phone', small=True)
                 host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2)
             code = host.inner_text('#codeBig')
-            player = ctx.new_page()
+            player = watch(ctx.new_page())
             player.on('console', lambda m: '[mb-net]' in m.text and logs['player'].append(m.text))
             player.goto(f'{base}/play.html?r={code}&net=local')
-            player.evaluate("localStorage.removeItem('meca-dev'); localStorage.setItem('meca-name', JSON.stringify('Ana'))" + ("" if tag == 'es' else "; localStorage.setItem('meca-help-seen', '1')")); player.reload(); time.sleep(1)
+            player.evaluate("localStorage.removeItem('meca-dev'); localStorage.setItem('meca-name', JSON.stringify('Ana'))" + ("" if tag == 'es' else "; localStorage.setItem('meca-help-seen', '1')")); player.reload()
+            ready(player, READY + " && !document.getElementById('play').classList.contains('hidden') && !!document.querySelector('.cell[data-i]')")
             if tag == 'es':
                 check('player: rules shown the first time', player.is_visible('#help'))
                 player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.5); shot(player, 'player-help-phone'); page_checks(player, 'player help (phone)', card=True)
@@ -335,8 +349,8 @@ def run():
                 player.evaluate("NET.fake('open')"); time.sleep(0.4)
                 check('player: tips box hidden once the connection opens', not player.is_visible('#blocked'))
                 # no card yet (still connecting): a game nobody hosts keeps the player on the message screen
-                joinp = ctx.new_page(); joinp.set_viewport_size({'width': 375, 'height': 740})
-                joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); time.sleep(0.6)
+                joinp = watch(ctx.new_page()); joinp.set_viewport_size({'width': 375, 'height': 740})
+                joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); ready(joinp, READY + " && !!document.querySelector('#status.ok')")
                 joinp.evaluate("NET.fake('blocked')"); time.sleep(0.3)
                 check('player blocked (connecting): tips box shown on the message screen', joinp.is_visible('#msg') and joinp.is_visible('#blocked'))
                 shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
@@ -362,9 +376,9 @@ def run():
                 # a new phone (no name yet, its own other skin): the name screen follows the host's skin
                 hs = host.evaluate('document.documentElement.dataset.skin')
                 own = next(k for k in ('street-party', 'dance-floor') if k != hs)
-                fresh = ctx.new_page(); fresh.set_viewport_size({'width': 375, 'height': 740})
+                fresh = watch(ctx.new_page()); fresh.set_viewport_size({'width': 375, 'height': 740})
                 fresh.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(own)}); localStorage.removeItem('meca-name')")
-                fresh.goto(f'{base}/play.html?r={code}&net=local'); time.sleep(1)
+                fresh.goto(f'{base}/play.html?r={code}&net=local'); ready(fresh, READY + f' && document.documentElement.dataset.skin === {json.dumps(hs)}')
                 check('player name screen uses the host\'s skin', fresh.is_visible('#name') and fresh.evaluate('document.documentElement.dataset.skin') == hs, f"{fresh.evaluate('document.documentElement.dataset.skin')} vs host {hs}")
                 if EVENT: check(f'player name screen follows the host\'s event "{EVENT}" (peek)', fresh.evaluate('document.documentElement.dataset.event') == EVENT, str(fresh.evaluate('document.documentElement.dataset.event')))
                 check('player name screen keeps the phone\'s own saved skin', fresh.evaluate("localStorage.getItem('meca-skin')") == own)
