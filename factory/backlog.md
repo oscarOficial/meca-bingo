@@ -153,7 +153,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [ ] UX check: quick mode for one area
     Un modo rápido del UX check para las tareas: solo la parte que toca la tarea.
     Note: tasks now run the check once with the default skin; CI runs every skin on `develop` and on pull requests to `main`. Add `UX_ONLY=host|player|landing` (default: everything) that skips the other sections and their checks, and say in the report which sections ran. Then mention it in AGENTS.md § Validation and the builder role (ask the human: AGENTS.md, `.claude/`).
-- [ ] Extension build doesn't rewrite the download zips in a task
+- [x] Extension build doesn't rewrite the download zips in a task → task/extension-build-doesnt-rewrite-the
     `python tools/build_extension.py` reescribe los `public/download/*.zip` en cada ejecución, aunque nada haya cambiado, y cada tarea tiene que restaurarlos con `git checkout -- public/download`.
     Note: `tools/build_extension.py:98-118` always writes the zips. The zips are release files (AGENTS.md: "Only the release workflow"). Option: write them only with a flag (e.g. `--zip`) that the release workflow passes, and keep `dist/` for local builds; or make the zips reproducible (fixed timestamps and file order) so an unchanged build leaves git clean. The release workflow is in `.github/`: ask the human before changing it.
 - [x] Factory roles stop the dev servers they start → by hand
