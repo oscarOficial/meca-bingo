@@ -7,7 +7,7 @@ Everything lives in this repo:
 | Extension source (one code base for every browser) | `extension/` |
 | Music players it works with | `extension/players.json` |
 | Sites it talks to | `site.config.json` |
-| Build for Chrome / Firefox / Safari | `python3 tools/build_extension.py` → `dist/<browser>/` and `public/download/meca-bingo-sync-<browser>.zip` |
+| Build for Chrome / Firefox / Safari | `python3 tools/build_extension.py` → `dist/<browser>/` and `public/download/meca-bingo-sync-<browser>.zip` (zips rewritten only when their contents change) |
 | Test with fake players | `python3 tools/ext/players_e2e.py` |
 | Store texts and permission reasons | `extension/STORE.md` |
 | CI and releases | `.github/workflows/extension.yml` |
