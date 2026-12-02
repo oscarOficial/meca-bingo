@@ -3,15 +3,17 @@
   const { $, icon, toast, pick, esc, store } = FX;
   const toggleFullscreen = () => FX.toggleFullscreen(() => t.noFullscreen);
   const KEY = 'meca-host';
-  const DEFAULT_CFG = { fmt: 'es', freeCenter: false, prizes: MB.defaultPrizes('es'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6 };
+  const DEFAULT_CFG = { fmt: 'us', freeCenter: false, prizes: MB.defaultPrizes('us'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6 };
 
   let lang = store.get('meca-lang') || (navigator.language || 'en').slice(0, 2); if (!I18N.T[lang]) lang = 'en';
   let t = I18N.get(lang);
   // S: the saved game (or the setup in progress)
   let S = store.get(KEY) || { phase: 'setup', cfg: { ...DEFAULT_CFG }, playlist: null, msgs: null };
   if (!S.msgs) S.msgs = { ...t.defaults };
-  // settings saved by older versions: line/two/bingo switches → prize list
-  S.cfg = { ...DEFAULT_CFG, ...S.cfg }; S.cfg.prizes = MB.migratePrizes(S.cfg); delete S.cfg.vertical; delete S.cfg.diagonal;
+  // settings saved by older versions (line/two/bingo switches, the removed 3×9 card) → a 5×5 config;
+  // a game in progress on 3×9 cards can't go on, it goes back to setup
+  if (S.cfg && S.cfg.fmt !== 'us' && S.phase !== 'setup') S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs };
+  S.cfg = { ...DEFAULT_CFG, ...MB.normalizeCfg(S.cfg || {}) };
   const save = () => store.set(KEY, S);
 
   // ---------------- Meca Bingo Sync (browser extension, optional) ----------------
@@ -135,9 +137,7 @@
     const facts = (id, l, ics) => $(id).innerHTML = l.map((x, i) => `<li>${icon(ics[i])} ${esc(x)}</li>`).join('');
     facts('modeAutoFacts', t.modeAutoFacts, ['headphones', 'sparkles', 'user-check', 'laptop']); facts('modeManualFacts', t.modeManualFacts, ['headphones', 'hand', 'user-check', 'smartphone']);
     set('tExtMissing', t.extMissing); set('getExtBtn', t.getExtBtn + ' →'); $('getExtBtn').href = extStoreUrl; set('tSteps', t.stepsTitle); set('helpTitle', t.howToPlay); set('helpOk', t.gotIt); $('helpBtn').title = t.howToPlay; $('helpBtn').setAttribute('aria-label', t.howToPlay);
-    set('tCard', t.cardType); set('tFree', t.freeCenter); set('tFreeHint', t.freeCenterHint);
-    $('fmt').children[0].innerHTML = `${cardPic('es')}<span><b>${esc(t.cardEsShort)}</b><small>${esc(t.cardEsDesc)}</small></span>`;
-    $('fmt').children[1].innerHTML = `${cardPic('us')}<span><b>${esc(t.cardUsShort)}</b><small>${esc(t.cardUsDesc)}</small></span>`;
+    set('tFree', t.freeCenter); set('tFreeHint', t.freeCenterHint);
     set('tPrizesTitle', t.prizesTitle); set('tPrizesHint', t.prizesHint); seti('tMore', 'settings', t.moreOptions);
     set('tabGal', t.patGallery); seti('tabDraw', 'pencil', t.patDraw); set('dClear', t.clear); set('dInvert', t.invert); set('dAll', t.all); seti('shRemove', 'trash', t.remove); set('shDone', t.done); set('shTitle', t.prizeNameLbl);
     set('tClip', t.clip); set('tGap', t.gapLbl); set('tMax', t.maxPlayers); set('tMoment', t.momentLbl); seti('tPhotos', 'camera', t.photosMsgs); set('tPhotosHint', t.photosHint); set('tAddPhotos', t.addPhotos); set('clearPhotos', t.removeAll);
@@ -175,23 +175,12 @@
     $('gap').firstElementChild.setAttribute('aria-disabled', String(!+c.clip)); if (!+c.clip) $('gap').open = false;
   }
 
-  // small picture of a card type (the 3×9 one with its gaps)
-  function cardPic(fmt) {
-    const rows = fmt === 'es' ? 3 : 5, cols = fmt === 'es' ? 9 : 5, gaps = ['010100110', '101011000', '000110101'];
-    let r = '';
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const gap = fmt === 'es' && gaps[y][x] === '1';
-      r += `<rect x="${x * 12}" y="${y * 12}" width="10" height="10" rx="2.4" class="${gap ? 'pgap' : 'poff'}"/>`;
-    }
-    return `<svg class="cardpic" viewBox="-1 -1 ${cols * 12} ${rows * 12}" aria-hidden="true">${r}</svg>`;
-  }
   // ---------------- setup ----------------
   const prizeTitle = (k, cfg = S.cfg) => I18N.prizeTitle(t, cfg.fmt, cfg.prizes[k]);
   function drawSetup() {
     const c = S.cfg, pl = S.playlist;
     $('step1').classList.toggle('hidden', !!pl); $('step2').classList.toggle('hidden', !pl);
-    [...$('fmt').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === c.fmt));
-    $('freeWrap').classList.toggle('hidden', c.fmt !== 'us'); $('freeCenter').checked = !!c.freeCenter;
+    $('freeCenter').checked = !!c.freeCenter;
     drawMore(); $('maxPlayers').value = c.maxPlayers;
     $('msgWait').value = S.msgs.wait.join('\n'); $('msgWin').value = S.msgs.win.join('\n'); $('msgLose').value = S.msgs.lose.join('\n');
     let ok = false;
@@ -260,19 +249,6 @@
     const r = MB.simulate(c.fmt, n, Math.max(2, Math.min(+c.maxPlayers || 30, 30)), c.prizes, { runs: 150, freeCenter: c.freeCenter });
     if (k === estKey) { est = r; drawPrizes(); }
   }
-  // move prizes when the card type changes: same shape when it exists, otherwise dropped
-  function convertPrizes(prizes, from, to) {
-    const out = [];
-    for (const p of prizes) {
-      if (p.preset && p.preset !== 'custom') { const hit = MB.presetById(to, p.preset); if (hit) out.push({ ...p, pat: hit.pat }); continue; }
-      if (p.pat.kind === 'masks') {
-        const max = MB.GRID[to].rows * MB.GRID[to].cols;
-        const masks = p.pat.masks.map(m => m.filter(i => i < max)).filter(m => m.length);
-        if (masks.length) out.push({ ...p, pat: { kind: 'masks', masks } });
-      }
-    }
-    return out.length ? out : MB.defaultPrizes(to);
-  }
 
   // ---- the prize editor (bottom sheet) ----
   let edK = -1, ed = null, tab = 'gal';
@@ -299,8 +275,7 @@
     // drawing grid: the current shape (first position of a preset, so it can be edited)
     const on = new Set(ed.preset === 'custom' ? ed.pat.masks[0] : PATUI.frames(fmt, ed.pat)[0]);
     const G = MB.GRID[fmt];
-    $('drawHint').textContent = fmt === 'es' ? t.drawHint + ' ' + t.drawHintEs : t.drawHint;
-    $('drawGrid').className = 'drawgrid ' + fmt;
+    $('drawHint').textContent = t.drawHint;
     $('drawGrid').innerHTML = Array.from({ length: G.rows * G.cols }, (_, i) => free && i === MB.FREE_CELL
       ? `<button type="button" class="free" disabled aria-label="free">★</button>`
       : `<button type="button" data-cell="${i}" aria-pressed="${on.has(i)}" aria-label="${Math.floor(i / G.cols) + 1}·${i % G.cols + 1}"></button>`).join('');
@@ -439,7 +414,7 @@
         STATS.track('player_joined', { players: Object.keys(S.players).length });
       } else if (m.name) p.name = String(m.name).slice(0, 24);
       peers[cid] = m.dev; save();
-      reply({ ...publicState(), t: 'welcome', code: S.code, card: cardForPlayer(m.dev), rules: { vertical: MB.needsRealLayout(S.cfg.fmt, S.cfg.prizes) } });
+      reply({ ...publicState(), t: 'welcome', code: S.code, card: cardForPlayer(m.dev) });
       drawGame();
     } else if (m.t === 'claim') {
       const dev = peers[cid] || m.dev; const p = S.players[dev]; if (!p) return;
@@ -593,8 +568,7 @@
     $('stWho').textContent = `${p.name} · #${p.card + 1} · ${prizeLabel(prize)}`; $('stage').querySelector('.stamp').textContent = ok ? t.valid : t.nope;
     const M = new Set(marks), W = new Set(wrong), L = new Set(lines.flat()), c = $('stCard');
     c.className = `scard ${fmt}${L.size ? ' pat' : ''}`;
-    c.innerHTML = cells.map((s, i) => s === 'free' ? `<div class="sc free${L.has(i) ? ' in' : ''}">★</div>` : s === null ? '<div class="sc gap"></div>'
-      : `<div class="sc${M.has(i) ? ' on' : ''}${L.has(i) ? ' in' : ''}${W.has(i) ? ' wrong' : ''}"><span class="tt">${esc(short(s))}</span></div>`).join('');
+    c.innerHTML = cells.map((s, i) => s === 'free' ? `<div class="sc free${L.has(i) ? ' in' : ''}">★</div>` : `<div class="sc${M.has(i) ? ' on' : ''}${L.has(i) ? ' in' : ''}${W.has(i) ? ' wrong' : ''}"><span class="tt">${esc(short(s))}</span></div>`).join('');
     fitStage();
   }
   // whole words only: a title that doesn't fit gets smaller (down to .8em, never under 9px), then "…"
@@ -632,7 +606,6 @@
   }
   $('fs').onclick = toggleFullscreen;
   $('useList').onclick = () => { const tr = MB.parsePasted($('paste').value); if (!tr.length) return; S.playlist = { title: t.myList, provider: 'pasted', tracks: tr }; save(); drawSetup(); };
-  $('fmt').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.v === S.cfg.fmt) return; S.cfg.prizes = convertPrizes(S.cfg.prizes, S.cfg.fmt, b.dataset.v); S.cfg.fmt = b.dataset.v; save(); drawSetup(); };
   $('modePick').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; S.cfg.mode = b.dataset.mode; save(); drawMode(); };
   $('helpBtn').onclick = showHelp; $('helpOk').onclick = () => $('help').classList.remove('on');
   $('help').onclick = e => { if (e.target === $('help')) $('help').classList.remove('on'); };

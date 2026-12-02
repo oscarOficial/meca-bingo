@@ -112,13 +112,11 @@ textarea{min-height:110px;resize:vertical}
 /* the claimed card: player's marks, the called pattern ringed, wrong marks crossed */
 .stage .scw{position:relative;flex:none}
 .scard{container-type:inline-size;display:grid;gap:clamp(4px,.6vw,10px);background:var(--board-bg);border:var(--board-border);border-radius:var(--board-radius);padding:var(--board-pad);box-shadow:var(--board-shadow);box-sizing:border-box}
-.scard.es{grid-template-columns:repeat(9,minmax(0,1fr));width:min(67vw,calc((100vh - 200px) * 2.9))}
 .scard.us{grid-template-columns:repeat(5,minmax(0,1fr));width:min(46vw,calc(100vh - 190px))}
 .sc{--lit:var(--lit-1);position:relative;height:calc(3.45em + 12px);display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 2px;border-radius:var(--cell-radius);background:var(--cell-bg);color:var(--cell-text);border:var(--cell-border-w) solid var(--cell-border);font-weight:700;line-height:1.15;overflow:hidden;box-sizing:border-box}
-.scard.es .sc{font-size:clamp(9px,2.3cqi,40px)}.scard.us .sc{font-size:clamp(12px,3.6cqi,44px)}
+.scard.us .sc{font-size:clamp(12px,3.6cqi,44px)}
 .sc:nth-child(4n+2){--lit:var(--lit-2)}.sc:nth-child(4n+3){--lit:var(--lit-3)}.sc:nth-child(4n){--lit:var(--lit-4)}
 .sc .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;max-width:100%}
-.sc.gap{background:var(--cell-gap-bg);border:var(--cell-gap-border)}
 .sc.free{background:var(--highlight);color:var(--on-highlight);border-color:transparent;font-size:2em}
 .sc.on{background:var(--lit);border-color:var(--cell-on-border);color:var(--cell-on-text);box-shadow:var(--cell-on-shadow)}
 .scard.pat .sc:not(.on):not(.free){opacity:.35}
@@ -147,7 +145,6 @@ dialog.modal{border:0;margin:0;width:auto;height:auto;max-width:none;max-height:
 .patsvg{display:block}
 .patsvg .pon{fill:var(--accent)}
 .patsvg .poff{fill:var(--tint-strong)}
-.patsvg .pgap{fill:var(--tint)}
 .patsvg .pf{fill:var(--highlight)}
 .patpic{display:inline-block;line-height:0}
 /* the landing's language menu (a .dd; js/skin.js fills the labels) */

@@ -108,17 +108,11 @@
 @media (max-width:560px){.pasterow{flex-direction:column}.pastebox{margin-top:2vh}}
 /* ---- setup step 2 ---- */
 .plbar b{font-size:18px}
-.fmtpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fmtpick button{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;border:2px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;text-align:left;min-height:84px}
-.fmtpick button[aria-pressed=true]{border-color:var(--selected);background:color-mix(in srgb,var(--selected) 8%,transparent)}
-.fmtpick .cardpic{flex:none;height:48px;width:auto}.cardpic .poff{fill:var(--tint-strong)}.cardpic .pgap{fill:var(--tint)}
-.fmtpick b{display:block;font-size:17px}.fmtpick small{color:var(--text-muted)}
-@media (max-width:520px){.fmtpick{grid-template-columns:1fr}}
 .prizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pz{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 12px 14px;border-radius:16px;border:var(--border-w) solid var(--border);background:var(--surface-2);cursor:pointer;text-align:center;color:var(--text);min-height:180px}
 .pz:hover,.pz:focus-visible{border-color:var(--selected)}
 .pz .num{position:absolute;top:8px;left:10px;width:26px;height:26px;border-radius:50%;background:var(--accent-fill);display:grid;place-items:center;font:800 13px var(--font-display);color:var(--on-accent)}
-.pz .patpic svg{height:74px;width:auto;max-width:100%}.pz .patpic .es9{height:46px}
+.pz .patpic svg{height:74px;width:auto;max-width:100%}
 .pz b{font-size:17px}
 .pz .est{font-size:13px;color:var(--text-accent);font-weight:600}
 .pz .w{font-size:12.5px;color:var(--text-highlight);line-height:1.3;background:color-mix(in srgb,var(--highlight) 11%,transparent);border-radius:8px;padding:5px 8px}
@@ -138,18 +132,16 @@
 @media (min-width:760px){.sheet{align-items:center}.sheetin{border-radius:22px}}
 @keyframes shUp{from{transform:translateY(40px);opacity:0}}
 .shhead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
-.patbig .patsvg{height:64px;width:auto}.patbig .es9{height:40px}
+.patbig .patsvg{height:64px;width:auto}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--surface);padding:4px;border-radius:12px}
 .tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--text-muted);font-weight:700;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--selected);color:var(--on-selected)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .gal button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:14px;border:2px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;min-height:120px}
 .gal button[aria-pressed=true]{border-color:var(--selected);background:color-mix(in srgb,var(--selected) 8%,transparent)}
-.gal .patpic svg{height:50px;width:auto;max-width:100%}.gal .patpic .es9{height:32px}
+.gal .patpic svg{height:50px;width:auto;max-width:100%}
 .gal b{font-size:14px}.gal small{font-size:11.5px;color:var(--text-muted);line-height:1.25}
-.drawgrid{display:grid;gap:6px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.drawgrid.es{grid-template-columns:repeat(5,1fr);max-width:420px}
-.drawgrid.us{grid-template-columns:repeat(5,1fr);max-width:360px}
+.drawgrid{display:grid;grid-template-columns:repeat(5,1fr);max-width:360px;gap:6px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .drawgrid button{aspect-ratio:1;min-height:44px;border-radius:12px;border:var(--border-w) solid var(--border);background:var(--tint);cursor:pointer;font-size:20px;color:var(--on-highlight)}
 .drawgrid button[aria-pressed=true]{background:var(--accent);border-color:transparent}
 .drawgrid button.free{background:var(--highlight);cursor:default}
@@ -207,9 +199,7 @@
       </div>
 
       <div class="card">
-        <label class="lbl" id="tCard"></label>
-        <div class="fmtpick" id="fmt"><button data-v="es" type="button"></button><button data-v="us" type="button"></button></div>
-        <label class="chk hidden" id="freeWrap" style="min-height:44px;margin-top:10px"><input type="checkbox" id="freeCenter"><span><b id="tFree"></b><span class="mut" id="tFreeHint" style="display:block;font-size:13px"></span></span></label>
+        <label class="chk" id="freeWrap" style="min-height:44px"><input type="checkbox" id="freeCenter"><span><b id="tFree"></b><span class="mut" id="tFreeHint" style="display:block;font-size:13px"></span></span></label>
       </div>
 
       <div class="card">

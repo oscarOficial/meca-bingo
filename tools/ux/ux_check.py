@@ -125,9 +125,6 @@ def settle(page, cond, timeout=3000):
 def page_checks(page, label, card=False):
     if not on(section): return
     r = page.evaluate(JS_CHECKS)
-    if card and page.evaluate("!!document.getElementById('rotate') && !document.getElementById('rotate').classList.contains('hidden')"):
-        check(f'{label}: asks to turn the phone (card too wide for portrait)', True); check(f'{label}: no sideways scroll', r['hscroll'] <= 1, f"{r['hscroll']}px")
-        return
     check(f'{label}: no sideways scroll', r['hscroll'] <= 1, f"{r['hscroll']}px wider than the screen")
     if card:
         check(f'{label}: song names fit their cell', not r['overflowCells'], ', '.join(r['overflowCells']))
@@ -171,8 +168,8 @@ STAGE_JS = r"""
 (() => {
   const st = document.getElementById('stage'), card = st.querySelector('.scard'), stamp = st.querySelector('.stamp');
   const inV = e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; };
-  const cells = [...card.querySelectorAll('.sc')], songs = cells.filter(c => !c.matches('.gap, .free')), s = st.getBoundingClientRect(), k = stamp.getBoundingClientRect();
-  return { on: st.classList.contains('on') && getComputedStyle(st).display !== 'none', fmt: card.className, songs: songs.length, gaps: cells.filter(c => c.matches('.gap')).length,
+  const cells = [...card.querySelectorAll('.sc')], songs = cells.filter(c => !c.matches('.free')), s = st.getBoundingClientRect(), k = stamp.getBoundingClientRect();
+  return { on: st.classList.contains('on') && getComputedStyle(st).display !== 'none', fmt: card.className, songs: songs.length, cells: cells.length,
     marked: card.querySelectorAll('.sc.on').length, wrong: card.querySelectorAll('.sc.wrong').length, cardIn: inV(card), stampIn: inV(stamp),
     stampOff: !cells.some(e => { const r = e.getBoundingClientRect(); return k.left < r.right && k.right > r.left && k.top < r.bottom && k.bottom > r.top; }), stamp: stamp.textContent, nope: I18N.get(document.documentElement.lang).nope,
     scroll: Math.max(document.documentElement.scrollWidth - innerWidth, st.scrollWidth - st.clientWidth, st.scrollHeight - st.clientHeight),
@@ -188,7 +185,7 @@ STAGE_JS = r"""
 
 def stage_checks(page, label, min_font):
     r = page.evaluate(STAGE_JS)
-    check(f'{label}: stage shown with the claimed 3x9 card', r['on'] and 'es' in r['fmt'].split() and r['songs'] == 15 and r['gaps'] == 12, f"on={r['on']} {r['fmt']} songs={r['songs']} gaps={r['gaps']}")
+    check(f'{label}: stage shown with the claimed 5x5 card', r['on'] and 'us' in r['fmt'].split() and r['cells'] == 25 and r['songs'] == 24, f"on={r['on']} {r['fmt']} cells={r['cells']} songs={r['songs']}")
     check(f'{label}: both marks of the player shown, at least one crossed as wrong', r['marked'] == 2 and r['wrong'] >= 1, f"marked={r['marked']} wrong={r['wrong']}")
     check(f'{label}: NOPE stamp shown, covering no card cell', r['stamp'] == r['nope'] and r['stampOff'], f"{r['stamp']!r} off the cells={r['stampOff']}")
     check(f'{label}: card and stamp inside the viewport, no scroll', r['cardIn'] and r['stampIn'] and r['scroll'] <= 1, f"card={r['cardIn']} stamp={r['stampIn']} scroll={r['scroll']}px")
@@ -231,8 +228,8 @@ def run():
     with sync_playwright() as p:
         kw = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
         browser = p.chromium.launch(**kw)
-        for fmt, vertical in ((('es', False), ('es', True), ('us', False)) if ONLY != 'landing' else ()):
-            tag = f"{fmt}{'-vertical' if vertical else ''}"; part('host')
+        if ONLY != 'landing':
+            part('host')
             ctx = off_season(browser.new_context())
             if os.environ.get('SKIN'): ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(os.environ['SKIN'])})")
             if EVENT: ctx.add_init_script(f"localStorage.setItem('meca-event', JSON.stringify({{pick: {json.dumps(EVENT)}, sug: null}}))")
@@ -240,15 +237,14 @@ def run():
             host = watch(ctx.new_page()); host.set_viewport_size({'width': 1366, 'height': 850})
             host.on('console', lambda m: '[mb-net]' in m.text and logs['host'].append(m.text))
             host.goto(base + '/host.html?net=local'); host.evaluate('localStorage.clear()'); host.reload(); ready(host)
-            if tag == 'es':
-                dates = host.evaluate("[[2026,0,3],[2026,6,1],[2026,11,1]].map(([y,m,d]) => Events.inDates([{from:'12-01',to:'01-06'}], new Date(y,m,d)))")
-                check('event dates: 12-01→01-06 has Jan 3 and Dec 1, not Jul 1 (wraps over New Year)', dates == [True, False, True], str(dates))
-                if EVENT:
-                    check(f'host: special event "{EVENT}" on', host.evaluate('document.documentElement.dataset.event') == EVENT, str(host.evaluate('document.documentElement.dataset.event')))
-                    check('host: event picker shows it pressed', host.evaluate(f"!!document.querySelector('#eventPick [data-v={json.dumps(EVENT)}][aria-pressed=true]') && !document.getElementById('eventWrap').classList.contains('hidden')"))
-                else:
-                    check('host: no special event', host.evaluate("!('event' in document.documentElement.dataset)"))
-            if tag == 'es' and on('host'):
+            dates = host.evaluate("[[2026,0,3],[2026,6,1],[2026,11,1]].map(([y,m,d]) => Events.inDates([{from:'12-01',to:'01-06'}], new Date(y,m,d)))")
+            check('event dates: 12-01→01-06 has Jan 3 and Dec 1, not Jul 1 (wraps over New Year)', dates == [True, False, True], str(dates))
+            if EVENT:
+                check(f'host: special event "{EVENT}" on', host.evaluate('document.documentElement.dataset.event') == EVENT, str(host.evaluate('document.documentElement.dataset.event')))
+                check('host: event picker shows it pressed', host.evaluate(f"!!document.querySelector('#eventPick [data-v={json.dumps(EVENT)}][aria-pressed=true]') && !document.getElementById('eventWrap').classList.contains('hidden')"))
+            else:
+                check('host: no special event', host.evaluate("!('event' in document.documentElement.dataset)"))
+            if on('host'):
                 # skins renamed to English ids: an old id saved on a device, or sent by an older host, maps to the new one
                 old = watch(off_season(browser.new_page())); old.add_init_script("localStorage.setItem('meca-skin', 'pista')")
                 old.goto(base + '/host.html?net=local'); ready(old)
@@ -271,29 +267,25 @@ def run():
                 host.keyboard.press('Escape'); time.sleep(0.2)
                 check('host lang dropdown (phone-portrait): Escape closes it', host.evaluate("!document.getElementById('lang').open && document.activeElement === document.querySelector('#lang>summary')"))
                 host.set_viewport_size({'width': 1366, 'height': 850})
-            host.click('#tOrPaste'); host.fill('#paste', SONGS + ('\n' + '\n'.join(f'Extra Song {i} - Extra Artist' for i in range(20)) if fmt == 'us' else '')); host.click('#useList')
-            host.click(f'#fmt [data-v="{fmt}"]')
-            if tag == 'es': host.set_input_files('#photoIn', os.path.join(os.path.dirname(__file__), 'test-photo.jpg')); time.sleep(0.8)
-            if vertical:
-                # prize 1 → "line (also columns)" from the shapes gallery
-                host.click('.pz[data-k="0"]'); time.sleep(0.3); host.click('#gal [data-preset="lineHV"]'); host.click('#shDone'); time.sleep(0.2)
-            if fmt == 'us':
-                host.click('#freeCenter')
-                # add a drawn prize: three squares of the top row
-                host.click('#addPrize'); time.sleep(0.3); host.click('#tabDraw')
-                for dev in ('phone-portrait', 'desktop'):
-                    w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
-                    shot(host, f'host-draw-{dev}'); page_checks(host, f'prize editor draw ({dev})')
-                host.click('#drawGrid [data-cell="0"]'); host.click('#drawGrid [data-cell="2"]'); host.click('#drawGrid [data-cell="4"]')
-                host.click('#tabGal'); time.sleep(0.2)
-                w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
-                shot(host, 'host-gallery-phone'); page_checks(host, 'prize editor gallery (phone-portrait)')
-                host.click('#tabDraw'); host.click('#shDone'); time.sleep(1.2)
-                check('drawn prize added', host.evaluate("document.querySelectorAll('.pz[data-k]').length") == 3)
-                check('prize estimates shown', 'canci' in host.inner_text('#prizeList').lower() or 'song' in host.inner_text('#prizeList').lower())
-                shot(host, 'host-prizes-us-phone', full=True); page_checks(host, 'host setup us (phone-portrait)')
-                host.set_viewport_size({'width': 1366, 'height': 850})
-            if tag == 'es' and on('host'):
+            host.click('#tOrPaste'); host.fill('#paste', SONGS + '\n' + '\n'.join(f'Extra Song {i} - Extra Artist' for i in range(20))); host.click('#useList')
+            host.set_input_files('#photoIn', os.path.join(os.path.dirname(__file__), 'test-photo.jpg')); time.sleep(0.8)
+            check('host setup: no card-type picker, free centre option shown', host.evaluate("!document.getElementById('fmt') && " + VISIBLE % 'freeWrap'))
+            host.click('#freeCenter')
+            # add a drawn prize: three squares of the top row
+            host.click('#addPrize'); time.sleep(0.3); host.click('#tabDraw')
+            for dev in ('phone-portrait', 'desktop'):
+                w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+                shot(host, f'host-draw-{dev}'); page_checks(host, f'prize editor draw ({dev})')
+            host.click('#drawGrid [data-cell="0"]'); host.click('#drawGrid [data-cell="2"]'); host.click('#drawGrid [data-cell="4"]')
+            host.click('#tabGal'); time.sleep(0.2)
+            w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+            shot(host, 'host-gallery-phone'); page_checks(host, 'prize editor gallery (phone-portrait)')
+            host.click('#tabDraw'); host.click('#shDone'); time.sleep(1.2)
+            check('drawn prize added', host.evaluate("document.querySelectorAll('.pz[data-k]').length") == 3)
+            check('prize estimates shown', 'canci' in host.inner_text('#prizeList').lower() or 'song' in host.inner_text('#prizeList').lower())
+            shot(host, 'host-prizes-us-phone', full=True); page_checks(host, 'host setup us (phone-portrait)')
+            host.set_viewport_size({'width': 1366, 'height': 850})
+            if on('host'):
                 for dev in ('desktop', 'phone-portrait'):
                     w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
                     shot(host, f'host-setup-{dev}', full=True); page_checks(host, f'host setup ({dev})')
@@ -321,15 +313,14 @@ def run():
                 check('host: picking a song length closes the list, shows it, saves it and enables the gap', got == [False, want, 'true', 30, 'false'], str(got))
                 host.click('#gap>summary'); settle(host, "document.getElementById('gap').open"); check('host: with a song length the gap dropdown opens', host.evaluate("document.getElementById('gap').open"))
                 host.click('#gap [data-v="next"]'); host.click('#clip>summary'); host.click('#clip [data-v="0"]'); host.click('#tMore'); time.sleep(0.2)
-            if tag == 'es':
-                host.click('#modePick [data-mode="auto"]'); settle(host, VISIBLE % 'extWarn')
-                check('auto mode without extension shows how to get it', host.is_visible('#extWarn'))
-                w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
-                shot(host, 'host-modes-phone', full=True); page_checks(host, 'host modes (phone-portrait)')
-                host.set_viewport_size({'width': 1366, 'height': 850})
-                host.click('#modePick [data-mode="manual"]')
+            host.click('#modePick [data-mode="auto"]'); settle(host, VISIBLE % 'extWarn')
+            check('auto mode without extension shows how to get it', host.is_visible('#extWarn'))
+            w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+            shot(host, 'host-modes-phone', full=True); page_checks(host, 'host modes (phone-portrait)')
+            host.set_viewport_size({'width': 1366, 'height': 850})
+            host.click('#modePick [data-mode="manual"]')
             host.click('#create'); time.sleep(0.6)
-            if tag == 'es' and on('host'):
+            if on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")
                 check('game screen says the mode', 'manual' in host.inner_text('#modeBanner').lower())
                 ctx.set_offline(True); time.sleep(0.3)
@@ -349,101 +340,95 @@ def run():
             player = watch(ctx.new_page())
             player.on('console', lambda m: '[mb-net]' in m.text and logs['player'].append(m.text))
             player.goto(f'{base}/play.html?r={code}&net=local')
-            player.evaluate("localStorage.removeItem('meca-dev'); localStorage.setItem('meca-name', JSON.stringify('Ana'))" + ("" if tag == 'es' else "; localStorage.setItem('meca-help-seen', '1')")); player.reload()
+            player.evaluate("localStorage.removeItem('meca-dev'); localStorage.setItem('meca-name', JSON.stringify('Ana'))"); player.reload()
             ready(player, READY + " && !document.getElementById('play').classList.contains('hidden') && !!document.querySelector('.cell[data-i]')")
-            if tag == 'es':
-                check('player: rules shown the first time', player.is_visible('#help'))
-                player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.5); shot(player, 'player-help-phone'); page_checks(player, 'player help (phone)', card=True)
-                player.click('#helpOk'); time.sleep(0.2)
-                check('player: a tap in portrait does not go full screen', player.evaluate('document.fullscreenElement === null'))
-                w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)  # an upright 3x9 card asks to turn the phone
+            check('player: rules shown the first time', player.is_visible('#help'))
+            player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.5); shot(player, 'player-help-phone'); page_checks(player, 'player help (phone)', card=True)
+            player.click('#helpOk'); time.sleep(0.2)
+            check('player: a tap in portrait does not go full screen', player.evaluate('document.fullscreenElement === null'))
+            w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
             player.click('.cell[data-i] >> nth=0'); player.click('.cell[data-i] >> nth=2')
-            if tag == 'es':
-                time.sleep(0.3); check('player (phone-landscape): first tap goes full screen', player.evaluate('!!document.fullscreenElement'))
-                player.evaluate('document.exitFullscreen()'); time.sleep(0.3)  # Playwright can't resize a full-screen window
-                lg = player.evaluate("[!document.querySelector('#play').classList.contains('hidden'), !!document.querySelector('.head h1 a'), !!document.getElementById('homeLink'), getComputedStyle(document.querySelector('.head h1')).cursor]")
-                check('player card: logo is not a link', lg[0] and not lg[1] and not lg[2] and lg[3] != 'pointer', str(lg))
-                pev = player.evaluate("[document.documentElement.dataset.event || null, document.querySelectorAll('.evfx').length, !!document.querySelector('.evfx[data-fx=mark]')]")
-                if EVENT:
-                    check(f'player card: follows the host\'s event "{EVENT}" (state)', pev[0] == EVENT, str(pev[0]))
-                    check('player: marking a cell shows the event\'s mark effect', pev[2])
-                    bg = player.evaluate("(() => { const e = document.querySelector('.evbg'), s = e && getComputedStyle(e); return s ? [s.display, s.pointerEvents] : null; })()")
-                    check('player: event background shown and lets taps through', bg and bg[0] != 'none' and bg[1] == 'none', str(bg))
-                else:
-                    check('player: no special event', pev[0] is None, str(pev[0]))
-                    check('player: marking a cell adds no effect', pev[1] == 0, f'{pev[1]} .evfx')
+            time.sleep(0.3); check('player (phone-landscape): first tap goes full screen', player.evaluate('!!document.fullscreenElement'))
+            player.evaluate('document.exitFullscreen()'); time.sleep(0.3)  # Playwright can't resize a full-screen window
+            lg = player.evaluate("[!document.querySelector('#play').classList.contains('hidden'), !!document.querySelector('.head h1 a'), !!document.getElementById('homeLink'), getComputedStyle(document.querySelector('.head h1')).cursor]")
+            check('player card: logo is not a link', lg[0] and not lg[1] and not lg[2] and lg[3] != 'pointer', str(lg))
+            pev = player.evaluate("[document.documentElement.dataset.event || null, document.querySelectorAll('.evfx').length, !!document.querySelector('.evfx[data-fx=mark]')]")
+            if EVENT:
+                check(f'player card: follows the host\'s event "{EVENT}" (state)', pev[0] == EVENT, str(pev[0]))
+                check('player: marking a cell shows the event\'s mark effect', pev[2])
+                bg = player.evaluate("(() => { const e = document.querySelector('.evbg'), s = e && getComputedStyle(e); return s ? [s.display, s.pointerEvents] : null; })()")
+                check('player: event background shown and lets taps through', bg and bg[0] != 'none' and bg[1] == 'none', str(bg))
+            else:
+                check('player: no special event', pev[0] is None, str(pev[0]))
+                check('player: marking a cell adds no effect', pev[1] == 0, f'{pev[1]} .evfx')
             for dev, (w, h) in (DEVICES.items() if on('player') else ()):
-                if tag != 'es' and dev in ('tablet', 'desktop'): continue
                 player.set_viewport_size({'width': w, 'height': h}); time.sleep(0.4)
-                shot(player, f'player-{tag}-{dev}'); page_checks(player, f'player card {tag} ({dev})', card=True)
+                shot(player, f'player-us-{dev}'); page_checks(player, f'player card us ({dev})', card=True)
                 if dev == 'phone-landscape':
                     # landscape: prize and card number move up into the header row, CALL is a narrow column
                     r = player.evaluate("""(() => { const q = s => document.querySelector(s).getBoundingClientRect(), h = q('.head h1'), s = q('.head > .row'), b = q('#board');
                       const top = Math.min(h.top, s.top), bot = Math.max(h.bottom, s.bottom), off = ['#prize', '#cardNo'].filter(k => { const r = q(k), m = (r.top + r.bottom) / 2; return m < top || m > bot || m > b.top; });
                       return { off, w: Math.round(q('#callBtn').width) }; })()""")
-                    check(f'player card {tag} ({dev}): prize and card number in the header row', not r['off'], ', '.join(r['off']) + ' outside it')
-                    check(f'player card {tag} ({dev}): call button 56–64px wide', 56 <= r['w'] <= 64, f"{r['w']}px")
-            if tag == 'us':
-                # the browser or network blocks the connection (faked): tips on the card, a toast on the host
-                # (in the us pass: its 5x5 card shows in phone portrait, the 3x9 one asks to turn the phone)
-                player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.4)
-                player.evaluate("NET.fake('blocked')"); time.sleep(0.4)
-                check('player blocked: tips box shown with 4 tips', player.is_visible('#blocked') and player.locator('#blocked li').count() == 4, f"visible={player.is_visible('#blocked')} tips={player.locator('#blocked li').count()}")
-                shot(player, 'player-blocked-phone'); page_checks(player, 'player blocked (phone)', card=True)
-                r = player.evaluate("(() => { const r = document.getElementById('blocked').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
-                check('player blocked (phone): tips box inside the screen width', r[0] >= 0 and r[1] <= r[2] + 0.5, str(r))
-                part('host'); tb = host.evaluate("[document.getElementById('toast').classList.contains('on'), document.getElementById('toast').innerText.trim(), I18N.get(document.documentElement.lang).playerBlocked]")
-                check('host: toast says a player could not connect', tb[0] and tb[1] == tb[2], str(tb[:2]))
-                shot(host, 'host-player-blocked'); part('player')
-                player.evaluate("NET.fake('open')"); time.sleep(0.4)
-                check('player: tips box hidden once the connection opens', not player.is_visible('#blocked'))
-                if on('player'):
-                    # no card yet (still connecting): a game nobody hosts keeps the player on the message screen
-                    joinp = watch(ctx.new_page()); joinp.set_viewport_size({'width': 375, 'height': 740})
-                    joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); ready(joinp, READY + " && !!document.querySelector('#status.ok')")
-                    joinp.evaluate("NET.fake('blocked')"); time.sleep(0.3)
-                    check('player blocked (connecting): tips box shown on the message screen', joinp.is_visible('#msg') and joinp.is_visible('#blocked'))
-                    shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
-            if tag == 'es':
-                # host game screen with a played song and a valid call shown
-                part('host')
-                host.click('#unlock'); host.click('#todo .song >> nth=0'); settle(host, MOMENT_UP)
-                shot(host, 'host-photo-moment-desktop'); check('host: photo moment shows after a new song', host.is_visible('#moment'))
-                # click while it is still up: on a slow machine its own timer may already be fading it
-                try: host.click('#moment', timeout=3000)
-                except PWTimeout: pass
-                settle(host, "!document.getElementById('moment').classList.contains('on')")
-                for dev in ('desktop', 'tablet', 'phone-portrait'):
-                    w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
-                    shot(host, f'host-game-{dev}', full=True); page_checks(host, f'host game ({dev})')
-                    r = host.evaluate("(() => { const r = document.querySelector('#joinUrl').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()")
-                    check(f'host game ({dev}): join link tap target ≥ 40px', min(r) >= 40, f'{r[0]}x{r[1]}px')
-                w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h}); part('player')
-                player.click('#callBtn'); time.sleep(0.8)
-                shot(player, 'player-result-phone')
-                if EVENT: check('player: the call shows the event\'s win/nope effect', player.evaluate("!!document.querySelector('.evfx[data-fx=win], .evfx[data-fx=nope]')"))
-                part('host'); host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2); shot(host, 'host-call-desktop')
-                stage_checks(host, 'host call stage (desktop)', 16)
-                w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
-                shot(host, 'host-call-phone'); stage_checks(host, 'host call stage (phone-portrait)', 9)
-                check('host call stage: still on within the 6 s Nope hold', host.evaluate("document.getElementById('stage').classList.contains('on')"))
-                part('player')
-                if on('player'):
-                    # a new phone (no name yet, its own other skin): the name screen follows the host's skin
-                    hs = host.evaluate('document.documentElement.dataset.skin')
-                    own = next(k for k in ('street-party', 'dance-floor') if k != hs)
-                    fresh = watch(ctx.new_page()); fresh.set_viewport_size({'width': 375, 'height': 740})
-                    fresh.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(own)}); localStorage.removeItem('meca-name')")
-                    fresh.goto(f'{base}/play.html?r={code}&net=local'); ready(fresh, READY + f' && document.documentElement.dataset.skin === {json.dumps(hs)}')
-                    check('player name screen uses the host\'s skin', fresh.is_visible('#name') and fresh.evaluate('document.documentElement.dataset.skin') == hs, f"{fresh.evaluate('document.documentElement.dataset.skin')} vs host {hs}")
-                    if EVENT: check(f'player name screen follows the host\'s event "{EVENT}" (peek)', fresh.evaluate('document.documentElement.dataset.event') == EVENT, str(fresh.evaluate('document.documentElement.dataset.event')))
-                    check('player name screen keeps the phone\'s own saved skin', fresh.evaluate("localStorage.getItem('meca-skin')") == own)
-                    shot(fresh, 'player-name-phone'); page_checks(fresh, 'player name (phone)'); fresh.close()
-                check('player console: [mb-net] lines', bool(logs['player']), str(logs['player'][:3])); part('host')
-                check('host console: [mb-net] line for the BroadcastChannel', any('BroadcastChannel' in l for l in logs['host']), str(logs['host'][:3]))
-                private = ['Ana'] + [x.strip() for l in SONGS.splitlines() if ' - ' in l for x in l.split(' - ', 1)]
-                leak = [l for l in logs['host'] + logs['player'] if any(x and x in l for x in private)]
-                check('console: no [mb-net] line has the player name or a song', not leak, str(leak[:3]))
+                    check(f'player card us ({dev}): prize and card number in the header row', not r['off'], ', '.join(r['off']) + ' outside it')
+                    check(f'player card us ({dev}): call button 56–64px wide', 56 <= r['w'] <= 64, f"{r['w']}px")
+            # the browser or network blocks the connection (faked): tips on the card, a toast on the host
+            player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.4)
+            player.evaluate("NET.fake('blocked')"); time.sleep(0.4)
+            check('player blocked: tips box shown with 4 tips', player.is_visible('#blocked') and player.locator('#blocked li').count() == 4, f"visible={player.is_visible('#blocked')} tips={player.locator('#blocked li').count()}")
+            shot(player, 'player-blocked-phone'); page_checks(player, 'player blocked (phone)', card=True)
+            r = player.evaluate("(() => { const r = document.getElementById('blocked').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
+            check('player blocked (phone): tips box inside the screen width', r[0] >= 0 and r[1] <= r[2] + 0.5, str(r))
+            part('host'); tb = host.evaluate("[document.getElementById('toast').classList.contains('on'), document.getElementById('toast').innerText.trim(), I18N.get(document.documentElement.lang).playerBlocked]")
+            check('host: toast says a player could not connect', tb[0] and tb[1] == tb[2], str(tb[:2]))
+            shot(host, 'host-player-blocked'); part('player')
+            player.evaluate("NET.fake('open')"); time.sleep(0.4)
+            check('player: tips box hidden once the connection opens', not player.is_visible('#blocked'))
+            if on('player'):
+                # no card yet (still connecting): a game nobody hosts keeps the player on the message screen
+                joinp = watch(ctx.new_page()); joinp.set_viewport_size({'width': 375, 'height': 740})
+                joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); ready(joinp, READY + " && !!document.querySelector('#status.ok')")
+                joinp.evaluate("NET.fake('blocked')"); time.sleep(0.3)
+                check('player blocked (connecting): tips box shown on the message screen', joinp.is_visible('#msg') and joinp.is_visible('#blocked'))
+                shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
+            # host game screen with a played song and a valid call shown
+            part('host')
+            host.click('#unlock'); host.click('#todo .song >> nth=0'); settle(host, MOMENT_UP)
+            shot(host, 'host-photo-moment-desktop'); check('host: photo moment shows after a new song', host.is_visible('#moment'))
+            # click while it is still up: on a slow machine its own timer may already be fading it
+            try: host.click('#moment', timeout=3000)
+            except PWTimeout: pass
+            settle(host, "!document.getElementById('moment').classList.contains('on')")
+            for dev in ('desktop', 'tablet', 'phone-portrait'):
+                w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+                shot(host, f'host-game-{dev}', full=True); page_checks(host, f'host game ({dev})')
+                r = host.evaluate("(() => { const r = document.querySelector('#joinUrl').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()")
+                check(f'host game ({dev}): join link tap target ≥ 40px', min(r) >= 40, f'{r[0]}x{r[1]}px')
+            w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h}); part('player')
+            player.click('#callBtn'); time.sleep(0.8)
+            shot(player, 'player-result-phone')
+            if EVENT: check('player: the call shows the event\'s win/nope effect', player.evaluate("!!document.querySelector('.evfx[data-fx=win], .evfx[data-fx=nope]')"))
+            part('host'); host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2); shot(host, 'host-call-desktop')
+            stage_checks(host, 'host call stage (desktop)', 16)
+            w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+            shot(host, 'host-call-phone'); stage_checks(host, 'host call stage (phone-portrait)', 9)
+            check('host call stage: still on within the 6 s Nope hold', host.evaluate("document.getElementById('stage').classList.contains('on')"))
+            part('player')
+            if on('player'):
+                # a new phone (no name yet, its own other skin): the name screen follows the host's skin
+                hs = host.evaluate('document.documentElement.dataset.skin')
+                own = next(k for k in ('street-party', 'dance-floor') if k != hs)
+                fresh = watch(ctx.new_page()); fresh.set_viewport_size({'width': 375, 'height': 740})
+                fresh.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(own)}); localStorage.removeItem('meca-name')")
+                fresh.goto(f'{base}/play.html?r={code}&net=local'); ready(fresh, READY + f' && document.documentElement.dataset.skin === {json.dumps(hs)}')
+                check('player name screen uses the host\'s skin', fresh.is_visible('#name') and fresh.evaluate('document.documentElement.dataset.skin') == hs, f"{fresh.evaluate('document.documentElement.dataset.skin')} vs host {hs}")
+                if EVENT: check(f'player name screen follows the host\'s event "{EVENT}" (peek)', fresh.evaluate('document.documentElement.dataset.event') == EVENT, str(fresh.evaluate('document.documentElement.dataset.event')))
+                check('player name screen keeps the phone\'s own saved skin', fresh.evaluate("localStorage.getItem('meca-skin')") == own)
+                shot(fresh, 'player-name-phone'); page_checks(fresh, 'player name (phone)'); fresh.close()
+            check('player console: [mb-net] lines', bool(logs['player']), str(logs['player'][:3])); part('host')
+            check('host console: [mb-net] line for the BroadcastChannel', any('BroadcastChannel' in l for l in logs['host']), str(logs['host'][:3]))
+            private = ['Ana'] + [x.strip() for l in SONGS.splitlines() if ' - ' in l for x in l.split(' - ', 1)]
+            leak = [l for l in logs['host'] + logs['player'] if any(x and x in l for x in private)]
+            check('console: no [mb-net] line has the player name or a song', not leak, str(leak[:3]))
             ctx.close()
         part('landing')
         for lang in (('es', 'en') if on('landing') else ()):
