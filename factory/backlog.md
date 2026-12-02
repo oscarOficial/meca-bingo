@@ -147,7 +147,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] UX check: click-then-pause checks wait for the result instead → task/ux-check-click-then-pause-checks-wait
     Dos checks fallan a veces con la máquina cargada: `landing /<lang>/ (desktop): language menu closes, arrow back` y `host (desktop): open event list inside the screen, arrow turned`.
     Note: they click and then `time.sleep(0.1–0.4)` before checking (`tools/ux/ux_check.py` around lines 109–125, 219, 255–263). Wait for the state the check reads (e.g. `details[open]` gone, the arrow's transform) with `page.wait_for_function`, like the `ready()` helper does after a page load. Found by the same task.
-- [ ] UX check: each run writes its own report folder
+- [x] UX check: each run writes its own report folder → task/ux-check-each-run-writes-its-own-report
     Dos UX checks arrancados a la vez se pisan: los dos borran las capturas de `ux-report/` y uno se cae.
     Note: `tools/ux/ux_check.py:21` (`OUT`) and the clean-up near line 171. Let `UX_OUT=<dir>` choose the folder (default `ux-report/`, so CI and docs don't change), and make the clean-up tolerate a file that is already gone. Update AGENTS.md § Validation (ask the human: AGENTS.md).
 - [ ] UX check: quick mode for one area
