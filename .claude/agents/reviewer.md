@@ -12,7 +12,7 @@ You review one task branch of the Meca Bingo task factory. You write exactly one
 
 ## Your task message
 
-It gives absolute paths: **Job folder** and **Worktree**, plus **Branch**, **Base** (`main`) and
+It gives absolute paths: **Job folder** and **Worktree**, plus **Branch**, **Base** (`develop`) and
 **Round**. Your shell does not keep `cd` between calls: start every command with
 `cd "<worktree>" && …`. You may run builds and checks (they write only gitignored output such as
 `ux-report/` and `dist/`), but the worktree must end exactly as you found it:
@@ -28,10 +28,16 @@ It gives absolute paths: **Job folder** and **Worktree**, plus **Branch**, **Bas
 
 ## Check
 
-Run the AGENTS.md § Validation commands for the areas the branch touches. If the change is
-visible, run the UX check and open the relevant screenshots in `ux-report/` (phone and desktop);
-with a skin-specific change, also `SKIN=<id>`. Spot-check at least one acceptance criterion
+Run the AGENTS.md § Validation commands for the areas the branch touches, except the UX check
+when you can reuse the builder's: if build.md's `UX report:` hash is the branch HEAD and
+`ux-report/report.md` is there, read that report and its screenshots instead of running it again.
+Otherwise (or for a skin- or event-specific change the builder didn't run) run it once. If the
+change is visible, open the relevant screenshots (phone and desktop). Spot-check at least one acceptance criterion
 yourself instead of trusting build.md.
+
+Need the Worker running? Use `python tools/dev_server.py start [--port N]`, never `npx wrangler
+dev` directly, and `python tools/dev_server.py stop` before you write review.md (`status` must
+say "Not running."): a server left running blocks `git worktree remove` on Windows.
 
 ## What to look for
 

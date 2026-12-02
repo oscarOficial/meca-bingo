@@ -36,9 +36,16 @@ start every command with `cd "<worktree>" && …`, and edit files by absolute pa
 
 ## Test against the acceptance criteria
 
-- Run the AGENTS.md § Validation commands for every area you changed. They must pass.
+- Run the AGENTS.md § Validation commands for every area you changed. They must pass. Run the UX
+  check once, after your last code change; re-run it only if you change code again.
+- A failure that `develop` has too (same check, same result there) is not yours to fix: show the
+  `develop` result as evidence and say so in build.md.
 - Record evidence for each criterion: the command and its result, or the screenshot in
   `<worktree>/ux-report/` and what it shows (open the PNGs and look at them).
+- Need the Worker (`src/` changes, manual play)? Don't run `npx wrangler dev` yourself: use
+  `python tools/dev_server.py start [--port N]` and `python tools/dev_server.py stop` (it kills
+  the whole process tree). Stop it before you write build.md: a server left running blocks
+  `git worktree remove` on Windows. `python tools/dev_server.py status` must say "Not running."
 - Something you can't run here (a real music service, a phone): mark it
   `[ ] not verified: <why>`. `[manual]` criteria: unchecked, evidence `manual`. Never fake them.
 
@@ -66,6 +73,7 @@ What the branch does now, in a few lines, and the files changed.
 
 ## Validation
 Each command you ran and whether it passed.
+UX report: <short commit hash the last UX check ran on, or "not run">
 
 ## Log
 ### Round <N>

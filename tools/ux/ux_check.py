@@ -13,8 +13,8 @@ Exit code 1 if a check fails, so CI marks the commit.
                                               # (the saved choice only holds while no shown event is in season)
     UX_PORT=8098 python3 tools/ux/ux_check.py # another port, e.g. to run two checks at once
 """
-import functools, http.server, json, os, sys, threading, time
-from playwright.sync_api import sync_playwright
+import datetime, functools, http.server, json, os, sys, threading, time
+from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -22,6 +22,9 @@ OUT = os.path.join(ROOT, 'ux-report')
 SONGS = open(os.path.join(os.path.dirname(__file__), 'songs.txt'), encoding='utf-8').read()
 PORT = int(os.environ.get('UX_PORT', 8099))
 EVENT = os.environ.get('EVENT')
+# pages see this date, outside every event's season, so the result is the same on any day of the
+# year: no event unless EVENT= picks one (an event in season would override it)
+OFF_SEASON = datetime.datetime(2026, 6, 15, 12)
 DEVICES = {  # name: (width, height)
     'phone-portrait': (375, 740), 'phone-small': (320, 600), 'phone-landscape': (740, 375),
     'tablet': (820, 1180), 'desktop': (1366, 850)
@@ -42,9 +45,14 @@ JS_CHECKS = r"""
   out.smallTaps = [...document.querySelectorAll('button, a.btn, .cell[data-i], [data-c], [data-s]')].filter(vis)
     .filter(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < %MIN%; }).map(e => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 8);
   out.minFont = Math.min(...[...document.querySelectorAll('.cell[data-i] .tt')].filter(vis).map(e => parseFloat(getComputedStyle(e).fontSize)), 99);
-  // fixed bars covering the card
+  // fixed bars covering the card, measured at the end of the page: on a page taller than the
+  // screen the bar covers rows while scrolling, but the last row must come out from under it
   const bar = document.getElementById('callbar');
-  if (bar && vis(bar)) { const b = bar.getBoundingClientRect(); out.coveredCells = [...document.querySelectorAll('.cell[data-i]')].filter(c => { const r = c.getBoundingClientRect(); return r.bottom > b.top + 8 && r.top < b.top; }).length; }
+  if (bar && vis(bar)) {
+    const y = scrollY; scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    const b = bar.getBoundingClientRect(); out.coveredCells = [...document.querySelectorAll('.cell[data-i]')].filter(c => { const r = c.getBoundingClientRect(); return r.bottom > b.top + 8 && r.top < b.top; }).length;
+    scrollTo({ top: y, behavior: 'instant' });
+  }
   return out;
 })()
 """.replace('%MIN%', str(MIN_TAP))
@@ -82,6 +90,14 @@ def chip_contrast(page, label):
     check(f'{label}: chip text contrast ≥ 4.5:1', not low, ', '.join(f"{c['text']} {c['ratio']}:1" for c in low))
 
 MENU_ROT = "getComputedStyle(document.querySelector('%SEL% > summary'), '::after').rotate"
+
+# the arrow's turn has ended (by then the list has been moved off the screen edges too)
+MENU_IDLE = "!document.querySelector('.prefs > summary').getAnimations({subtree: true}).length"
+
+def settle(page, cond, timeout=3000):
+    """Wait until a JS condition holds (an animation ended, a menu closed); the check reports it if not."""
+    try: page.wait_for_function(cond, timeout=timeout)
+    except PWTimeout: pass
 
 def page_checks(page, label, card=False):
     r = page.evaluate(JS_CHECKS)
@@ -158,11 +174,29 @@ def stage_checks(page, label, min_font):
 def shot(page, name, full=False):
     page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
 
+READY = "document.readyState === 'complete' && !!window.Events && !!window.FX"
+FAILED = {}  # page -> its failed requests, to say why it never got ready
+
+def off_season(x):  # a page or a context, before its first navigation
+    x.clock.set_system_time(OFF_SEASON)
+    return x
+
+
+def watch(page):
+    page.on('requestfailed', lambda r: FAILED.setdefault(page, []).append(f"{r.url.split('?')[0].rsplit('/', 1)[-1]}: {r.failure}"))
+    return page
+
+def ready(page, cond=READY):
+    # wait for what the next step needs instead of a fixed pause (a busy machine loads the scripts late)
+    try: page.wait_for_function(cond, timeout=15000)
+    except PWTimeout: raise RuntimeError(f"{page.url} not ready after 15 s: {cond}; failed requests: {', '.join(FAILED.get(page, [])) or 'none'}") from None
+
 def run():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if f.endswith('.png'): os.remove(os.path.join(OUT, f))
     class Quiet(http.server.SimpleHTTPRequestHandler):
+        protocol_version = 'HTTP/1.1'  # keep-alive: a new connection per file times out under load
         def log_message(self, *a): pass
     handler = functools.partial(Quiet, directory=os.path.join(ROOT, 'public'))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), handler)
@@ -173,24 +207,24 @@ def run():
         browser = p.chromium.launch(**kw)
         for fmt, vertical in (('es', False), ('es', True), ('us', False)):
             tag = f"{fmt}{'-vertical' if vertical else ''}"
-            ctx = browser.new_context()
+            ctx = off_season(browser.new_context())
             if os.environ.get('SKIN'): ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(os.environ['SKIN'])})")
             if EVENT: ctx.add_init_script(f"localStorage.setItem('meca-event', JSON.stringify({{pick: {json.dumps(EVENT)}, sug: null}}))")
             logs = {'host': [], 'player': []}  # [mb-net] console lines per page
-            host = ctx.new_page(); host.set_viewport_size({'width': 1366, 'height': 850})
+            host = watch(ctx.new_page()); host.set_viewport_size({'width': 1366, 'height': 850})
             host.on('console', lambda m: '[mb-net]' in m.text and logs['host'].append(m.text))
-            host.goto(base + '/host.html?net=local'); host.evaluate('localStorage.clear()'); host.reload(); time.sleep(0.6)
+            host.goto(base + '/host.html?net=local'); host.evaluate('localStorage.clear()'); host.reload(); ready(host)
             if tag == 'es':
                 dates = host.evaluate("[[2026,0,3],[2026,6,1],[2026,11,1]].map(([y,m,d]) => Events.inDates([{from:'12-01',to:'01-06'}], new Date(y,m,d)))")
                 check('event dates: 12-01→01-06 has Jan 3 and Dec 1, not Jul 1 (wraps over New Year)', dates == [True, False, True], str(dates))
                 if EVENT:
                     check(f'host: special event "{EVENT}" on', host.evaluate('document.documentElement.dataset.event') == EVENT, str(host.evaluate('document.documentElement.dataset.event')))
-                    check('host: event picker shows it pressed', host.evaluate(f"!!document.querySelector('#eventPick [data-event={json.dumps(EVENT)}][aria-pressed=true]') && !document.getElementById('eventWrap').classList.contains('hidden')"))
+                    check('host: event picker shows it pressed', host.evaluate(f"!!document.querySelector('#eventPick [data-v={json.dumps(EVENT)}][aria-pressed=true]') && !document.getElementById('eventWrap').classList.contains('hidden')"))
                 else:
                     check('host: no special event', host.evaluate("!('event' in document.documentElement.dataset)"))
                 # skins renamed to English ids: an old id saved on a device, or sent by an older host, maps to the new one
-                old = browser.new_page(); old.add_init_script("localStorage.setItem('meca-skin', 'pista')")
-                old.goto(base + '/host.html?net=local'); time.sleep(0.3)
+                old = watch(off_season(browser.new_page())); old.add_init_script("localStorage.setItem('meca-skin', 'pista')")
+                old.goto(base + '/host.html?net=local'); ready(old)
                 got = old.evaluate("[document.documentElement.dataset.skin, localStorage.getItem('meca-skin')]")
                 check('skin: an old saved id (pista) migrates to dance-floor and is saved again', got == ['dance-floor', 'dance-floor'], str(got))
                 got = old.evaluate("['pista', 'verbena', 'feria', 'mesa', 'clasico'].map(Skin.id)")
@@ -284,10 +318,11 @@ def run():
                 confirm_checks(host, 'host game (phone-portrait)', '#game', 'host-confirm-phone', small=True)
                 host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2)
             code = host.inner_text('#codeBig')
-            player = ctx.new_page()
+            player = watch(ctx.new_page())
             player.on('console', lambda m: '[mb-net]' in m.text and logs['player'].append(m.text))
             player.goto(f'{base}/play.html?r={code}&net=local')
-            player.evaluate("localStorage.removeItem('meca-dev'); localStorage.setItem('meca-name', JSON.stringify('Ana'))" + ("" if tag == 'es' else "; localStorage.setItem('meca-help-seen', '1')")); player.reload(); time.sleep(1)
+            player.evaluate("localStorage.removeItem('meca-dev'); localStorage.setItem('meca-name', JSON.stringify('Ana'))" + ("" if tag == 'es' else "; localStorage.setItem('meca-help-seen', '1')")); player.reload()
+            ready(player, READY + " && !document.getElementById('play').classList.contains('hidden') && !!document.querySelector('.cell[data-i]')")
             if tag == 'es':
                 check('player: rules shown the first time', player.is_visible('#help'))
                 player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.5); shot(player, 'player-help-phone'); page_checks(player, 'player help (phone)', card=True)
@@ -320,6 +355,26 @@ def run():
                       return { off, w: Math.round(q('#callBtn').width) }; })()""")
                     check(f'player card {tag} ({dev}): prize and card number in the header row', not r['off'], ', '.join(r['off']) + ' outside it')
                     check(f'player card {tag} ({dev}): call button 56–64px wide', 56 <= r['w'] <= 64, f"{r['w']}px")
+            if tag == 'us':
+                # the browser or network blocks the connection (faked): tips on the card, a toast on the host
+                # (in the us pass: its 5x5 card shows in phone portrait, the 3x9 one asks to turn the phone)
+                player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.4)
+                player.evaluate("NET.fake('blocked')"); time.sleep(0.4)
+                check('player blocked: tips box shown with 4 tips', player.is_visible('#blocked') and player.locator('#blocked li').count() == 4, f"visible={player.is_visible('#blocked')} tips={player.locator('#blocked li').count()}")
+                shot(player, 'player-blocked-phone'); page_checks(player, 'player blocked (phone)', card=True)
+                r = player.evaluate("(() => { const r = document.getElementById('blocked').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
+                check('player blocked (phone): tips box inside the screen width', r[0] >= 0 and r[1] <= r[2] + 0.5, str(r))
+                tb = host.evaluate("[document.getElementById('toast').classList.contains('on'), document.getElementById('toast').innerText.trim(), I18N.get(document.documentElement.lang).playerBlocked]")
+                check('host: toast says a player could not connect', tb[0] and tb[1] == tb[2], str(tb[:2]))
+                shot(host, 'host-player-blocked')
+                player.evaluate("NET.fake('open')"); time.sleep(0.4)
+                check('player: tips box hidden once the connection opens', not player.is_visible('#blocked'))
+                # no card yet (still connecting): a game nobody hosts keeps the player on the message screen
+                joinp = watch(ctx.new_page()); joinp.set_viewport_size({'width': 375, 'height': 740})
+                joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); ready(joinp, READY + " && !!document.querySelector('#status.ok')")
+                joinp.evaluate("NET.fake('blocked')"); time.sleep(0.3)
+                check('player blocked (connecting): tips box shown on the message screen', joinp.is_visible('#msg') and joinp.is_visible('#blocked'))
+                shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
             if tag == 'es':
                 # host game screen with a played song and a valid call shown
                 host.click('#unlock'); host.click('#todo .song >> nth=0'); time.sleep(1.4)
@@ -342,9 +397,9 @@ def run():
                 # a new phone (no name yet, its own other skin): the name screen follows the host's skin
                 hs = host.evaluate('document.documentElement.dataset.skin')
                 own = next(k for k in ('street-party', 'dance-floor') if k != hs)
-                fresh = ctx.new_page(); fresh.set_viewport_size({'width': 375, 'height': 740})
+                fresh = watch(ctx.new_page()); fresh.set_viewport_size({'width': 375, 'height': 740})
                 fresh.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(own)}); localStorage.removeItem('meca-name')")
-                fresh.goto(f'{base}/play.html?r={code}&net=local'); time.sleep(1)
+                fresh.goto(f'{base}/play.html?r={code}&net=local'); ready(fresh, READY + f' && document.documentElement.dataset.skin === {json.dumps(hs)}')
                 check('player name screen uses the host\'s skin', fresh.is_visible('#name') and fresh.evaluate('document.documentElement.dataset.skin') == hs, f"{fresh.evaluate('document.documentElement.dataset.skin')} vs host {hs}")
                 if EVENT: check(f'player name screen follows the host\'s event "{EVENT}" (peek)', fresh.evaluate('document.documentElement.dataset.event') == EVENT, str(fresh.evaluate('document.documentElement.dataset.event')))
                 check('player name screen keeps the phone\'s own saved skin', fresh.evaluate("localStorage.getItem('meca-skin')") == own)
@@ -357,22 +412,22 @@ def run():
             ctx.close()
         for lang in ('es', 'en'):
             for dev in (('phone-portrait', 'phone-small', 'tablet', 'desktop') if lang == 'es' else ('phone-small', 'desktop')):
-                w, h = DEVICES[dev]; land = browser.new_page(viewport={'width': w, 'height': h}); land.goto(f'{base}/{lang}/'); time.sleep(0.5)
+                w, h = DEVICES[dev]; land = off_season(browser.new_page(viewport={'width': w, 'height': h})); land.goto(f'{base}/{lang}/'); time.sleep(0.5)
                 shot(land, f'landing-{lang}-{dev}', full=True); page_checks(land, f'landing /{lang}/ ({dev})')
                 # language menu: the arrow flips while open and the list keeps 24px off both edges
                 rot = MENU_ROT.replace('%SEL%', '.prefs')
-                closed = land.evaluate(rot); land.click('.prefs>summary'); time.sleep(0.3)
+                closed = land.evaluate(rot); land.click('.prefs>summary'); settle(land, f"{rot} !== {json.dumps(closed)} && {MENU_IDLE}")
                 r = land.evaluate(DROPDOWN_JS.replace('%SEL%', '.prefs'))
                 if dev in ('phone-portrait', 'desktop'): shot(land, f'landing-{lang}-{dev}-menu')
                 check(f'landing /{lang}/ ({dev}): language menu arrow flips when open', land.evaluate(rot) != closed, f'{closed} both ways')
                 check(f'landing /{lang}/ ({dev}): language menu ≥ 24px from both edges, no sideways scroll', min(r['left'], r['right']) >= 24 and r['hscroll'] <= 1, f"left {r['left']}px, right {r['right']}px, scroll {r['hscroll']}px")
-                land.click('.prefs>summary'); time.sleep(0.3)
+                land.click('.prefs>summary'); settle(land, f"{rot} === {json.dumps(closed)} && !document.querySelector('.prefs').open && {MENU_IDLE}")
                 check(f'landing /{lang}/ ({dev}): language menu closes, arrow back', land.evaluate(rot) == closed and not land.evaluate("document.querySelector('.prefs').open"))
                 land.close()
         # chips readable on every skin: landing hero + final section, host paste screen
         skins = json.load(open(os.path.join(ROOT, 'site', 'skins', 'skins.json'), encoding='utf-8'))['order']
         for skin in skins:
-            ctx = browser.new_context(viewport={'width': 1366, 'height': 850})
+            ctx = off_season(browser.new_context(viewport={'width': 1366, 'height': 850}))
             ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(skin)})")
             pg = ctx.new_page()
             for path, name, png in (('/en/', 'landing /en/', 'landing'), ('/host.html?net=local', 'host paste', 'host-paste')):

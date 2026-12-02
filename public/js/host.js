@@ -470,13 +470,15 @@
     netDown = false;
     net = NET.hostRoom(S.code, { onMessage, onStatus: (s, e) => {
       if (s === 'open' && netDown) { netDown = false; drawBanner(); }
+      // a player's browser or network blocks the connection; a stuck player re-reports every ~17 s
+      if (s === 'blocked' && Date.now() - blockedAt > 30000) { blockedAt = Date.now(); toast(() => t.playerBlocked, 8000, 'triangle-exclamation-point'); }
       if (s === 'error' && e !== 'peer-unavailable') { console.warn('net', e); if (NET_DOWN.includes(e)) { netDown = true; drawBanner(); } }
     } });
     shuffleSnap(); drawGame(); drawExt(); syncExt();
   }
   // the room's connection: the peer reports an error (net.js retries by itself) or the browser goes offline
   const NET_DOWN = ['network', 'server-error', 'socket-error', 'browser-incompatible'];
-  let netDown = false, offline = !navigator.onLine;
+  let netDown = false, offline = !navigator.onLine, blockedAt = -Infinity;
   addEventListener('offline', () => { offline = true; drawBanner(); });
   addEventListener('online', () => { offline = false; drawBanner(); });
   // the most important current problem, or the mode

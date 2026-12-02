@@ -11,5 +11,8 @@
   },
   "observability": { "enabled": true },
   // Anonymous usage statistics (created automatically on the first deploy)
-  "d1_databases": [{ "binding": "DB", "database_name": "meca-bingo-stats" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "meca-bingo-stats" }],
+  // Previews of non-production branches (Workers Builds runs `wrangler preview` there). They don't
+  // inherit bindings: no DB, so their stats events are dropped and never mix with production's.
+  "previews": {}
 }

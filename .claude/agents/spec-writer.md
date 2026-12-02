@@ -2,7 +2,7 @@
 name: spec-writer
 description: Task factory role. Turns one backlog task into spec.md with checkable acceptance criteria. Only started by /tarea.
 tools: Read, Grep, Glob, Bash, Write
-model: opus
+model: sonnet
 ---
 
 # Spec writer
@@ -13,7 +13,7 @@ You write the spec for one task of the Meca Bingo task factory. You write exactl
 ## Your task message
 
 It gives absolute paths: **Job folder** (holds `task.md`, the task text) and **Worktree** (a git
-worktree on the task branch, cut from `main`), plus **Branch**. Read code in the worktree, not in
+worktree on the task branch, cut from `develop`), plus **Branch**. Read code in the worktree, not in
 the main checkout. Your shell does not keep `cd` between calls: start every command with
 `cd "<worktree>" && …`, and use absolute paths for files.
 
@@ -62,4 +62,7 @@ stats collect). Write "None." when there are none. If there are, the orchestrato
   name it in Context.
 - A criterion only a person can check (a real phone, a real music service account, a store
   listing, the deployed site) starts with `[manual]`. Keep it; don't drop it.
+- Keep criteria cheap to check: the UX check runs once (default skin, plus `SKIN=`/`EVENT=` only
+  when the change is specific to one). No repeated or stress runs unless the task is about the
+  check itself: CI runs the full check before anything reaches `main`.
 - Leave the worktree exactly as you found it.

@@ -9,8 +9,11 @@ Music bingo for friends. The host's browser is the game server; players join fro
 over WebRTC (PeerJS). There is no database for games. A small Cloudflare Worker serves the static
 site, imports public playlists and stores anonymous usage counters.
 
-**Every push to `main` deploys to production** (Cloudflare builds from `main`). Never push, and
-never commit to `main` from a task: tasks live on their own branch and the human merges them.
+**Branches.** `develop` is where work comes together; `main` is production. **Every push to
+`main` deploys** (Cloudflare builds from `main`), so `main` only moves by a pull request
+`develop → main` that passes the full UX check in CI. Tasks branch from `develop`, live on their
+own branch, and the human merges them into `develop`. Never push, and never commit to `main` or
+`develop` from a task.
 
 ## Map
 
@@ -56,6 +59,11 @@ Run what matches the area you changed. All of them must pass.
 | `site/events/` | `python tools/site/build_events.py`, then `--check`; `EVENT=<id> python tools/ux/ux_check.py` |
 | `extension/`, `site.config.json` | `python tools/build_extension.py` and `python tools/ext/players_e2e.py` |
 | `src/` | `npx wrangler dev`, then try the endpoint you changed on `http://localhost:8787` |
+
+Inside a task, run the UX check **once**, default skin, plus `SKIN=`/`EVENT=` only when the
+change is specific to one. Don't repeat it to gain confidence: CI runs the full check on every
+push to `develop` and every pull request to `main`. To run the Worker, prefer
+`python tools/dev_server.py start` / `stop` (it never leaves a server running).
 
 Manual play in one browser: `npx wrangler dev`, then `http://localhost:8787/host.html?net=local` and
 `http://localhost:8787/play.html?r=CODE&net=local` in other tabs. Playwright is installed locally
