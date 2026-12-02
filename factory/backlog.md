@@ -153,7 +153,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] UX check: photo moment step waits for the photo instead → task/ux-check-photo-moment-step-waits-for-the
     Con la máquina cargada el UX check local se cae en `host.click('#moment')`: el clic se agota a los 30 s porque la foto ya se está yendo.
     Note: `tools/ux/ux_check.py` around lines 391–393: after playing a song it does `time.sleep(1.4)`, then checks `#moment` is visible and clicks it, then `time.sleep(0.9)`. Wait for `#moment` to be shown (the `settle()` helper) before the check and the screenshot, and click it while it is still up (or close it another way that doesn't depend on its fade timer); after the click, wait for it to be gone. Fails on develop 38e702b too. Found by the UX_OUT task.
-- [ ] UX check: quick mode for one area
+- [x] UX check: quick mode for one area → task/ux-check-quick-mode-for-one-area
     Un modo rápido del UX check para las tareas: solo la parte que toca la tarea.
     Note: tasks now run the check once with the default skin; CI runs every skin on `develop` and on pull requests to `main`. Add `UX_ONLY=host|player|landing` (default: everything) that skips the other sections and their checks, and say in the report which sections ran. Then mention it in AGENTS.md § Validation and the builder role (ask the human: AGENTS.md, `.claude/`).
 - [x] Extension build doesn't rewrite the download zips in a task → task/extension-build-doesnt-rewrite-the
