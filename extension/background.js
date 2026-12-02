@@ -11,8 +11,9 @@ async function playerTab() { const t = await chrome.tabs.query({ url: PLAYERS, a
 async function amazonTab() { return (await chrome.tabs.query({ url: AMAZON }))[0]; }
 // only open https addresses whose host is one of the given match patterns ('https://<host>/*')
 function allowedUrl(url, patterns) {
+  if (typeof url !== 'string') return false;
   let u; try { u = new URL(url); } catch (e) { return false; }
-  return typeof url === 'string' && u.protocol === 'https:' && patterns.some(p => new URL(p.replace('/*', '/')).hostname === u.hostname);
+  return u.protocol === 'https:' && patterns.some(p => new URL(p.replace('/*', '/')).hostname === u.hostname);
 }
 
 // open (or reuse) the Amazon tab in the background, wait until its script answers
