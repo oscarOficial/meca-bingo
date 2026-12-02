@@ -162,7 +162,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] Factory roles stop the dev servers they start → by hand
     El builder y el revisor dejan `npx wrangler dev` corriendo dentro del worktree, y eso bloquea `git worktree remove` en Windows (archivos de `.wrangler/state` abiertos). Ha pasado dos veces el 26 nov.
     Note: the fix is in the role instructions (`.claude/agents/builder.md`, `reviewer.md`) and maybe a helper that starts wrangler and kills its process tree on exit. `.claude/` is on the "ask the human" list: this item is that ask; do it by hand or with the human's go-ahead, not from a task.
-- [ ] Extension only opens player addresses it knows
+- [x] Extension only opens player addresses it knows → task/extension-only-opens-player-addresses-it
     El mensaje `mb-open` de la extensión abre cualquier dirección que le pase la página del sitio, sin comprobar que sea de un reproductor conocido.
     Note: `extension/background.js:57` (`mb-open`), and `mb-start`/`mb-import` next to it. Only the site's pages can send these, so the risk is low, but rejecting URLs whose host isn't in the players list (`extension/players.json`) costs little. Found by the START task review. Needs a new extension release to reach users.
 
