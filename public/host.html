@@ -135,8 +135,8 @@
 .stepper .sl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stepper .done .sn{border-color:var(--selected);color:var(--text-accent)}
 .stepper [aria-current=step]{color:var(--text)}.stepper [aria-current=step] .sn{background:var(--selected);border-color:var(--selected);color:var(--on-selected)}
-@media (max-width:680px){.stepper button:not([aria-current]) .sl{display:none}.stepper button:not([aria-current]){padding:4px 6px}.stepper button{gap:6px;padding-left:4px}.stepper li:not(:last-child)::after{min-width:4px;margin:0 2px}
-  .stepper .sl{white-space:normal;line-height:1.15}}   /* the one name shown may take two lines on a small phone */
+@media (max-width:720px){.stepper button:not([aria-current]) .sl{display:none}.stepper button:not([aria-current]){padding:4px 6px}.stepper button{gap:6px;padding-left:4px;padding-right:4px}.stepper li:not(:last-child)::after{min-width:4px;margin:0 2px}
+  .stepper .sl{white-space:normal;line-height:1.15;font-size:13px}}   /* the one name shown may take two lines on a small phone */
 /* prize editor sheet */
 .sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:#000a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .sheet.on{display:flex}
