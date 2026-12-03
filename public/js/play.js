@@ -44,9 +44,7 @@
 
   // Shorter names on the card: drop "(From the film…)", "[feat. …]", "feat. …"
   const short = s => String(s || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim() || String(s || '');
-  const cellHtml = (s, i, M) => s === 'free'
-    ? `<div class="cell free" aria-label="free"><span class="tt">★</span></div>`
-    : s
+  const cellHtml = (s, i, M) => s
     ? `<div class="cell ${M.has(i) ? 'on' : ''}" data-i="${i}" title="${esc(s[0] + (s[1] ? ' — ' + s[1] : ''))}"><span class="tt">${esc(short(s[0]))}</span>${s[1] ? `<span class="ar">${esc(short(s[1]))}</span>` : ''}</div>`
     : '';
   function drawCard() {
@@ -104,7 +102,7 @@
   try { document.fonts.ready.then(() => { if (document.querySelector('#board .cell[data-i]')) fitText(); }); document.fonts.addEventListener('loadingdone', () => { if (document.querySelector('#board .cell[data-i]')) fitText(); }); } catch (e) {}
   function drawState() {
     const pz = hasPrize() && state.prizes && state.prizes[state.prize];
-    $('prize').innerHTML = state.over ? `<span class="pf">${icon('party-popper')} ${esc(t.allPrizesDone)}</span>` : hasPrize() ? `<span><span class="pf">${esc(t.playingFor)}</span> <b>${esc(prizeLabel(state.prize))}</b></span>${pz && window.PATUI ? PATUI.html('us', pz.pat, { free: state.free, label: prizeLabel(state.prize) }) : ''}` : '';
+    $('prize').innerHTML = state.over ? `<span class="pf">${icon('party-popper')} ${esc(t.allPrizesDone)}</span>` : hasPrize() ? `<span><span class="pf">${esc(t.playingFor)}</span> <b>${esc(prizeLabel(state.prize))}</b></span>${pz && window.PATUI ? PATUI.html('us', pz.pat, { label: prizeLabel(state.prize) }) : ''}` : '';
     const cb = $('callbar'); const was = cb.classList.contains('hidden'); cb.classList.toggle('hidden', !hasPrize() || !P.card); if (was !== cb.classList.contains('hidden')) { sizeBoard(); fitText(); }
     if (hasPrize()) $('callBtn').innerHTML = `<span>${esc(t.call(prizeLabel(state.prize).replace(/\s*\(.*?\)/g, '').toUpperCase()))}</span>`;
     $('callBtn').disabled = !connected || busy;
@@ -169,7 +167,7 @@
   }
 
   $('board').onclick = e => {
-    const c = e.target.closest('.cell[data-i]'); if (!c) return;   // the free square has no data-i
+    const c = e.target.closest('.cell[data-i]'); if (!c) return;
     const i = +c.dataset.i, k = P.marks.indexOf(i);
     if (k >= 0) P.marks.splice(k, 1); else P.marks.push(i);
     c.classList.toggle('on', k < 0); store.set(K(), P);

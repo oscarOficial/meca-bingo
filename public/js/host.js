@@ -3,7 +3,7 @@
   const { $, icon, toast, pick, esc, store } = FX;
   const toggleFullscreen = () => FX.toggleFullscreen(() => t.noFullscreen);
   const KEY = 'meca-host';
-  const DEFAULT_CFG = { fmt: 'us', freeCenter: false, prizes: MB.defaultPrizes('us'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6 };
+  const DEFAULT_CFG = { fmt: 'us', prizes: MB.defaultPrizes('us'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6 };
 
   let lang = store.get('meca-lang') || (navigator.language || 'en').slice(0, 2); if (!I18N.T[lang]) lang = 'en';
   let t = I18N.get(lang);
@@ -11,8 +11,8 @@
   let S = store.get(KEY) || { phase: 'setup', cfg: { ...DEFAULT_CFG }, playlist: null, msgs: null };
   if (!S.msgs) S.msgs = { ...t.defaults };
   // settings saved by older versions (line/two/bingo switches, the removed 3×9 card) → a 5×5 config;
-  // a game in progress on 3×9 cards can't go on, it goes back to setup
-  if (S.cfg && S.cfg.fmt !== 'us' && S.phase !== 'setup') S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs };
+  // a game in progress on 3×9 cards or with a free centre (-2) can't go on, it goes back to setup
+  if (S.phase !== 'setup' && (S.cfg && S.cfg.fmt !== 'us' || (S.cards || []).some(c => c.includes(-2)))) S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs };
   S.cfg = { ...DEFAULT_CFG, ...MB.normalizeCfg(S.cfg || {}) };
   const save = () => store.set(KEY, S);
 
@@ -137,7 +137,6 @@
     const facts = (id, l, ics) => $(id).innerHTML = l.map((x, i) => `<li>${icon(ics[i])} ${esc(x)}</li>`).join('');
     facts('modeAutoFacts', t.modeAutoFacts, ['headphones', 'sparkles', 'user-check', 'laptop']); facts('modeManualFacts', t.modeManualFacts, ['headphones', 'hand', 'user-check', 'smartphone']);
     set('tExtMissing', t.extMissing); set('getExtBtn', t.getExtBtn + ' →'); $('getExtBtn').href = extStoreUrl; set('tSteps', t.stepsTitle); set('helpTitle', t.howToPlay); set('helpOk', t.gotIt); $('helpBtn').title = t.howToPlay; $('helpBtn').setAttribute('aria-label', t.howToPlay);
-    set('tFree', t.freeCenter); set('tFreeHint', t.freeCenterHint);
     set('tPrizesTitle', t.prizesTitle); set('tPrizesHint', t.prizesHint); seti('tMore', 'settings', t.moreOptions);
     set('tabGal', t.patGallery); seti('tabDraw', 'pencil', t.patDraw); set('dClear', t.clear); set('dInvert', t.invert); set('dAll', t.all); seti('shRemove', 'trash', t.remove); set('shDone', t.done); set('shTitle', t.prizeNameLbl);
     set('tClip', t.clip); set('tGap', t.gapLbl); set('tMax', t.maxPlayers); set('tMoment', t.momentLbl); seti('tPhotos', 'camera', t.photosMsgs); set('tPhotosHint', t.photosHint); set('tAddPhotos', t.addPhotos); set('clearPhotos', t.removeAll);
@@ -182,7 +181,6 @@
   function drawSetup() {
     const c = S.cfg, pl = S.playlist;
     $('step1').classList.toggle('hidden', !!pl); $('step2').classList.toggle('hidden', !pl);
-    $('freeCenter').checked = !!c.freeCenter;
     drawMore(); $('maxPlayers').value = c.maxPlayers;
     $('msgWait').value = S.msgs.wait.join('\n'); $('msgWin').value = S.msgs.win.join('\n'); $('msgLose').value = S.msgs.lose.join('\n');
     let ok = false;
@@ -243,7 +241,7 @@
   let est = null, estKey = '', estT = null;
   function drawPrizes() {
     const c = S.cfg, list = $('prizeList');
-    const key = JSON.stringify([c.fmt, c.freeCenter, c.maxPlayers, S.playlist && S.playlist.tracks.length, c.prizes.map(p => p.pat)]);
+    const key = JSON.stringify([c.fmt, c.maxPlayers, S.playlist && S.playlist.tracks.length, c.prizes.map(p => p.pat)]);
     if (key !== estKey) { estKey = key; est = null; clearTimeout(estT); estT = setTimeout(runEstimate, 250); }
     const n = c.prizes.length;
     list.innerHTML = c.prizes.map((p, k) => {
@@ -255,7 +253,7 @@
       return `<div class="pz" role="button" tabindex="0" data-k="${k}" aria-label="${esc(t.prizeN(k + 1) + ': ' + prizeTitle(k))}">
         <span class="num">${k + 1}</span>
         <span class="mv">${k > 0 ? `<button type="button" data-up="${k}" title="${esc(t.moveUp)}" aria-label="${esc(t.moveUp)}">↑</button>` : ''}${k < n - 1 ? `<button type="button" data-down="${k}" title="${esc(t.moveDown)}" aria-label="${esc(t.moveDown)}">↓</button>` : ''}</span>
-        ${PATUI.html(c.fmt, p.pat, { free: c.freeCenter && c.fmt === 'us', label: prizeTitle(k) })}
+        ${PATUI.html(c.fmt, p.pat, { label: prizeTitle(k) })}
         <b>${esc(prizeTitle(k))}</b>
         <span class="est">${e && e.median ? esc(t.aroundSong(e.median)) : est ? '' : esc(t.checking)}</span>
         ${warns.map(w => `<span class="w">${icon('triangle-exclamation-point')} ${esc(w)}</span>`).join('')}
@@ -267,7 +265,7 @@
     const n = S.playlist.tracks.length, F = MB.FORMATS[c.fmt];
     if (n < F.songs + 2) return;
     const k = estKey;
-    const r = MB.simulate(c.fmt, n, Math.max(2, Math.min(+c.maxPlayers || 30, 30)), c.prizes, { runs: 150, freeCenter: c.freeCenter });
+    const r = MB.simulate(c.fmt, n, Math.max(2, Math.min(+c.maxPlayers || 30, 30)), c.prizes, { runs: 150 });
     if (k === estKey) { est = r; drawPrizes(); }
   }
 
@@ -285,28 +283,26 @@
   function closeSheet() { $('sheet').classList.remove('on'); $('sheet').setAttribute('aria-hidden', 'true'); edK = -1; ed = null; }
   const edName = () => ed.name || I18N.prizeTitle(t, S.cfg.fmt, ed);
   function drawSheet() {
-    const c = S.cfg, fmt = c.fmt, free = c.freeCenter && fmt === 'us';
-    $('shPic').innerHTML = PATUI.html(fmt, ed.pat, { free });
+    const fmt = S.cfg.fmt;
+    $('shPic').innerHTML = PATUI.html(fmt, ed.pat);
     $('shClose').setAttribute('aria-label', t.cancel); $('shClose').title = t.cancel;
     $('shName').value = edName();
     $('tabGal').setAttribute('aria-selected', tab === 'gal'); $('tabDraw').setAttribute('aria-selected', tab === 'draw');
     $('gal').classList.toggle('hidden', tab !== 'gal'); $('draw').classList.toggle('hidden', tab !== 'draw');
-    $('gal').innerHTML = MB.PRESETS[fmt].map(p => `<button type="button" data-preset="${p.id}" aria-pressed="${ed.preset === p.id}">${ed.preset === p.id ? '<span class="tick">✓</span>' : ''}${PATUI.html(fmt, p.pat, { free })}<b>${esc(t.presets[fmt][p.id])}</b><small>${esc((fmt === 'us' && p.id === 'line' ? t.presetHints.lineAny : t.presetHints[p.id]) || '')}</small></button>`).join('');
+    $('gal').innerHTML = MB.PRESETS[fmt].map(p => `<button type="button" data-preset="${p.id}" aria-pressed="${ed.preset === p.id}">${ed.preset === p.id ? '<span class="tick">✓</span>' : ''}${PATUI.html(fmt, p.pat)}<b>${esc(t.presets[fmt][p.id])}</b><small>${esc((fmt === 'us' && p.id === 'line' ? t.presetHints.lineAny : t.presetHints[p.id]) || '')}</small></button>`).join('');
     const sel = $('gal').querySelector('[aria-pressed=true]'); if (sel && tab === 'gal') setTimeout(() => sel.scrollIntoView({ block: 'nearest' }), 30);
     // drawing grid: the current shape (first position of a preset, so it can be edited)
     const on = new Set(ed.preset === 'custom' ? ed.pat.masks[0] : PATUI.frames(fmt, ed.pat)[0]);
     const G = MB.GRID[fmt];
     $('drawHint').textContent = t.drawHint;
-    $('drawGrid').innerHTML = Array.from({ length: G.rows * G.cols }, (_, i) => free && i === MB.FREE_CELL
-      ? `<button type="button" class="free" disabled aria-label="free">★</button>`
-      : `<button type="button" data-cell="${i}" aria-pressed="${on.has(i)}" aria-label="${Math.floor(i / G.cols) + 1}·${i % G.cols + 1}"></button>`).join('');
+    $('drawGrid').innerHTML = Array.from({ length: G.rows * G.cols }, (_, i) => `<button type="button" data-cell="${i}" aria-pressed="${on.has(i)}" aria-label="${Math.floor(i / G.cols) + 1}·${i % G.cols + 1}"></button>`).join('');
   }
   // drawing: cells pressed in the grid become the shape
   function setDrawn(cells) {
     const list = [...cells].sort((a, b) => a - b);
     ed.preset = 'custom'; ed.pat = { kind: 'masks', masks: [list] };
     if (!ed.nameEdited) delete ed.name;
-    $('shPic').innerHTML = PATUI.html(S.cfg.fmt, ed.pat, { free: S.cfg.freeCenter && S.cfg.fmt === 'us' });
+    $('shPic').innerHTML = PATUI.html(S.cfg.fmt, ed.pat);
     if (!ed.nameEdited) $('shName').value = edName();
     [...$('gal').children].forEach(b => b.setAttribute('aria-pressed', 'false'));
   }
@@ -399,11 +395,11 @@
     const c = S.cfg, code = MB.roomCode();
     const max = Math.max(1, Math.min(MB.MAX_PLAYERS, +c.maxPlayers || 30));
     S = { ...S, phase: 'game', mode: mode(), code, seed: code + Date.now(), started: Date.now(),
-      cards: MB.makeCards(S.playlist.tracks.length, max, c.fmt, code + Date.now(), { freeCenter: c.fmt === 'us' && c.freeCenter }),
+      cards: MB.makeCards(S.playlist.tracks.length, max, c.fmt, code + Date.now()),
       players: {}, played: [], awarded: {}, claims: [] };
     save(); startGame();
     STATS.track('game_created', { provider: (S.playlist && S.playlist.provider) || 'unknown', songs: S.playlist.tracks.length, fmt: c.fmt,
-      prizes: c.prizes.map(p => p.preset || 'custom').join('+'), nPrizes: c.prizes.length, freeCenter: !!c.freeCenter, clip: +c.clip || 0, maxPlayers: max,
+      prizes: c.prizes.map(p => p.preset || 'custom').join('+'), nPrizes: c.prizes.length, clip: +c.clip || 0, maxPlayers: max,
       photos: photos.length, mode: S.mode, ext: EXT.on, extVersion: EXT.version || '' });
   }
   const enabledPrizes = () => S.cfg.prizes.map((_, k) => k);
@@ -415,12 +411,12 @@
   const prizeLabel = k => prizeTitle(k);
   function cardForPlayer(dev) {
     const p = S.players[dev]; const cells = S.cards[p.card];
-    return { no: p.card + 1, fmt: S.cfg.fmt, cells: cells.map(s => s === MB.FREE ? 'free' : s < 0 ? null : [S.playlist.tracks[s].title, S.playlist.tracks[s].artist]) };
+    return { no: p.card + 1, fmt: S.cfg.fmt, cells: cells.map(s => s < 0 ? null : [S.playlist.tracks[s].title, S.playlist.tracks[s].artist]) };
   }
   function publicState() {
     const cur = currentPrize();
     const prizes = S.cfg.prizes.map((p, k) => ({ name: prizeTitle(k), pat: p.pat }));
-    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, free: S.cfg.fmt === 'us' && !!S.cfg.freeCenter, winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null };
+    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null };
   }
   function onMessage(cid, m, reply) {
     if (!m || !m.t) return;
@@ -495,7 +491,7 @@
     $('pCount').textContent = `${names.length}/${S.cards.length}`;
     $('chips').innerHTML = names.length ? names.map(p => `<span class="pill">${esc(p.name)} · #${p.card + 1}</span>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
     const cur = currentPrize();
-    $('prizeNow').innerHTML = cur !== null ? `${esc(t.playingFor)} <b>${esc(prizeLabel(cur))}</b>${PATUI.html(S.cfg.fmt, S.cfg.prizes[cur].pat, { free: S.cfg.fmt === 'us' && S.cfg.freeCenter })}` : `${icon('party-popper')} ${esc(t.allPrizesDone)}`;
+    $('prizeNow').innerHTML = cur !== null ? `${esc(t.playingFor)} <b>${esc(prizeLabel(cur))}</b>${PATUI.html(S.cfg.fmt, S.cfg.prizes[cur].pat)}` : `${icon('party-popper')} ${esc(t.allPrizesDone)}`;
     drawBanner();
     $('nowLbl').textContent = t.played(`${P.length} / ${N}`);
     $('nowTitle').innerHTML = P.length ? `${icon('eighth-notes')} ${esc(t.songN(P.length))}` : esc(t.waitingFirst);
@@ -589,7 +585,7 @@
     $('stWho').textContent = `${p.name} · #${p.card + 1} · ${prizeLabel(prize)}`; $('stage').querySelector('.stamp').textContent = ok ? t.valid : t.nope;
     const M = new Set(marks), W = new Set(wrong), L = new Set(lines.flat()), c = $('stCard');
     c.className = `scard ${fmt}${L.size ? ' pat' : ''}`;
-    c.innerHTML = cells.map((s, i) => s === 'free' ? `<div class="sc free${L.has(i) ? ' in' : ''}">★</div>` : `<div class="sc${M.has(i) ? ' on' : ''}${L.has(i) ? ' in' : ''}${W.has(i) ? ' wrong' : ''}"><span class="tt">${esc(short(s))}</span></div>`).join('');
+    c.innerHTML = cells.map((s, i) => `<div class="sc${M.has(i) ? ' on' : ''}${L.has(i) ? ' in' : ''}${W.has(i) ? ' wrong' : ''}"><span class="tt">${esc(short(s))}</span></div>`).join('');
     fitStage();
   }
   // whole words only: a title that doesn't fit gets smaller (down to .8em, never under 9px), then "…"
@@ -603,7 +599,7 @@
   function showStage(ok, p, prize, r, marks) {
     hideMoment(); const st = $('stage'); clearTimeout(stT);
     st.className = 'stage on ' + (ok ? 'win' : 'lose');
-    const cells = S.cards[p.card].map(s => s === MB.FREE ? 'free' : s < 0 ? null : S.playlist.tracks[s].title);
+    const cells = S.cards[p.card].map(s => s < 0 ? null : S.playlist.tracks[s].title);
     stD = { ok, p, prize, fmt: S.cfg.fmt, cells, marks, wrong: r.wrong || [], lines: r.lines || [] }; drawStage();
     st.querySelector('img').src = rndPhoto();
     st.querySelector('.big p').textContent = ok ? pick(S.msgs.win) : pick(S.msgs.lose);
@@ -630,7 +626,6 @@
   $('modePick').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; S.cfg.mode = b.dataset.mode; save(); drawMode(); };
   $('helpBtn').onclick = showHelp; $('helpOk').onclick = () => $('help').classList.remove('on');
   $('help').onclick = e => { if (e.target === $('help')) $('help').classList.remove('on'); };
-  $('freeCenter').onchange = e => { S.cfg.freeCenter = e.target.checked; save(); drawSetup(); };
   $('plChange').onclick = () => { S.playlist = null; S.setupStep = 1; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
   $('plForm').onsubmit = e => { e.preventDefault(); importPlaylist(); };
   $('maxPlayers').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 30) { S.cfg.maxPlayers = v; save(); drawSetup(); } };

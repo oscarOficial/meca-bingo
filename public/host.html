@@ -155,7 +155,6 @@
 .drawgrid{display:grid;grid-template-columns:repeat(5,1fr);max-width:360px;gap:6px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .drawgrid button{aspect-ratio:1;min-height:44px;border-radius:12px;border:var(--border-w) solid var(--border);background:var(--tint);cursor:pointer;font-size:20px;color:var(--on-highlight)}
 .drawgrid button[aria-pressed=true]{background:var(--accent);border-color:transparent}
-.drawgrid button.free{background:var(--highlight);cursor:default}
 .shfoot{justify-content:space-between;margin-top:16px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--surface);padding:12px 0;z-index:2}
 .shfoot #shDone{flex:1;max-width:320px;margin-left:auto}
 #shRemove{color:var(--text-danger)}
@@ -220,10 +219,6 @@
       </div>
 
       <div data-step="3">
-        <div class="card">
-          <label class="chk" id="freeWrap" style="min-height:44px"><input type="checkbox" id="freeCenter"><span><b id="tFree"></b><span class="mut" id="tFreeHint" style="display:block;font-size:13px"></span></span></label>
-        </div>
-
         <div class="card">
           <label class="lbl" id="tPrizesTitle"></label>
           <p class="mut" id="tPrizesHint" style="margin-bottom:12px"></p>
