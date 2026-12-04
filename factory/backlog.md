@@ -233,7 +233,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [ ] Playlist links on uncommon Spotify and Apple Music hosts import
     Enlaces de playlist de Spotify o Apple Music con hosts poco habituales: el Worker los acepta pero el host los rechaza.
     Note: the Worker (`src/playlist.js`) accepts any `*spotify.com` host and Apple Music subdomains, but the host's own link check only accepts `open.spotify.com` and `music.apple.com`/`beta.music.apple.com`. Make the Worker return a normalised `url` (e.g. `https://open.spotify.com/playlist/<id>`, the canonical Apple Music URL) so the host accepts every link the Worker imported, or align both checks: the spec decides. Try it with `npx wrangler dev` and `/api/playlist`.
-- [ ] Landing FAQ without repeated answers
+- [x] Landing FAQ without repeated answers → task/landing-faq-without-repeated-answers
     En la FAQ de la landing hay respuestas que se repiten: dejar cada idea en un solo sitio.
     Note: after the landing task, "Do I need the extension?" overlaps "Automatic or manual?", and "How are calls checked?" repeats step 4 of "How it works". Merge or trim them so each idea is said once, same keys in all 8 languages of `site/landing.i18n.json` (remove keys that end up unused), keep the FAQ structured data in step with the visible FAQ. Rebuild with `build_site.py`, run `--check` and `seo_check.py`.
 - [x] dev_server.py starts the Worker on Windows → by hand (not reproducible: start/status/stop worked on Windows with wrangler 4.171.0, 4 Dec)
