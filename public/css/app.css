@@ -111,6 +111,7 @@ p.gtitle{font-size:17px;color:var(--text-accent);margin:-2px 0 10px;display:-web
 .stage{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;gap:clamp(12px,2.4vh,28px);background:var(--scrim);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;padding:20px;overflow:hidden}
 .stage.on{display:flex}
 .stage .who{font-family:var(--font-display);font-weight:800;font-size:clamp(22px,min(4vw,6vh),56px);text-align:center}
+.stage .sgame{max-width:100%;font:800 clamp(16px,min(2.2vw,3.4vh),32px)/1.2 var(--font-display);color:var(--text-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .stage .sbody{display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,48px);max-width:100%}
 .stage .big{position:relative;padding:10px 10px 14px;background:var(--paper);border-radius:4px;box-shadow:0 20px 60px #000c;max-width:min(23vw,420px);display:flex;flex-direction:column;align-items:center;flex:none}
 .stage .big img{display:block;max-width:100%;max-height:44vh;border-radius:2px}

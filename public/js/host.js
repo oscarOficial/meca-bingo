@@ -575,6 +575,7 @@
     if (!secs || !photos.length || $('stage').classList.contains('on')) return;
     clearTimeout(mT); m.classList.remove('out');
     $('mImg').src = $('snapImg').src; $('mCap').textContent = $('snapCap').textContent;
+    const n = gameName(); $('mGame').textContent = n; $('mGame').classList.toggle('hidden', !n);
     mN = S.played.length; drawMoment();
     m.style.setProperty('--msecs', secs + 's');
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on');
@@ -604,6 +605,7 @@
   function showStage(ok, p, prize, r, marks) {
     hideMoment(); const st = $('stage'); clearTimeout(stT);
     st.className = 'stage on ' + (ok ? 'win' : 'lose');
+    const n = gameName(); $('stGame').textContent = n; $('stGame').classList.toggle('hidden', !n);
     const cells = S.cards[p.card].map(s => s < 0 ? null : S.playlist.tracks[s].title);
     stD = { ok, p, prize, fmt: S.cfg.fmt, cells, marks, wrong: r.wrong || [], lines: r.lines || [] }; drawStage();
     st.querySelector('img').src = rndPhoto();
