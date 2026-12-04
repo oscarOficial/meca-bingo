@@ -36,7 +36,7 @@
   // play/pause: the button flips at once, then follows the real player (asked every 2 s and after each control).
   // While a control is in flight, state messages are ignored so they don't flip the button back.
   let ctlSeq = 0, ctlBusy = 0;
-  const signInToast = (id = EXT.signedOut) => toast(() => t.signInPlayer(t.providers[id] || id), 8000, 'triangle-exclamation-point');
+  const signInToast = (id = EXT.signedOut) => toast(t.signInPlayer(t.providers[id] || id), 8000, 'triangle-exclamation-point');
   function applyState(m) {
     if (ctlBusy || m.ok === false) return; EXT.playing = !!m.playing; if (m.player !== undefined) EXT.player = m.player;
     if (m.signedOut !== undefined) { const was = EXT.signedOut; EXT.signedOut = m.signedOut || null; if (!was && EXT.signedOut && S.phase === 'game') signInToast(); }   // pushed states carry no signedOut
@@ -88,8 +88,8 @@
   function heard(title, artist) {
     const key = title + '|' + artist; if (S.phase !== 'game' || key === lastHeard) return; lastHeard = key;
     const i = findTrack(title, artist);
-    if (i >= 0 && !S.played.includes(i)) { markSong(i); const n = S.played.length; toast(() => t.autoMarked(n), undefined, 'headphones'); }
-    else if (i < 0) toast(() => t.notOnCards, 4000, 'headphones');
+    if (i >= 0 && !S.played.includes(i)) { markSong(i); const n = S.played.length; toast(t.autoMarked(n), undefined, 'headphones'); }
+    else if (i < 0) toast(t.notOnCards, 4000, 'headphones');
   }
   window.addEventListener('message', e => {
     const m = e.data; if (e.source !== window || !m || !m.__mbExt) return;
@@ -339,7 +339,7 @@
   };
   $('shName').oninput = e => { const v = e.target.value.trim(); if (v && v !== I18N.prizeTitle(t, S.cfg.fmt, { preset: ed.preset })) { ed.name = v; ed.nameEdited = true; } else { delete ed.name; ed.nameEdited = false; } };
   $('shDone').onclick = () => {
-    if (ed.pat.kind === 'masks' && !ed.pat.masks.some(m => m.length)) { toast(() => t.drawHint, 3000, 'pencil'); return; }
+    if (ed.pat.kind === 'masks' && !ed.pat.masks.some(m => m.length)) { toast(t.drawHint, 3000, 'pencil'); return; }
     const p = { preset: ed.preset, pat: ed.pat }; if (ed.name) p.name = ed.name;
     if (edK < S.cfg.prizes.length) S.cfg.prizes[edK] = p; else S.cfg.prizes.push(p);
     save(); closeSheet(); drawSetup();
@@ -413,7 +413,7 @@
   const prizeLabel = k => prizeTitle(k);
   function cardForPlayer(dev) {
     const p = S.players[dev]; const cells = S.cards[p.card];
-    return { no: p.card + 1, fmt: S.cfg.fmt, cells: cells.map(s => s < 0 ? null : [S.playlist.tracks[s].title, S.playlist.tracks[s].artist]) };
+    return { no: p.card + 1, fmt: S.cfg.fmt, cells: cells.map(s => [S.playlist.tracks[s].title, S.playlist.tracks[s].artist]) };
   }
   // the game's name (optional, set in setup): over the join card, on every phone and in the tab title
   const gameName = () => String(S.cfg.gameName || '').trim().slice(0, 40);
@@ -468,7 +468,7 @@
     net = NET.hostRoom(S.code, { onMessage, onStatus: (s, e) => {
       if (s === 'open' && netDown) { netDown = false; drawBanner(); }
       // a player's browser or network blocks the connection; a stuck player re-reports every ~17 s
-      if (s === 'blocked' && Date.now() - blockedAt > 30000) { blockedAt = Date.now(); toast(() => t.playerBlocked, 8000, 'triangle-exclamation-point'); }
+      if (s === 'blocked' && Date.now() - blockedAt > 30000) { blockedAt = Date.now(); toast(t.playerBlocked, 8000, 'triangle-exclamation-point'); }
       if (s === 'error' && e !== 'peer-unavailable') { console.warn('net', e); if (NET_DOWN.includes(e)) { netDown = true; drawBanner(); } }
     } });
     shuffleSnap(); drawGame(); drawExt(); syncExt();
@@ -529,7 +529,7 @@
     el.innerHTML = `${icon('timer')} <span class="tl">${clipLeft}</span><button type="button" class="toff" title="${esc(t.timerOff)}" aria-label="${esc(t.timerOff)}">${icon('timer-off')}</button>`;
     const tl = el.querySelector('.tl'); el.querySelector('.toff').onclick = () => { clearInterval(tId); el.textContent = ''; };   // this song only: the next startClip() counts again
     tId = setInterval(() => { if (EXT.playing) clipHeard = true; else if (EXT.on && clipHeard) return;   // a real pause holds the clip; music the extension can't see (TV, no player tab) still counts
-      clipLeft--; tl.textContent = clipLeft; if (clipLeft <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(() => t.timeUp, undefined, 'timer'); }
+      clipLeft--; tl.textContent = clipLeft; if (clipLeft <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(t.timeUp, undefined, 'timer'); }
       else if (S.cfg.gap !== 'pause') { drawTimerEnd(); extControl('next', 5000); }
       else { drawTimerEnd(true); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
   }
@@ -556,7 +556,7 @@
     if (action === 'toggle' && $('ctlToggle').classList.contains('start')) {
       if (starting) return; starting = true;
       if (S.playlist.provider === 'amazon') {
-        S.musicStarted = true; save(); drawExt(); toast(() => t.startingMusic, undefined, 'play');
+        S.musicStarted = true; save(); drawExt(); toast(t.startingMusic, undefined, 'play');
         const r = await extCall('start', { url: S.playlist.url });
         if (r.ok) EXT.player = true; else { S.musicStarted = false; save(); extToast(r, 'start'); }
       } else {
@@ -609,7 +609,7 @@
     hideMoment(); const st = $('stage'); clearTimeout(stT);
     st.className = 'stage on ' + (ok ? 'win' : 'lose');
     const n = gameName(); $('stGame').textContent = n; $('stGame').classList.toggle('hidden', !n);
-    const cells = S.cards[p.card].map(s => s < 0 ? null : S.playlist.tracks[s].title);
+    const cells = S.cards[p.card].map(s => S.playlist.tracks[s].title);
     stD = { ok, p, prize, fmt: S.cfg.fmt, cells, marks, wrong: r.wrong || [], lines: r.lines || [] }; drawStage();
     st.querySelector('img').src = rndPhoto();
     st.querySelector('.big p').textContent = ok ? pick(S.msgs.win) : pick(S.msgs.lose);
