@@ -1,128 +1,24 @@
 {
  "en": {
   "navHow": "How it works",
-  "navFeatures": "Features",
-  "navMusic": "Music",
-  "navExt": "Extension",
   "navFaq": "FAQ",
   "moodTitle": "Pick your mood",
   "moodLead": "Choose how Meca Bingo looks. When you host, your players see the same look on their phones.",
   "ctaHost": "Host a game",
-  "ctaHostLong": "Create a game →",
   "ctaJoin": "Join",
   "heroTitle": "Music bingo night with your friends",
   "heroLead": "Paste a playlist. Every friend gets a different card on their phone, and the host's screen checks every call.",
   "heroFree": "Free · no accounts · no app to install for players · up to 30 players",
   "howTitle": "How it works",
-  "howLead": "The host runs the game on the TV, where everyone sees the QR, photos, winners and effects; the rest play from their phone.",
-  "s1t": "Paste a playlist",
-  "s1p": "From Spotify, Deezer, Apple Music, YouTube Music or Amazon Music.",
-  "s2t": "Choose the prizes",
-  "s2p": "Line, two lines, corners, X, full card… or draw your own shape.",
-  "s3t": "Friends scan the QR",
-  "s3p": "Each phone gets a different card. No app, no account.",
-  "s4t": "Play and call",
-  "s4p": "Players tap what they hear and call the prize; the host's screen says VALID or NOPE.",
-  "r1t": "The host",
-  "r1l": [
-   "Laptop, tablet or a TV for everyone to see",
-   "Marks the song that is playing (or the extension does it)",
-   "Sees calls, winners and the photo moment"
-  ],
-  "r2t": "The players",
-  "r2l": [
-   "Any phone with a browser, no app",
-   "Tap songs as they recognise them",
-   "One big button to call the prize"
-  ],
-  "r3t": "The music",
-  "r3l": [
-   "Plays from your usual app or speaker",
-   "Shuffle the playlist and enjoy",
-   "Song names stay hidden on the host screen"
-  ],
-  "featTitle": "Make it yours",
-  "featLead": "Every game can look and play differently.",
-  "feats": [
-   [
-    "🃏 Two card types",
-    "3×9 with gaps (15 songs, like 90-ball bingo) or 5×5 (25 songs, like 75-ball bingo)."
-   ],
-   [
-    "📏 Your rules",
-    "Horizontal lines only, or vertical too (and diagonals on 5×5)."
-   ],
-   [
-    "🏆 Prizes in order",
-    "Line, two lines and full-card bingo — turn on the ones you want."
-   ],
-   [
-    "⏱ Song length",
-    "Whole songs or 30 / 45 / 60 / 90 seconds for a faster game."
-   ],
-   [
-    "📸 Photo moment",
-    "After each song one of your photos fills the screen with a funny caption."
-   ],
-   [
-    "💬 Your messages & language",
-    "Edit the captions for playing, valid and wrong calls. In 8 languages."
-   ]
-  ],
-  "needTitle": "How many songs do I need?",
-  "needLead": "More players need more songs, so not everyone wins at the same time. If your playlist is short, the app tells you how many players it can take.",
-  "thPlayers": "Players",
-  "thEs": "3×9 card",
-  "thUs": "5×5 card",
-  "musicTitle": "Works with your music",
-  "musicLead": "Public playlists from these services are imported directly. Any other service: paste the song list.",
-  "thProv": "Service",
-  "thImport": "Import the playlist",
-  "thAuto": "Auto-mark & play/pause from the bingo screen",
-  "prov": [
-   [
-    "Spotify",
-    "y",
-    "Directly (first 100 songs)",
-    "e",
-    "With the extension (web player)"
-   ],
-   [
-    "Deezer",
-    "y",
-    "Directly",
-    "e",
-    "With the extension (web player)"
-   ],
-   [
-    "Apple Music",
-    "y",
-    "Directly",
-    "e",
-    "With the extension (web player)"
-   ],
-   [
-    "YouTube Music",
-    "y",
-    "Directly",
-    "e",
-    "With the extension (web player)"
-   ],
-   [
-    "Amazon Music",
-    "e",
-    "With the extension",
-    "e",
-    "With the extension (web player)"
-   ],
-   [
-    "Any other",
-    "y",
-    "Paste the song list",
-    "",
-    "—"
-   ]
-  ],
+  "howLead": "The host runs the game on the TV; everyone else plays from their phone.",
+  "s1t": "Music on, game on the TV",
+  "s1p": "The host puts the playlist on and shows the game on the TV: the QR, photos, winners and effects.",
+  "s2t": "Everyone scans the QR",
+  "s2p": "Each phone gets its own card. No app, no account.",
+  "s3t": "Songs play, you mark",
+  "s3p": "Tap the songs you recognise on your card.",
+  "s4t": "Call it",
+  "s4p": "Call line or bingo with one button; the host's screen checks it and says VALID or NOPE.",
   "faqTitle": "Questions",
   "faq": [
    [
@@ -139,7 +35,7 @@
    ],
    [
     "How many songs do I need?",
-    "More players need more songs, so not everyone wins at once: about 28–38 songs for the 3×9 card and 48–58 for the 5×5, depending on the number of players. If your playlist is short, the app tells you how many players it can take."
+    "More players need more songs, so not everyone wins at once: about 48–58 songs, depending on the number of players (48 for 4 players, 58 for 30). If your playlist is short, the app tells you how many players it can take."
    ],
    [
     "Can the host play too?",
@@ -172,6 +68,18 @@
    [
     "Do I need a TV?",
     "No, but it’s much better with one. Connect the host’s laptop to the TV (HDMI cable or cast the browser tab) and go full screen, so everyone sees the QR, the photos, the winners and the effects."
+   ],
+   [
+    "Which music services work?",
+    "Public playlists from Spotify, Deezer, Apple Music and YouTube Music are imported directly (Spotify: the first 100 songs). Amazon Music needs the extension. Any other service: paste the song list."
+   ],
+   [
+    "What counts as a line or bingo?",
+    "The host picks the prizes: line, two lines, four corners, X, stamp, frame, diamond, full card… or draws their own shape. The app tells you around which song each prize is likely to be won."
+   ],
+   [
+    "Automatic or manual?",
+    "Automatic: the music plays in the browser of the host's computer and the free extension marks every song by itself (needs Chrome, Edge or Firefox on a computer). Manual: the music plays from anywhere and the host taps each song when it plays; it works on a phone or tablet and needs no extension."
    ]
   ],
   "finalTitle": "Ready for tonight?",
@@ -181,7 +89,6 @@
   "fExt": "Extension",
   "altHost": "Host screen with join code, QR and song counter",
   "altPlayer": "Player card on a phone",
-  "altMoment": "Photo moment with a group photo and a caption",
   "metaTitle": "Music bingo with friends: free online music bingo · Meca Bingo",
   "metaDesc": "Turn any Spotify, Apple Music, Deezer or YouTube Music playlist into a music bingo night. A unique card on every phone. Free, no accounts.",
   "ogDesc": "Turn any public playlist into a music bingo night. Unique cards on every phone. Free, no accounts.",
@@ -192,195 +99,29 @@
   "pastePh": "open.spotify.com/playlist/…",
   "pasteBtn": "Continue →",
   "haveCode": "Invited? Enter the code:",
-  "navModes": "Game modes",
-  "modesTitle": "Play it your way",
-  "modesLead": "Choose what counts as a line and as bingo: tap a shape, or draw your own. The app tells you around which song each prize will be won.",
-  "extShort": "Amazon Music, automatic song marking and play/pause from the bingo screen need the free browser extension.",
-  "extMore": "Get the extension →",
   "ctaPaste": "Paste your playlist ↑",
-  "modes": {
-   "line": [
-    "Line",
-    "Any row"
-   ],
-   "two": [
-    "Two lines",
-    "Any two rows"
-   ],
-   "corners": [
-    "Four corners",
-    "The 4 corners"
-   ],
-   "x": [
-    "X",
-    "Both diagonals"
-   ],
-   "stamp": [
-    "Stamp",
-    "A 2×2 corner square"
-   ],
-   "frame": [
-    "Frame",
-    "All the edges"
-   ],
-   "diamond": [
-    "Diamond",
-    "A diamond"
-   ],
-   "full": [
-    "Bingo",
-    "The whole card"
-   ],
-   "custom": [
-    "Your shape",
-    "Draw it yourself"
-   ]
-  },
-  "navWays": "Two ways to play",
-  "waysTitle": "Two ways to play",
-  "waysLead": "Choose it when you create the game, depending on where the music comes from.",
-  "wayAutoT": "Automatic",
-  "wayAutoP": "The music plays in the host's computer browser and the free extension marks every song by itself.",
-  "wayAutoL": [
-   "Spotify, Amazon Music, Deezer, YouTube Music or Apple Music web player, signed in (a paid plan avoids ads)",
-   "It can sound through a speaker or the TV connected to the computer",
-   "The host plays too: nobody sees the song names",
-   "Computer with Chrome, Edge or Firefox"
-  ],
-  "wayManT": "Manual",
-  "wayManP": "The music plays from anywhere and the host taps each song on the screen when it plays.",
-  "wayManL": [
-   "Any app or device: phone, speaker, TV, records…",
-   "The host marks the songs and can play too if they know them all",
-   "Works on a computer, tablet or phone",
-   "No extension needed"
-  ],
   "sticker": "I've got that one!"
  },
  "es": {
   "navHow": "Cómo funciona",
-  "navFeatures": "Personaliza",
-  "navMusic": "Música",
-  "navExt": "Extensión",
   "navFaq": "Preguntas",
   "moodTitle": "Escoge tu mood",
   "moodLead": "Elige cómo se ve Meca Bingo. Si presentas tú, tus jugadores verán el mismo estilo en su móvil.",
   "ctaHost": "Crear partida",
-  "ctaHostLong": "Crear una partida →",
   "ctaJoin": "Entrar",
   "heroTitle": "Noche de bingo musical con tus amigos",
   "heroLead": "Pega una playlist. Cada amigo recibe un cartón distinto en su móvil y la pantalla del presentador comprueba cada canto.",
   "heroFree": "Gratis · sin cuentas · los jugadores no instalan nada · hasta 30 jugadores",
   "howTitle": "Cómo funciona",
-  "howLead": "Quien presenta dirige la partida en la tele, donde todos ven el QR, las fotos, los ganadores y los efectos; el resto juega desde el móvil.",
-  "s1t": "Pega una playlist",
-  "s1p": "De Spotify, Deezer, Apple Music, YouTube Music o Amazon Music.",
-  "s2t": "Elige los premios",
-  "s2p": "Línea, dos líneas, esquinas, equis, cartón lleno… o dibuja tu propia figura.",
-  "s3t": "Tus amigos escanean el QR",
-  "s3p": "Cada móvil recibe un cartón distinto. Sin app y sin cuentas.",
-  "s4t": "Suena la música y se canta",
-  "s4p": "Los jugadores tocan lo que oyen y cantan el premio; la pantalla del presentador dice VÁLIDO o NOPE.",
-  "r1t": "El presentador",
-  "r1l": [
-   "Portátil, tablet o una tele que vea todo el mundo",
-   "Marca la canción que suena (o lo hace la extensión)",
-   "Ve los cantos, los ganadores y el momento foto"
-  ],
-  "r2t": "Los jugadores",
-  "r2l": [
-   "Cualquier móvil con navegador, sin app",
-   "Tocan las canciones que reconocen",
-   "Un botón grande para cantar el premio"
-  ],
-  "r3t": "La música",
-  "r3l": [
-   "Suena desde vuestra app o altavoz de siempre",
-   "Pon la playlist en aleatorio y a disfrutar",
-   "En la pantalla del presentador no se ve el título"
-  ],
-  "featTitle": "Hazlo a vuestra manera",
-  "featLead": "Cada partida puede ser distinta.",
-  "feats": [
-   [
-    "🃏 Dos tipos de cartón",
-    "3×9 con huecos (15 canciones, como el bingo de 90 bolas) o 5×5 (25 canciones, como el de 75 bolas)."
-   ],
-   [
-    "📏 Tus reglas",
-    "Solo líneas horizontales, o también verticales (y diagonales en el 5×5)."
-   ],
-   [
-    "🏆 Premios en orden",
-    "Línea, dos líneas y bingo de cartón lleno: activa los que quieras."
-   ],
-   [
-    "⏱ Duración de cada canción",
-    "Canciones enteras o 30 / 45 / 60 / 90 segundos para una partida más rápida."
-   ],
-   [
-    "📸 Momento foto",
-    "Tras cada canción, una de vuestras fotos llena la pantalla con una frase divertida."
-   ],
-   [
-    "💬 Tus frases e idioma",
-    "Edita las frases de juego, premio válido y canto fallido. En 8 idiomas."
-   ]
-  ],
-  "needTitle": "¿Cuántas canciones necesito?",
-  "needLead": "Más jugadores necesitan más canciones, para que no gane todo el mundo a la vez. Si tu playlist es corta, la app te dice para cuántos jugadores da.",
-  "thPlayers": "Jugadores",
-  "thEs": "Cartón 3×9",
-  "thUs": "Cartón 5×5",
-  "musicTitle": "Funciona con tu música",
-  "musicLead": "Las playlists públicas de estos servicios se importan directamente. Cualquier otro: pega la lista de canciones.",
-  "thProv": "Servicio",
-  "thImport": "Importar la playlist",
-  "thAuto": "Marcado automático y play/pausa desde el bingo",
-  "prov": [
-   [
-    "Spotify",
-    "y",
-    "Directamente (100 primeras canciones)",
-    "e",
-    "Con la extensión (reproductor web)"
-   ],
-   [
-    "Deezer",
-    "y",
-    "Directamente",
-    "e",
-    "Con la extensión (reproductor web)"
-   ],
-   [
-    "Apple Music",
-    "y",
-    "Directamente",
-    "e",
-    "Con la extensión (reproductor web)"
-   ],
-   [
-    "YouTube Music",
-    "y",
-    "Directamente",
-    "e",
-    "Con la extensión (reproductor web)"
-   ],
-   [
-    "Amazon Music",
-    "e",
-    "Con la extensión",
-    "e",
-    "Con la extensión (reproductor web)"
-   ],
-   [
-    "Cualquier otro",
-    "y",
-    "Pegando la lista de canciones",
-    "",
-    "—"
-   ]
-  ],
+  "howLead": "Quien presenta dirige la partida en la tele; el resto juega desde el móvil.",
+  "s1t": "Música y partida en la tele",
+  "s1p": "Quien presenta pone la playlist y muestra la partida en la tele: el QR, las fotos, los ganadores y los efectos.",
+  "s2t": "Todos escanean el QR",
+  "s2p": "Cada móvil recibe su propio cartón. Sin app y sin cuentas.",
+  "s3t": "Suena la canción, la marcas",
+  "s3p": "Toca en tu cartón las canciones que reconozcas.",
+  "s4t": "¡Cántalo!",
+  "s4p": "Canta línea o bingo con un botón; la pantalla del presentador lo comprueba y dice VÁLIDO o NOPE.",
   "faqTitle": "Preguntas",
   "faq": [
    [
@@ -397,7 +138,7 @@
    ],
    [
     "¿Cuántas canciones necesito?",
-    "Más jugadores necesitan más canciones, para que no gane todo el mundo a la vez: unas 28–38 canciones con el cartón 3×9 y 48–58 con el 5×5, según el número de jugadores. Si tu playlist es corta, la app te dice para cuántos jugadores da."
+    "Más jugadores necesitan más canciones, para que no gane todo el mundo a la vez: unas 48–58 canciones, según el número de jugadores (48 para 4 jugadores, 58 para 30). Si tu playlist es corta, la app te dice para cuántos jugadores da."
    ],
    [
     "¿Puede jugar el presentador?",
@@ -430,6 +171,18 @@
    [
     "¿Necesito una tele?",
     "No, pero con ella es mucho mejor. Conecta el portátil de quien presenta a la tele (cable HDMI o enviando la pestaña del navegador) y pon pantalla completa: así todos ven el QR, las fotos, los ganadores y los efectos."
+   ],
+   [
+    "¿Qué servicios de música funcionan?",
+    "Las playlists públicas de Spotify, Deezer, Apple Music y YouTube Music se importan directamente (Spotify: las primeras 100 canciones). Amazon Music necesita la extensión. Cualquier otro servicio: pega la lista de canciones."
+   ],
+   [
+    "¿Qué cuenta como línea o bingo?",
+    "Quien presenta elige los premios: línea, dos líneas, cuatro esquinas, equis, sello, marco, rombo, cartón lleno… o dibuja su propia figura. La app te dice hacia qué canción es probable que salga cada premio."
+   ],
+   [
+    "¿Automático o manual?",
+    "Automático: la música suena en el navegador del ordenador del presentador y la extensión gratuita marca sola cada canción (necesita Chrome, Edge o Firefox en un ordenador). Manual: la música suena desde cualquier sitio y el presentador toca cada canción cuando suena; funciona en móvil o tablet y no necesita extensión."
    ]
   ],
   "finalTitle": "¿Listos para esta noche?",
@@ -439,7 +192,6 @@
   "fExt": "Extensión",
   "altHost": "Pantalla del presentador con código, QR y contador de canciones",
   "altPlayer": "Cartón de un jugador en el móvil",
-  "altMoment": "Momento foto con una foto del grupo y una frase",
   "metaTitle": "Bingo musical con amigos: bingo musical online gratis · Meca Bingo",
   "metaDesc": "Convierte una playlist de Spotify, Apple Music, Deezer o YouTube Music en una noche de bingo musical. Un cartón distinto en cada móvil. Gratis.",
   "ogDesc": "Convierte cualquier playlist pública en una noche de bingo musical. Un cartón distinto en cada móvil. Gratis y sin cuentas.",
@@ -450,195 +202,29 @@
   "pastePh": "open.spotify.com/playlist/…",
   "pasteBtn": "Continuar →",
   "haveCode": "¿Te han invitado? Escribe el código:",
-  "navModes": "Modos de juego",
-  "modesTitle": "Juega a tu manera",
-  "modesLead": "Elige qué cuenta como línea y como bingo: toca una figura o dibuja la tuya. La app te dice hacia qué canción saldrá cada premio.",
-  "extShort": "Para Amazon Music, el marcado automático de canciones y el play/pausa desde el bingo necesitas la extensión gratuita del navegador.",
-  "extMore": "Consigue la extensión →",
   "ctaPaste": "Pega tu playlist ↑",
-  "modes": {
-   "line": [
-    "Línea",
-    "Cualquier fila"
-   ],
-   "two": [
-    "Dos líneas",
-    "Dos filas cualesquiera"
-   ],
-   "corners": [
-    "Cuatro esquinas",
-    "Las 4 esquinas"
-   ],
-   "x": [
-    "Equis",
-    "Las dos diagonales"
-   ],
-   "stamp": [
-    "Sello",
-    "Un cuadrado 2×2 en una esquina"
-   ],
-   "frame": [
-    "Marco",
-    "Todo el borde"
-   ],
-   "diamond": [
-    "Rombo",
-    "Un rombo"
-   ],
-   "full": [
-    "Bingo",
-    "Todo el cartón"
-   ],
-   "custom": [
-    "Tu figura",
-    "Dibújala tú"
-   ]
-  },
-  "navWays": "Dos formas de jugar",
-  "waysTitle": "Dos formas de jugar",
-  "waysLead": "Se elige al crear la partida, según de dónde salga la música.",
-  "wayAutoT": "Automático",
-  "wayAutoP": "La música suena en el navegador del ordenador del presentador y la extensión gratuita marca sola cada canción.",
-  "wayAutoL": [
-   "Reproductor web de Spotify, Amazon Music, Deezer, YouTube Music o Apple Music, con la sesión iniciada (una cuenta de pago evita anuncios)",
-   "Puede sonar por un altavoz o la tele conectados al ordenador",
-   "El presentador también juega: nadie ve los títulos",
-   "Ordenador con Chrome, Edge o Firefox"
-  ],
-  "wayManT": "Manual",
-  "wayManP": "La música suena desde cualquier sitio y el presentador toca en la pantalla cada canción cuando suena.",
-  "wayManL": [
-   "Cualquier app o aparato: móvil, altavoz, tele, discos…",
-   "El presentador marca las canciones y también puede jugar si se las sabe todas",
-   "Funciona en ordenador, tablet o móvil",
-   "Sin extensión"
-  ],
   "sticker": "¡Esa la tengo!"
  },
  "fr": {
   "navHow": "Comment ça marche",
-  "navFeatures": "Fonctions",
-  "navMusic": "Musique",
-  "navExt": "Extension",
   "navFaq": "FAQ",
   "moodTitle": "Choisis ton mood",
   "moodLead": "Choisis le look de Meca Bingo. Si tu animes, tes joueurs voient le même sur leur téléphone.",
   "ctaHost": "Animer une partie",
-  "ctaHostLong": "Créer une partie →",
   "ctaJoin": "Rejoindre",
   "heroTitle": "Soirée bingo musical entre amis",
   "heroLead": "Colle une playlist. Chaque ami reçoit un carton différent sur son téléphone, et l’écran de l’animateur vérifie chaque annonce.",
   "heroFree": "Gratuit · sans compte · aucune appli à installer pour les joueurs · jusqu’à 30 joueurs",
   "howTitle": "Comment ça marche",
-  "howLead": "L’animateur mène la partie sur la télé, où tout le monde voit le QR, les photos, les gagnants et les effets ; les autres jouent depuis leur téléphone.",
-  "s1t": "Colle une playlist",
-  "s1p": "De Spotify, Deezer, Apple Music, YouTube Music ou Amazon Music.",
-  "s2t": "Choisis les prix",
-  "s2p": "Ligne, deux lignes, coins, X, carton plein… ou dessine ta propre forme.",
-  "s3t": "Les amis scannent le QR",
-  "s3p": "Chaque téléphone reçoit un carton différent. Sans appli, sans compte.",
-  "s4t": "Écoutez et annoncez",
-  "s4p": "Les joueurs touchent ce qu’ils entendent et annoncent le prix ; l’écran de l’animateur dit VALABLE ou NOPE.",
-  "r1t": "L’animateur",
-  "r1l": [
-   "Ordinateur, tablette ou télé visible par tous",
-   "Coche la chanson qui passe (ou l’extension le fait)",
-   "Voit les annonces, les gagnants et le moment photo"
-  ],
-  "r2t": "Les joueurs",
-  "r2l": [
-   "N’importe quel téléphone avec un navigateur, sans appli",
-   "Touchent les chansons qu’ils reconnaissent",
-   "Un gros bouton pour annoncer le prix"
-  ],
-  "r3t": "La musique",
-  "r3l": [
-   "Passe depuis ton appli ou ton enceinte habituelle",
-   "Mets la playlist en aléatoire et profite",
-   "Les titres restent cachés sur l’écran de l’animateur"
-  ],
-  "featTitle": "À ta façon",
-  "featLead": "Chaque partie peut avoir son look et ses règles.",
-  "feats": [
-   [
-    "🃏 Deux types de carton",
-    "3×9 avec cases vides (15 chansons, comme le loto à 90 boules) ou 5×5 (25 chansons, comme le bingo à 75 boules)."
-   ],
-   [
-    "📏 Tes règles",
-    "Lignes horizontales seulement, ou verticales aussi (et diagonales sur le 5×5)."
-   ],
-   [
-    "🏆 Prix dans l’ordre",
-    "Ligne, deux lignes et carton plein : active ceux que tu veux."
-   ],
-   [
-    "⏱ Durée des chansons",
-    "Chansons entières ou 30 / 45 / 60 / 90 secondes pour une partie plus rapide."
-   ],
-   [
-    "📸 Moment photo",
-    "Après chaque chanson, une de tes photos remplit l’écran avec une légende drôle."
-   ],
-   [
-    "💬 Tes messages et ta langue",
-    "Modifie les légendes du jeu, des prix valables et des fausses annonces. En 8 langues."
-   ]
-  ],
-  "needTitle": "Combien de chansons me faut-il ?",
-  "needLead": "Plus il y a de joueurs, plus il faut de chansons, pour que tout le monde ne gagne pas en même temps. Si ta playlist est courte, l’appli te dit pour combien de joueurs elle suffit.",
-  "thPlayers": "Joueurs",
-  "thEs": "Carton 3×9",
-  "thUs": "Carton 5×5",
-  "musicTitle": "Marche avec ta musique",
-  "musicLead": "Les playlists publiques de ces services s’importent directement. Pour tout autre service : colle la liste des chansons.",
-  "thProv": "Service",
-  "thImport": "Importer la playlist",
-  "thAuto": "Cochage auto et lecture/pause depuis l’écran du bingo",
-  "prov": [
-   [
-    "Spotify",
-    "y",
-    "Directement (100 premières chansons)",
-    "e",
-    "Avec l’extension (lecteur web)"
-   ],
-   [
-    "Deezer",
-    "y",
-    "Directement",
-    "e",
-    "Avec l’extension (lecteur web)"
-   ],
-   [
-    "Apple Music",
-    "y",
-    "Directement",
-    "e",
-    "Avec l’extension (lecteur web)"
-   ],
-   [
-    "YouTube Music",
-    "y",
-    "Directement",
-    "e",
-    "Avec l’extension (lecteur web)"
-   ],
-   [
-    "Amazon Music",
-    "e",
-    "Avec l’extension",
-    "e",
-    "Avec l’extension (lecteur web)"
-   ],
-   [
-    "Tout autre",
-    "y",
-    "Colle la liste des chansons",
-    "",
-    "—"
-   ]
-  ],
+  "howLead": "L’animateur mène la partie sur la télé ; les autres jouent depuis leur téléphone.",
+  "s1t": "Musique et partie sur la télé",
+  "s1p": "L’animateur lance la playlist et affiche la partie sur la télé : le QR, les photos, les gagnants et les effets.",
+  "s2t": "Tout le monde scanne le QR",
+  "s2p": "Chaque téléphone reçoit son propre carton. Sans appli, sans compte.",
+  "s3t": "Les chansons passent, tu coches",
+  "s3p": "Touche sur ton carton les chansons que tu reconnais.",
+  "s4t": "Annonce-le",
+  "s4p": "Annonce ligne ou bingo d’un seul bouton ; l’écran de l’animateur vérifie et dit VALABLE ou NOPE.",
   "faqTitle": "Questions",
   "faq": [
    [
@@ -655,7 +241,7 @@
    ],
    [
     "Combien de chansons me faut-il ?",
-    "Plus il y a de joueurs, plus il faut de chansons, pour que tout le monde ne gagne pas en même temps : environ 28 à 38 chansons pour le carton 3×9 et 48 à 58 pour le 5×5, selon le nombre de joueurs. Si ta playlist est courte, l’appli te dit pour combien de joueurs elle suffit."
+    "Plus il y a de joueurs, plus il faut de chansons, pour que tout le monde ne gagne pas en même temps : environ 48 à 58 chansons, selon le nombre de joueurs (48 pour 4 joueurs, 58 pour 30). Si ta playlist est courte, l’appli te dit pour combien de joueurs elle suffit."
    ],
    [
     "L’animateur peut-il jouer aussi ?",
@@ -688,6 +274,18 @@
    [
     "Faut-il une télé ?",
     "Non, mais c’est bien mieux avec. Branche l’ordinateur de l’animateur sur la télé (câble HDMI ou en castant l’onglet du navigateur) et passe en plein écran : tout le monde voit le QR, les photos, les gagnants et les effets."
+   ],
+   [
+    "Quels services de musique marchent ?",
+    "Les playlists publiques de Spotify, Deezer, Apple Music et YouTube Music s’importent directement (Spotify : les 100 premières chansons). Amazon Music demande l’extension. Pour tout autre service : colle la liste des chansons."
+   ],
+   [
+    "Qu’est-ce qui compte comme ligne ou bingo ?",
+    "L’animateur choisit les prix : ligne, deux lignes, quatre coins, X, timbre, cadre, losange, carton plein… ou dessine sa propre forme. L’appli te dit vers quelle chanson chaque prix sera probablement gagné."
+   ],
+   [
+    "Automatique ou manuel ?",
+    "Automatique : la musique joue dans le navigateur de l’ordinateur de l’animateur et l’extension gratuite coche chaque chanson toute seule (il faut Chrome, Edge ou Firefox sur un ordinateur). Manuel : la musique joue depuis n’importe où et l’animateur touche chaque chanson quand elle passe ; ça marche sur téléphone ou tablette, sans extension."
    ]
   ],
   "finalTitle": "Prêts pour ce soir ?",
@@ -697,7 +295,6 @@
   "fExt": "Extension",
   "altHost": "Écran de l’animateur avec code, QR et compteur de chansons",
   "altPlayer": "Carton d’un joueur sur un téléphone",
-  "altMoment": "Moment photo avec une photo de groupe et une légende",
   "metaTitle": "Bingo musical entre amis : bingo musical en ligne gratuit · Meca Bingo",
   "metaDesc": "Transforme une playlist Spotify, Apple Music, Deezer ou YouTube Music en soirée bingo musical. Un carton unique sur chaque téléphone. Gratuit, sans compte.",
   "ogDesc": "Transforme n’importe quelle playlist publique en soirée bingo musical. Un carton unique sur chaque téléphone. Gratuit, sans compte.",
@@ -708,195 +305,29 @@
   "pastePh": "open.spotify.com/playlist/…",
   "pasteBtn": "Continuer →",
   "haveCode": "Invité ? Entre le code :",
-  "navModes": "Modes de jeu",
-  "modesTitle": "Joue à ta façon",
-  "modesLead": "Choisis ce qui compte comme ligne et comme bingo : touche une forme, ou dessine la tienne. L’appli te dit vers quelle chanson chaque prix sera gagné.",
-  "extShort": "Amazon Music, le cochage automatique et la lecture/pause depuis l’écran du bingo nécessitent l’extension de navigateur gratuite.",
-  "extMore": "Installer l’extension →",
   "ctaPaste": "Colle ta playlist ↑",
-  "modes": {
-   "line": [
-    "Ligne",
-    "N’importe quelle ligne"
-   ],
-   "two": [
-    "Deux lignes",
-    "Deux lignes au choix"
-   ],
-   "corners": [
-    "Quatre coins",
-    "Les 4 coins"
-   ],
-   "x": [
-    "X",
-    "Les deux diagonales"
-   ],
-   "stamp": [
-    "Timbre",
-    "Un carré 2×2 dans un coin"
-   ],
-   "frame": [
-    "Cadre",
-    "Tous les bords"
-   ],
-   "diamond": [
-    "Losange",
-    "Un losange"
-   ],
-   "full": [
-    "Bingo",
-    "Tout le carton"
-   ],
-   "custom": [
-    "Ta forme",
-    "Dessine-la toi-même"
-   ]
-  },
-  "navWays": "Deux façons de jouer",
-  "waysTitle": "Deux façons de jouer",
-  "waysLead": "Tu choisis en créant la partie, selon d’où vient la musique.",
-  "wayAutoT": "Automatique",
-  "wayAutoP": "La musique joue dans le navigateur de l’ordinateur de l’animateur et l’extension gratuite coche chaque chanson toute seule.",
-  "wayAutoL": [
-   "Lecteur web Spotify, Amazon Music, Deezer, YouTube Music ou Apple Music, connecté (un compte payant évite les pubs)",
-   "Le son peut sortir d’une enceinte ou de la télé branchée à l’ordinateur",
-   "L’animateur joue aussi : personne ne voit les titres",
-   "Ordinateur avec Chrome, Edge ou Firefox"
-  ],
-  "wayManT": "Manuel",
-  "wayManP": "La musique joue depuis n’importe où et l’animateur touche chaque chanson à l’écran quand elle passe.",
-  "wayManL": [
-   "N’importe quelle appli ou appareil : téléphone, enceinte, télé, vinyles…",
-   "L’animateur coche les chansons et peut jouer aussi s’il les connaît toutes",
-   "Marche sur ordinateur, tablette ou téléphone",
-   "Aucune extension nécessaire"
-  ],
   "sticker": "Je l’ai !"
  },
  "de": {
   "navHow": "So funktioniert’s",
-  "navFeatures": "Funktionen",
-  "navMusic": "Musik",
-  "navExt": "Erweiterung",
   "navFaq": "FAQ",
   "moodTitle": "Wähl deinen Mood",
   "moodLead": "Such dir aus, wie Meca Bingo aussieht. Wenn du das Spiel leitest, sehen deine Mitspieler denselben Look auf ihrem Handy.",
   "ctaHost": "Spiel leiten",
-  "ctaHostLong": "Spiel erstellen →",
   "ctaJoin": "Beitreten",
   "heroTitle": "Musikbingo-Abend mit deinen Freunden",
   "heroLead": "Füge eine Playlist ein. Alle Freunde bekommen eine andere Karte aufs Handy, und der Bildschirm der Spielleitung prüft jeden Ruf.",
   "heroFree": "Kostenlos · ohne Konto · keine App für die Spieler · bis zu 30 Spieler",
   "howTitle": "So funktioniert’s",
-  "howLead": "Die Spielleitung zeigt das Spiel auf dem Fernseher, wo alle den QR-Code, die Fotos, die Gewinner und die Effekte sehen; alle anderen spielen mit dem Handy.",
-  "s1t": "Playlist einfügen",
-  "s1p": "Von Spotify, Deezer, Apple Music, YouTube Music oder Amazon Music.",
-  "s2t": "Preise wählen",
-  "s2p": "Reihe, zwei Reihen, Ecken, X, volle Karte… oder zeichne deine eigene Form.",
-  "s3t": "Freunde scannen den QR-Code",
-  "s3p": "Jedes Handy bekommt eine andere Karte. Ohne App, ohne Konto.",
-  "s4t": "Hören und rufen",
-  "s4p": "Die Spieler tippen an, was sie hören, und rufen den Preis; der Bildschirm der Spielleitung sagt GÜLTIG oder NOPE.",
-  "r1t": "Die Spielleitung",
-  "r1l": [
-   "Laptop, Tablet oder ein Fernseher, den alle sehen",
-   "Markiert den laufenden Song (oder die Erweiterung macht das)",
-   "Sieht Rufe, Gewinner und den Fotomoment"
-  ],
-  "r2t": "Die Spieler",
-  "r2l": [
-   "Jedes Handy mit Browser, ohne App",
-   "Tippen die Songs an, die sie erkennen",
-   "Ein großer Knopf, um den Preis zu rufen"
-  ],
-  "r3t": "Die Musik",
-  "r3l": [
-   "Läuft aus deiner gewohnten App oder Box",
-   "Playlist auf Zufall stellen und genießen",
-   "Die Songtitel bleiben auf dem Bildschirm der Spielleitung versteckt"
-  ],
-  "featTitle": "Mach es zu deinem Spiel",
-  "featLead": "Jedes Spiel kann anders aussehen und anders laufen.",
-  "feats": [
-   [
-    "🃏 Zwei Kartentypen",
-    "3×9 mit Lücken (15 Songs, wie Bingo mit 90 Kugeln) oder 5×5 (25 Songs, wie Bingo mit 75 Kugeln)."
-   ],
-   [
-    "📏 Deine Regeln",
-    "Nur waagerechte Reihen oder auch senkrechte (und Diagonalen bei 5×5)."
-   ],
-   [
-    "🏆 Preise der Reihe nach",
-    "Reihe, zwei Reihen und volle Karte: schalte die ein, die du willst."
-   ],
-   [
-    "⏱ Songlänge",
-    "Ganze Songs oder 30 / 45 / 60 / 90 Sekunden für ein schnelleres Spiel."
-   ],
-   [
-    "📸 Fotomoment",
-    "Nach jedem Song füllt eines deiner Fotos den Bildschirm, mit einem lustigen Spruch."
-   ],
-   [
-    "💬 Deine Nachrichten und Sprache",
-    "Bearbeite die Sprüche fürs Spiel, für gültige und falsche Rufe. In 8 Sprachen."
-   ]
-  ],
-  "needTitle": "Wie viele Songs brauche ich?",
-  "needLead": "Mehr Spieler brauchen mehr Songs, damit nicht alle gleichzeitig gewinnen. Ist deine Playlist kurz, sagt dir die App, für wie viele Spieler sie reicht.",
-  "thPlayers": "Spieler",
-  "thEs": "3×9-Karte",
-  "thUs": "5×5-Karte",
-  "musicTitle": "Geht mit deiner Musik",
-  "musicLead": "Öffentliche Playlists dieser Dienste werden direkt importiert. Jeder andere Dienst: Füge die Songliste ein.",
-  "thProv": "Dienst",
-  "thImport": "Playlist importieren",
-  "thAuto": "Automatisch markieren & Play/Pause vom Bingo-Bildschirm",
-  "prov": [
-   [
-    "Spotify",
-    "y",
-    "Direkt (erste 100 Songs)",
-    "e",
-    "Mit der Erweiterung (Web-Player)"
-   ],
-   [
-    "Deezer",
-    "y",
-    "Direkt",
-    "e",
-    "Mit der Erweiterung (Web-Player)"
-   ],
-   [
-    "Apple Music",
-    "y",
-    "Direkt",
-    "e",
-    "Mit der Erweiterung (Web-Player)"
-   ],
-   [
-    "YouTube Music",
-    "y",
-    "Direkt",
-    "e",
-    "Mit der Erweiterung (Web-Player)"
-   ],
-   [
-    "Amazon Music",
-    "e",
-    "Mit der Erweiterung",
-    "e",
-    "Mit der Erweiterung (Web-Player)"
-   ],
-   [
-    "Alle anderen",
-    "y",
-    "Songliste einfügen",
-    "",
-    "—"
-   ]
-  ],
+  "howLead": "Die Spielleitung zeigt das Spiel auf dem Fernseher; alle anderen spielen mit dem Handy.",
+  "s1t": "Musik an, Spiel auf den Fernseher",
+  "s1p": "Die Spielleitung startet die Playlist und zeigt das Spiel auf dem Fernseher: QR-Code, Fotos, Gewinner und Effekte.",
+  "s2t": "Alle scannen den QR-Code",
+  "s2p": "Jedes Handy bekommt seine eigene Karte. Ohne App, ohne Konto.",
+  "s3t": "Songs laufen, du markierst",
+  "s3p": "Tippe auf deiner Karte die Songs an, die du erkennst.",
+  "s4t": "Ruf es aus",
+  "s4p": "Rufe Reihe oder Bingo mit einem Knopf; der Bildschirm der Spielleitung prüft es und sagt GÜLTIG oder NOPE.",
   "faqTitle": "Fragen",
   "faq": [
    [
@@ -913,7 +344,7 @@
    ],
    [
     "Wie viele Songs brauche ich?",
-    "Mehr Spieler brauchen mehr Songs, damit nicht alle gleichzeitig gewinnen: etwa 28–38 Songs für die 3×9-Karte und 48–58 für die 5×5-Karte, je nach Spielerzahl. Ist deine Playlist kurz, sagt dir die App, für wie viele Spieler sie reicht."
+    "Mehr Spieler brauchen mehr Songs, damit nicht alle gleichzeitig gewinnen: etwa 48–58 Songs, je nach Spielerzahl (48 für 4 Spieler, 58 für 30). Ist deine Playlist kurz, sagt dir die App, für wie viele Spieler sie reicht."
    ],
    [
     "Kann die Spielleitung mitspielen?",
@@ -946,6 +377,18 @@
    [
     "Brauche ich einen Fernseher?",
     "Nein, aber damit ist es viel schöner. Verbinde den Laptop der Spielleitung mit dem Fernseher (HDMI-Kabel oder Browser-Tab streamen) und schalte auf Vollbild: So sehen alle den QR-Code, die Fotos, die Gewinner und die Effekte."
+   ],
+   [
+    "Welche Musikdienste funktionieren?",
+    "Öffentliche Playlists von Spotify, Deezer, Apple Music und YouTube Music werden direkt importiert (Spotify: die ersten 100 Songs). Amazon Music braucht die Erweiterung. Jeder andere Dienst: Füge die Songliste ein."
+   ],
+   [
+    "Was zählt als Reihe oder Bingo?",
+    "Die Spielleitung wählt die Preise: Reihe, zwei Reihen, vier Ecken, X, Briefmarke, Rahmen, Raute, volle Karte… oder zeichnet eine eigene Form. Die App sagt dir, um welchen Song herum jeder Preis wahrscheinlich gewonnen wird."
+   ],
+   [
+    "Automatisch oder manuell?",
+    "Automatisch: Die Musik läuft im Browser am Computer der Spielleitung, und die kostenlose Erweiterung markiert jeden Song von selbst (braucht Chrome, Edge oder Firefox auf einem Computer). Manuell: Die Musik läuft von überall, und die Spielleitung tippt jeden Song an, wenn er läuft; das geht auch mit Handy oder Tablet und ohne Erweiterung."
    ]
   ],
   "finalTitle": "Bereit für heute Abend?",
@@ -955,7 +398,6 @@
   "fExt": "Erweiterung",
   "altHost": "Bildschirm der Spielleitung mit Code, QR-Code und Songzähler",
   "altPlayer": "Spielerkarte auf einem Handy",
-  "altMoment": "Fotomoment mit Gruppenfoto und Spruch",
   "metaTitle": "Musikbingo mit Freunden: kostenloses Online-Musikbingo · Meca Bingo",
   "metaDesc": "Mach aus einer Spotify-, Apple-Music-, Deezer- oder YouTube-Music-Playlist einen Musikbingo-Abend. Eine eigene Karte auf jedem Handy. Kostenlos, ohne Konto.",
   "ogDesc": "Mach aus jeder öffentlichen Playlist einen Musikbingo-Abend. Eigene Karten auf jedem Handy. Kostenlos, ohne Konto.",
@@ -966,195 +408,29 @@
   "pastePh": "open.spotify.com/playlist/…",
   "pasteBtn": "Weiter →",
   "haveCode": "Eingeladen? Gib den Code ein:",
-  "navModes": "Spielmodi",
-  "modesTitle": "Spiel, wie du willst",
-  "modesLead": "Leg fest, was als Reihe und als Bingo zählt: Tipp eine Form an oder zeichne deine eigene. Die App sagt dir, um welchen Song herum jeder Preis gewonnen wird.",
-  "extShort": "Amazon Music, automatisches Markieren und Play/Pause vom Bingo-Bildschirm brauchen die kostenlose Browser-Erweiterung.",
-  "extMore": "Erweiterung holen →",
   "ctaPaste": "Füge deine Playlist ein ↑",
-  "modes": {
-   "line": [
-    "Reihe",
-    "Jede Reihe"
-   ],
-   "two": [
-    "Zwei Reihen",
-    "Zwei beliebige Reihen"
-   ],
-   "corners": [
-    "Vier Ecken",
-    "Die 4 Ecken"
-   ],
-   "x": [
-    "X",
-    "Beide Diagonalen"
-   ],
-   "stamp": [
-    "Briefmarke",
-    "Ein 2×2-Quadrat in einer Ecke"
-   ],
-   "frame": [
-    "Rahmen",
-    "Alle Ränder"
-   ],
-   "diamond": [
-    "Raute",
-    "Eine Raute"
-   ],
-   "full": [
-    "Bingo",
-    "Die ganze Karte"
-   ],
-   "custom": [
-    "Deine Form",
-    "Zeichne sie selbst"
-   ]
-  },
-  "navWays": "Zwei Arten zu spielen",
-  "waysTitle": "Zwei Arten zu spielen",
-  "waysLead": "Du wählst beim Erstellen des Spiels, je nachdem, woher die Musik kommt.",
-  "wayAutoT": "Automatisch",
-  "wayAutoP": "Die Musik läuft im Browser am Computer der Spielleitung, und die kostenlose Erweiterung markiert jeden Song von selbst.",
-  "wayAutoL": [
-   "Web-Player von Spotify, Amazon Music, Deezer, YouTube Music oder Apple Music, angemeldet (ein Bezahl-Abo vermeidet Werbung)",
-   "Sie kann über eine Box oder den Fernseher am Computer laufen",
-   "Die Spielleitung spielt mit: Niemand sieht die Songtitel",
-   "Computer mit Chrome, Edge oder Firefox"
-  ],
-  "wayManT": "Manuell",
-  "wayManP": "Die Musik läuft von überall, und die Spielleitung tippt jeden Song auf dem Bildschirm an, wenn er läuft.",
-  "wayManL": [
-   "Jede App und jedes Gerät: Handy, Box, Fernseher, Schallplatten…",
-   "Die Spielleitung markiert die Songs und kann mitspielen, wenn sie alle kennt",
-   "Läuft auf Computer, Tablet oder Handy",
-   "Keine Erweiterung nötig"
-  ],
   "sticker": "Hab ich!"
  },
  "it": {
   "navHow": "Come funziona",
-  "navFeatures": "Funzioni",
-  "navMusic": "Musica",
-  "navExt": "Estensione",
   "navFaq": "FAQ",
   "moodTitle": "Scegli il tuo mood",
   "moodLead": "Scegli lo stile di Meca Bingo. Se presenti tu, i tuoi giocatori vedono lo stesso stile sul telefono.",
   "ctaHost": "Presenta una partita",
-  "ctaHostLong": "Crea una partita →",
   "ctaJoin": "Entra",
   "heroTitle": "Serata di tombola musicale con gli amici",
   "heroLead": "Incolla una playlist. Ogni amico riceve una cartella diversa sul telefono, e lo schermo di chi presenta controlla ogni chiamata.",
   "heroFree": "Gratis · senza account · nessuna app da installare per i giocatori · fino a 30 giocatori",
   "howTitle": "Come funziona",
-  "howLead": "Chi presenta guida la partita sulla TV, dove tutti vedono il QR, le foto, i vincitori e gli effetti; gli altri giocano dal telefono.",
-  "s1t": "Incolla una playlist",
-  "s1p": "Da Spotify, Deezer, Apple Music, YouTube Music o Amazon Music.",
-  "s2t": "Scegli i premi",
-  "s2p": "Linea, due linee, angoli, X, cartella piena… o disegna la tua figura.",
-  "s3t": "Gli amici scansionano il QR",
-  "s3p": "Ogni telefono riceve una cartella diversa. Senza app né account.",
-  "s4t": "Ascolta e chiama",
-  "s4p": "I giocatori toccano ciò che sentono e chiamano il premio; lo schermo di chi presenta dice VALIDO o NOPE.",
-  "r1t": "Chi presenta",
-  "r1l": [
-   "Portatile, tablet o una TV che vedono tutti",
-   "Segna la canzone che suona (o lo fa l’estensione)",
-   "Vede chiamate, vincitori e il momento foto"
-  ],
-  "r2t": "I giocatori",
-  "r2l": [
-   "Qualsiasi telefono con un browser, senza app",
-   "Toccano le canzoni che riconoscono",
-   "Un grande pulsante per chiamare il premio"
-  ],
-  "r3t": "La musica",
-  "r3l": [
-   "Suona dalla tua app o cassa di sempre",
-   "Metti la playlist in ordine casuale e goditela",
-   "I titoli restano nascosti sullo schermo di chi presenta"
-  ],
-  "featTitle": "Falla tua",
-  "featLead": "Ogni partita può avere un aspetto e regole diverse.",
-  "feats": [
-   [
-    "🃏 Due tipi di cartella",
-    "3×9 con spazi vuoti (15 canzoni, come la tombola a 90 numeri) o 5×5 (25 canzoni, come il bingo a 75 numeri)."
-   ],
-   [
-    "📏 Le tue regole",
-    "Solo linee orizzontali, o anche verticali (e diagonali sulla 5×5)."
-   ],
-   [
-    "🏆 Premi in ordine",
-    "Linea, due linee e tombola: attiva quelli che vuoi."
-   ],
-   [
-    "⏱ Durata delle canzoni",
-    "Canzoni intere o 30 / 45 / 60 / 90 secondi per una partita più veloce."
-   ],
-   [
-    "📸 Momento foto",
-    "Dopo ogni canzone una delle tue foto riempie lo schermo con una didascalia divertente."
-   ],
-   [
-    "💬 I tuoi messaggi e la tua lingua",
-    "Modifica le didascalie per il gioco, i premi validi e le chiamate sbagliate. In 8 lingue."
-   ]
-  ],
-  "needTitle": "Quante canzoni mi servono?",
-  "needLead": "Più giocatori servono più canzoni, così non vincono tutti nello stesso momento. Se la tua playlist è corta, l’app ti dice per quanti giocatori basta.",
-  "thPlayers": "Giocatori",
-  "thEs": "Cartella 3×9",
-  "thUs": "Cartella 5×5",
-  "musicTitle": "Funziona con la tua musica",
-  "musicLead": "Le playlist pubbliche di questi servizi si importano direttamente. Qualsiasi altro servizio: incolla la lista delle canzoni.",
-  "thProv": "Servizio",
-  "thImport": "Importa la playlist",
-  "thAuto": "Segna da sola e play/pausa dallo schermo della tombola",
-  "prov": [
-   [
-    "Spotify",
-    "y",
-    "Direttamente (prime 100 canzoni)",
-    "e",
-    "Con l’estensione (web player)"
-   ],
-   [
-    "Deezer",
-    "y",
-    "Direttamente",
-    "e",
-    "Con l’estensione (web player)"
-   ],
-   [
-    "Apple Music",
-    "y",
-    "Direttamente",
-    "e",
-    "Con l’estensione (web player)"
-   ],
-   [
-    "YouTube Music",
-    "y",
-    "Direttamente",
-    "e",
-    "Con l’estensione (web player)"
-   ],
-   [
-    "Amazon Music",
-    "e",
-    "Con l’estensione",
-    "e",
-    "Con l’estensione (web player)"
-   ],
-   [
-    "Qualsiasi altro",
-    "y",
-    "Incolla la lista delle canzoni",
-    "",
-    "—"
-   ]
-  ],
+  "howLead": "Chi presenta guida la partita sulla TV; gli altri giocano dal telefono.",
+  "s1t": "Musica e partita sulla TV",
+  "s1p": "Chi presenta mette la playlist e mostra la partita sulla TV: il QR, le foto, i vincitori e gli effetti.",
+  "s2t": "Tutti scansionano il QR",
+  "s2p": "Ogni telefono riceve la sua cartella. Senza app né account.",
+  "s3t": "Suonano le canzoni, tu segni",
+  "s3p": "Tocca sulla tua cartella le canzoni che riconosci.",
+  "s4t": "Chiamalo",
+  "s4p": "Chiama linea o tombola con un pulsante; lo schermo di chi presenta controlla e dice VALIDO o NOPE.",
   "faqTitle": "Domande",
   "faq": [
    [
@@ -1171,7 +447,7 @@
    ],
    [
     "Quante canzoni mi servono?",
-    "Più giocatori servono più canzoni, così non vincono tutti insieme: circa 28–38 canzoni per la cartella 3×9 e 48–58 per la 5×5, a seconda del numero di giocatori. Se la tua playlist è corta, l’app ti dice per quanti giocatori basta."
+    "Più giocatori servono più canzoni, così non vincono tutti insieme: circa 48–58 canzoni, a seconda del numero di giocatori (48 per 4 giocatori, 58 per 30). Se la tua playlist è corta, l’app ti dice per quanti giocatori basta."
    ],
    [
     "Chi presenta può giocare?",
@@ -1204,6 +480,18 @@
    [
     "Serve una TV?",
     "No, ma con la TV è molto meglio. Collega il portatile di chi presenta alla TV (cavo HDMI o trasmettendo la scheda del browser) e metti lo schermo intero: così tutti vedono il QR, le foto, i vincitori e gli effetti."
+   ],
+   [
+    "Quali servizi musicali funzionano?",
+    "Le playlist pubbliche di Spotify, Deezer, Apple Music e YouTube Music si importano direttamente (Spotify: le prime 100 canzoni). Amazon Music richiede l’estensione. Qualsiasi altro servizio: incolla la lista delle canzoni."
+   ],
+   [
+    "Cosa conta come linea o tombola?",
+    "Chi presenta sceglie i premi: linea, due linee, quattro angoli, X, francobollo, cornice, rombo, cartella piena… o disegna la sua figura. L’app ti dice verso quale canzone è probabile che si vinca ogni premio."
+   ],
+   [
+    "Automatico o manuale?",
+    "Automatico: la musica suona nel browser del computer di chi presenta e l’estensione gratuita segna ogni canzone da sola (serve Chrome, Edge o Firefox su un computer). Manuale: la musica suona da dove vuoi e chi presenta tocca ogni canzone quando suona; funziona su telefono o tablet e non serve l’estensione."
    ]
   ],
   "finalTitle": "Pronti per stasera?",
@@ -1213,7 +501,6 @@
   "fExt": "Estensione",
   "altHost": "Schermo di chi presenta con codice, QR e contatore delle canzoni",
   "altPlayer": "Cartella di un giocatore su un telefono",
-  "altMoment": "Momento foto con una foto di gruppo e una didascalia",
   "metaTitle": "Tombola musicale con gli amici: bingo musicale gratis · Meca Bingo",
   "metaDesc": "Trasforma una playlist di Spotify, Apple Music, Deezer o YouTube Music in una tombola musicale. Una cartella unica su ogni telefono. Gratis, senza account.",
   "ogDesc": "Trasforma qualsiasi playlist pubblica in una serata di tombola musicale. Cartelle uniche su ogni telefono. Gratis, senza account.",
@@ -1224,195 +511,29 @@
   "pastePh": "open.spotify.com/playlist/…",
   "pasteBtn": "Continua →",
   "haveCode": "Ti hanno invitato? Inserisci il codice:",
-  "navModes": "Modi di gioco",
-  "modesTitle": "Gioca a modo tuo",
-  "modesLead": "Scegli cosa conta come linea e come tombola: tocca una figura o disegna la tua. L’app ti dice verso quale canzone si vincerà ogni premio.",
-  "extShort": "Amazon Music, la segnatura automatica e play/pausa dallo schermo della tombola richiedono l’estensione gratuita del browser.",
-  "extMore": "Scarica l’estensione →",
   "ctaPaste": "Incolla la tua playlist ↑",
-  "modes": {
-   "line": [
-    "Linea",
-    "Qualsiasi riga"
-   ],
-   "two": [
-    "Due linee",
-    "Due righe qualsiasi"
-   ],
-   "corners": [
-    "Quattro angoli",
-    "I 4 angoli"
-   ],
-   "x": [
-    "X",
-    "Entrambe le diagonali"
-   ],
-   "stamp": [
-    "Francobollo",
-    "Un quadrato 2×2 in un angolo"
-   ],
-   "frame": [
-    "Cornice",
-    "Tutti i bordi"
-   ],
-   "diamond": [
-    "Rombo",
-    "Un rombo"
-   ],
-   "full": [
-    "Tombola",
-    "Tutta la cartella"
-   ],
-   "custom": [
-    "La tua figura",
-    "Disegnala tu"
-   ]
-  },
-  "navWays": "Due modi di giocare",
-  "waysTitle": "Due modi di giocare",
-  "waysLead": "Lo scegli quando crei la partita, a seconda di da dove arriva la musica.",
-  "wayAutoT": "Automatico",
-  "wayAutoP": "La musica suona nel browser del computer di chi presenta e l’estensione gratuita segna ogni canzone da sola.",
-  "wayAutoL": [
-   "Web player di Spotify, Amazon Music, Deezer, YouTube Music o Apple Music, con l’accesso fatto (un account a pagamento evita la pubblicità)",
-   "Può suonare da una cassa o dalla TV collegata al computer",
-   "Anche chi presenta gioca: nessuno vede i titoli",
-   "Computer con Chrome, Edge o Firefox"
-  ],
-  "wayManT": "Manuale",
-  "wayManP": "La musica suona da dove vuoi e chi presenta tocca ogni canzone sullo schermo quando suona.",
-  "wayManL": [
-   "Qualsiasi app o dispositivo: telefono, cassa, TV, vinili…",
-   "Chi presenta segna le canzoni e può anche giocare, se le conosce tutte",
-   "Funziona su computer, tablet o telefono",
-   "Nessuna estensione necessaria"
-  ],
   "sticker": "Ce l’ho!"
  },
  "nl": {
   "navHow": "Hoe het werkt",
-  "navFeatures": "Functies",
-  "navMusic": "Muziek",
-  "navExt": "Extensie",
   "navFaq": "FAQ",
   "moodTitle": "Kies je mood",
   "moodLead": "Kies hoe Meca Bingo eruitziet. Leid jij het spel, dan zien je spelers dezelfde stijl op hun telefoon.",
   "ctaHost": "Een spel leiden",
-  "ctaHostLong": "Spel aanmaken →",
   "ctaJoin": "Meedoen",
   "heroTitle": "Muziekbingo-avond met je vrienden",
   "heroLead": "Plak een playlist. Elke vriend krijgt een andere kaart op zijn telefoon, en het scherm van de spelleider controleert elke roep.",
   "heroFree": "Gratis · geen account · geen app nodig voor de spelers · tot 30 spelers",
   "howTitle": "Hoe het werkt",
-  "howLead": "De spelleider zet het spel op de tv, waar iedereen de QR-code, foto’s, winnaars en effecten ziet; de rest speelt met de telefoon.",
-  "s1t": "Plak een playlist",
-  "s1p": "Van Spotify, Deezer, Apple Music, YouTube Music of Amazon Music.",
-  "s2t": "Kies de prijzen",
-  "s2p": "Rij, twee rijen, hoeken, X, volle kaart… of teken je eigen vorm.",
-  "s3t": "Vrienden scannen de QR-code",
-  "s3p": "Elke telefoon krijgt een andere kaart. Geen app, geen account.",
-  "s4t": "Luister en roep",
-  "s4p": "Spelers tikken aan wat ze horen en roepen de prijs; het scherm van de spelleider zegt GELDIG of NOPE.",
-  "r1t": "De spelleider",
-  "r1l": [
-   "Laptop, tablet of een tv die iedereen ziet",
-   "Vinkt het nummer aan dat speelt (of de extensie doet het)",
-   "Ziet de roepen, de winnaars en het fotomoment"
-  ],
-  "r2t": "De spelers",
-  "r2l": [
-   "Elke telefoon met een browser, geen app",
-   "Tikken de nummers aan die ze herkennen",
-   "Eén grote knop om de prijs te roepen"
-  ],
-  "r3t": "De muziek",
-  "r3l": [
-   "Speelt vanuit je vertrouwde app of speaker",
-   "Zet de playlist op shuffle en geniet",
-   "De titels blijven verborgen op het scherm van de spelleider"
-  ],
-  "featTitle": "Maak het van jou",
-  "featLead": "Elk spel kan er anders uitzien en anders verlopen.",
-  "feats": [
-   [
-    "🃏 Twee soorten kaarten",
-    "3×9 met lege vakjes (15 nummers, zoals bingo met 90 ballen) of 5×5 (25 nummers, zoals bingo met 75 ballen)."
-   ],
-   [
-    "📏 Jouw regels",
-    "Alleen horizontale rijen, of ook verticale (en diagonalen op de 5×5)."
-   ],
-   [
-    "🏆 Prijzen op volgorde",
-    "Rij, twee rijen en volle kaart: zet aan wat je wilt."
-   ],
-   [
-    "⏱ Lengte van de nummers",
-    "Hele nummers of 30 / 45 / 60 / 90 seconden voor een sneller spel."
-   ],
-   [
-    "📸 Fotomoment",
-    "Na elk nummer vult een van je foto’s het scherm, met een grappig onderschrift."
-   ],
-   [
-    "💬 Jouw berichten en taal",
-    "Pas de onderschriften aan voor het spel, geldige en foute roepen. In 8 talen."
-   ]
-  ],
-  "needTitle": "Hoeveel nummers heb ik nodig?",
-  "needLead": "Meer spelers hebben meer nummers nodig, zodat niet iedereen tegelijk wint. Is je playlist kort, dan zegt de app voor hoeveel spelers hij genoeg is.",
-  "thPlayers": "Spelers",
-  "thEs": "3×9-kaart",
-  "thUs": "5×5-kaart",
-  "musicTitle": "Werkt met jouw muziek",
-  "musicLead": "Openbare playlists van deze diensten worden direct geïmporteerd. Elke andere dienst: plak de lijst met nummers.",
-  "thProv": "Dienst",
-  "thImport": "Playlist importeren",
-  "thAuto": "Automatisch aanvinken & play/pauze vanaf het bingoscherm",
-  "prov": [
-   [
-    "Spotify",
-    "y",
-    "Direct (eerste 100 nummers)",
-    "e",
-    "Met de extensie (webspeler)"
-   ],
-   [
-    "Deezer",
-    "y",
-    "Direct",
-    "e",
-    "Met de extensie (webspeler)"
-   ],
-   [
-    "Apple Music",
-    "y",
-    "Direct",
-    "e",
-    "Met de extensie (webspeler)"
-   ],
-   [
-    "YouTube Music",
-    "y",
-    "Direct",
-    "e",
-    "Met de extensie (webspeler)"
-   ],
-   [
-    "Amazon Music",
-    "e",
-    "Met de extensie",
-    "e",
-    "Met de extensie (webspeler)"
-   ],
-   [
-    "Alle andere",
-    "y",
-    "Plak de lijst met nummers",
-    "",
-    "—"
-   ]
-  ],
+  "howLead": "De spelleider zet het spel op de tv; de rest speelt met de telefoon.",
+  "s1t": "Muziek aan, spel op de tv",
+  "s1p": "De spelleider zet de playlist aan en toont het spel op de tv: de QR-code, foto’s, winnaars en effecten.",
+  "s2t": "Iedereen scant de QR-code",
+  "s2p": "Elke telefoon krijgt een eigen kaart. Geen app, geen account.",
+  "s3t": "Nummers spelen, jij vinkt aan",
+  "s3p": "Tik op je kaart de nummers aan die je herkent.",
+  "s4t": "Roep het",
+  "s4p": "Roep rij of bingo met één knop; het scherm van de spelleider controleert het en zegt GELDIG of NOPE.",
   "faqTitle": "Vragen",
   "faq": [
    [
@@ -1429,7 +550,7 @@
    ],
    [
     "Hoeveel nummers heb ik nodig?",
-    "Meer spelers hebben meer nummers nodig, zodat niet iedereen tegelijk wint: ongeveer 28–38 nummers voor de 3×9-kaart en 48–58 voor de 5×5, afhankelijk van het aantal spelers. Is je playlist kort, dan zegt de app voor hoeveel spelers hij genoeg is."
+    "Meer spelers hebben meer nummers nodig, zodat niet iedereen tegelijk wint: ongeveer 48–58 nummers, afhankelijk van het aantal spelers (48 voor 4 spelers, 58 voor 30). Is je playlist kort, dan zegt de app voor hoeveel spelers hij genoeg is."
    ],
    [
     "Kan de spelleider ook meespelen?",
@@ -1462,6 +583,18 @@
    [
     "Heb ik een tv nodig?",
     "Nee, maar met een tv is het veel leuker. Sluit de laptop van de spelleider aan op de tv (HDMI-kabel of het browsertabblad casten) en zet volledig scherm aan: zo ziet iedereen de QR-code, de foto’s, de winnaars en de effecten."
+   ],
+   [
+    "Welke muziekdiensten werken?",
+    "Openbare playlists van Spotify, Deezer, Apple Music en YouTube Music worden direct geïmporteerd (Spotify: de eerste 100 nummers). Amazon Music heeft de extensie nodig. Elke andere dienst: plak de lijst met nummers."
+   ],
+   [
+    "Wat telt als rij of bingo?",
+    "De spelleider kiest de prijzen: rij, twee rijen, vier hoeken, X, postzegel, kader, ruit, volle kaart… of tekent een eigen vorm. De app zegt rond welk nummer elke prijs waarschijnlijk gewonnen wordt."
+   ],
+   [
+    "Automatisch of handmatig?",
+    "Automatisch: de muziek speelt in de browser van de computer van de spelleider en de gratis extensie vinkt elk nummer vanzelf aan (Chrome, Edge of Firefox op een computer nodig). Handmatig: de muziek speelt van waar dan ook en de spelleider tikt elk nummer aan als het speelt; het werkt op een telefoon of tablet, zonder extensie."
    ]
   ],
   "finalTitle": "Klaar voor vanavond?",
@@ -1471,7 +604,6 @@
   "fExt": "Extensie",
   "altHost": "Scherm van de spelleider met code, QR-code en nummerteller",
   "altPlayer": "Kaart van een speler op een telefoon",
-  "altMoment": "Fotomoment met een groepsfoto en een onderschrift",
   "metaTitle": "Muziekbingo met vrienden: gratis online muziekbingo · Meca Bingo",
   "metaDesc": "Maak van een Spotify-, Apple Music-, Deezer- of YouTube Music-playlist een muziekbingo-avond. Een unieke kaart op elke telefoon. Gratis, geen account.",
   "ogDesc": "Maak van elke openbare playlist een muziekbingo-avond. Unieke kaarten op elke telefoon. Gratis, geen account.",
@@ -1482,195 +614,29 @@
   "pastePh": "open.spotify.com/playlist/…",
   "pasteBtn": "Verder →",
   "haveCode": "Uitgenodigd? Vul de code in:",
-  "navModes": "Spelvormen",
-  "modesTitle": "Speel het op jouw manier",
-  "modesLead": "Kies wat telt als rij en als bingo: tik op een vorm, of teken je eigen vorm. De app zegt rond welk nummer elke prijs gewonnen wordt.",
-  "extShort": "Amazon Music, automatisch aanvinken en play/pauze vanaf het bingoscherm hebben de gratis browserextensie nodig.",
-  "extMore": "Download de extensie →",
   "ctaPaste": "Plak je playlist ↑",
-  "modes": {
-   "line": [
-    "Rij",
-    "Elke rij"
-   ],
-   "two": [
-    "Twee rijen",
-    "Twee willekeurige rijen"
-   ],
-   "corners": [
-    "Vier hoeken",
-    "De 4 hoeken"
-   ],
-   "x": [
-    "X",
-    "Beide diagonalen"
-   ],
-   "stamp": [
-    "Postzegel",
-    "Een vierkant van 2×2 in een hoek"
-   ],
-   "frame": [
-    "Kader",
-    "Alle randen"
-   ],
-   "diamond": [
-    "Ruit",
-    "Een ruit"
-   ],
-   "full": [
-    "Bingo",
-    "De hele kaart"
-   ],
-   "custom": [
-    "Jouw vorm",
-    "Teken hem zelf"
-   ]
-  },
-  "navWays": "Twee manieren van spelen",
-  "waysTitle": "Twee manieren van spelen",
-  "waysLead": "Je kiest het als je het spel aanmaakt, afhankelijk van waar de muziek vandaan komt.",
-  "wayAutoT": "Automatisch",
-  "wayAutoP": "De muziek speelt in de browser van de computer van de spelleider en de gratis extensie vinkt elk nummer vanzelf aan.",
-  "wayAutoL": [
-   "Webspeler van Spotify, Amazon Music, Deezer, YouTube Music of Apple Music, ingelogd (een betaald account voorkomt advertenties)",
-   "Het geluid kan via een speaker of de tv aan de computer",
-   "De spelleider speelt mee: niemand ziet de titels",
-   "Computer met Chrome, Edge of Firefox"
-  ],
-  "wayManT": "Handmatig",
-  "wayManP": "De muziek speelt van waar dan ook en de spelleider tikt elk nummer op het scherm aan als het speelt.",
-  "wayManL": [
-   "Elke app of elk apparaat: telefoon, speaker, tv, platen…",
-   "De spelleider vinkt de nummers aan en kan meespelen als hij ze allemaal kent",
-   "Werkt op computer, tablet of telefoon",
-   "Geen extensie nodig"
-  ],
   "sticker": "Die heb ik!"
  },
  "pl": {
   "navHow": "Jak to działa",
-  "navFeatures": "Funkcje",
-  "navMusic": "Muzyka",
-  "navExt": "Rozszerzenie",
   "navFaq": "FAQ",
   "moodTitle": "Wybierz swój mood",
   "moodLead": "Wybierz, jak wygląda Meca Bingo. Jeśli prowadzisz grę, gracze zobaczą ten sam styl na swoich telefonach.",
   "ctaHost": "Prowadź grę",
-  "ctaHostLong": "Utwórz grę →",
   "ctaJoin": "Dołącz",
   "heroTitle": "Wieczór muzycznego bingo ze znajomymi",
   "heroLead": "Wklej playlistę. Każdy znajomy dostaje na telefon inny kupon, a ekran prowadzącego sprawdza każde zgłoszenie.",
   "heroFree": "Za darmo · bez konta · gracze nie instalują aplikacji · do 30 graczy",
   "howTitle": "Jak to działa",
-  "howLead": "Prowadzący wyświetla grę na telewizorze, gdzie wszyscy widzą kod QR, zdjęcia, zwycięzców i efekty; reszta gra na telefonach.",
-  "s1t": "Wklej playlistę",
-  "s1p": "Ze Spotify, Deezer, Apple Music, YouTube Music lub Amazon Music.",
-  "s2t": "Wybierz nagrody",
-  "s2p": "Linia, dwie linie, rogi, X, pełny kupon… albo narysuj własny kształt.",
-  "s3t": "Znajomi skanują kod QR",
-  "s3p": "Każdy telefon dostaje inny kupon. Bez aplikacji i bez konta.",
-  "s4t": "Słuchaj i zgłaszaj",
-  "s4p": "Gracze stukają to, co słyszą, i zgłaszają nagrodę; ekran prowadzącego mówi WAŻNE albo NOPE.",
-  "r1t": "Prowadzący",
-  "r1l": [
-   "Laptop, tablet lub telewizor, który widzą wszyscy",
-   "Zaznacza piosenkę, która leci (albo robi to rozszerzenie)",
-   "Widzi zgłoszenia, zwycięzców i chwilę na zdjęcie"
-  ],
-  "r2t": "Gracze",
-  "r2l": [
-   "Dowolny telefon z przeglądarką, bez aplikacji",
-   "Stukają piosenki, które rozpoznają",
-   "Jeden duży przycisk do zgłoszenia nagrody"
-  ],
-  "r3t": "Muzyka",
-  "r3l": [
-   "Gra z twojej zwykłej aplikacji lub głośnika",
-   "Włącz playlistę losowo i baw się",
-   "Tytuły zostają ukryte na ekranie prowadzącego"
-  ],
-  "featTitle": "Po twojemu",
-  "featLead": "Każda gra może wyglądać i toczyć się inaczej.",
-  "feats": [
-   [
-    "🃏 Dwa rodzaje kuponów",
-    "3×9 z pustymi polami (15 piosenek, jak bingo na 90 kul) albo 5×5 (25 piosenek, jak bingo na 75 kul)."
-   ],
-   [
-    "📏 Twoje zasady",
-    "Tylko poziome linie albo też pionowe (i przekątne na 5×5)."
-   ],
-   [
-    "🏆 Nagrody po kolei",
-    "Linia, dwie linie i pełny kupon: włącz te, które chcesz."
-   ],
-   [
-    "⏱ Długość piosenek",
-    "Całe piosenki albo 30 / 45 / 60 / 90 sekund, żeby gra szła szybciej."
-   ],
-   [
-    "📸 Chwila na zdjęcie",
-    "Po każdej piosence jedno z twoich zdjęć wypełnia ekran z zabawnym podpisem."
-   ],
-   [
-    "💬 Twoje wiadomości i język",
-    "Zmień podpisy do gry, ważnych nagród i błędnych zgłoszeń. W 8 językach."
-   ]
-  ],
-  "needTitle": "Ile piosenek potrzebuję?",
-  "needLead": "Więcej graczy potrzebuje więcej piosenek, żeby nie wszyscy wygrywali naraz. Jeśli twoja playlista jest krótka, aplikacja powie ci, dla ilu graczy wystarczy.",
-  "thPlayers": "Gracze",
-  "thEs": "Kupon 3×9",
-  "thUs": "Kupon 5×5",
-  "musicTitle": "Działa z twoją muzyką",
-  "musicLead": "Publiczne playlisty z tych serwisów importują się bezpośrednio. Każdy inny serwis: wklej listę piosenek.",
-  "thProv": "Serwis",
-  "thImport": "Import playlisty",
-  "thAuto": "Automatyczne zaznaczanie i play/pauza z ekranu bingo",
-  "prov": [
-   [
-    "Spotify",
-    "y",
-    "Bezpośrednio (pierwsze 100 piosenek)",
-    "e",
-    "Z rozszerzeniem (odtwarzacz webowy)"
-   ],
-   [
-    "Deezer",
-    "y",
-    "Bezpośrednio",
-    "e",
-    "Z rozszerzeniem (odtwarzacz webowy)"
-   ],
-   [
-    "Apple Music",
-    "y",
-    "Bezpośrednio",
-    "e",
-    "Z rozszerzeniem (odtwarzacz webowy)"
-   ],
-   [
-    "YouTube Music",
-    "y",
-    "Bezpośrednio",
-    "e",
-    "Z rozszerzeniem (odtwarzacz webowy)"
-   ],
-   [
-    "Amazon Music",
-    "e",
-    "Z rozszerzeniem",
-    "e",
-    "Z rozszerzeniem (odtwarzacz webowy)"
-   ],
-   [
-    "Każdy inny",
-    "y",
-    "Wklej listę piosenek",
-    "",
-    "—"
-   ]
-  ],
+  "howLead": "Prowadzący wyświetla grę na telewizorze; reszta gra na telefonach.",
+  "s1t": "Muzyka i gra na telewizorze",
+  "s1p": "Prowadzący włącza playlistę i wyświetla grę na telewizorze: kod QR, zdjęcia, zwycięzców i efekty.",
+  "s2t": "Wszyscy skanują kod QR",
+  "s2p": "Każdy telefon dostaje własny kupon. Bez aplikacji i bez konta.",
+  "s3t": "Lecą piosenki, ty zaznaczasz",
+  "s3p": "Stukaj na kuponie piosenki, które rozpoznajesz.",
+  "s4t": "Zgłoś to",
+  "s4p": "Zgłoś linię albo bingo jednym przyciskiem; ekran prowadzącego to sprawdza i mówi WAŻNE albo NOPE.",
   "faqTitle": "Pytania",
   "faq": [
    [
@@ -1687,7 +653,7 @@
    ],
    [
     "Ile piosenek potrzebuję?",
-    "Więcej graczy potrzebuje więcej piosenek, żeby nie wszyscy wygrywali naraz: około 28–38 piosenek dla kuponu 3×9 i 48–58 dla 5×5, zależnie od liczby graczy. Jeśli twoja playlista jest krótka, aplikacja powie ci, dla ilu graczy wystarczy."
+    "Więcej graczy potrzebuje więcej piosenek, żeby nie wszyscy wygrywali naraz: około 48–58 piosenek, zależnie od liczby graczy (48 dla 4 graczy, 58 dla 30). Jeśli twoja playlista jest krótka, aplikacja powie ci, dla ilu graczy wystarczy."
    ],
    [
     "Czy prowadzący też może grać?",
@@ -1720,6 +686,18 @@
    [
     "Czy potrzebuję telewizora?",
     "Nie, ale z telewizorem jest dużo lepiej. Podłącz laptop prowadzącego do telewizora (kablem HDMI albo przesyłając kartę przeglądarki) i włącz pełny ekran: wtedy wszyscy widzą kod QR, zdjęcia, zwycięzców i efekty."
+   ],
+   [
+    "Które serwisy muzyczne działają?",
+    "Publiczne playlisty ze Spotify, Deezer, Apple Music i YouTube Music importują się bezpośrednio (Spotify: pierwsze 100 piosenek). Amazon Music wymaga rozszerzenia. Każdy inny serwis: wklej listę piosenek."
+   ],
+   [
+    "Co liczy się jako linia albo bingo?",
+    "Prowadzący wybiera nagrody: linia, dwie linie, cztery rogi, X, znaczek, ramka, romb, pełny kupon… albo rysuje własny kształt. Aplikacja powie ci, około której piosenki prawdopodobnie padnie każda nagroda."
+   ],
+   [
+    "Automatycznie czy ręcznie?",
+    "Automatycznie: muzyka gra w przeglądarce na komputerze prowadzącego, a darmowe rozszerzenie samo zaznacza każdą piosenkę (potrzebny komputer z Chrome, Edge lub Firefox). Ręcznie: muzyka gra z dowolnego miejsca, a prowadzący stuka każdą piosenkę, kiedy leci; działa na telefonie lub tablecie, bez rozszerzenia."
    ]
   ],
   "finalTitle": "Gotowi na dzisiejszy wieczór?",
@@ -1729,7 +707,6 @@
   "fExt": "Rozszerzenie",
   "altHost": "Ekran prowadzącego z kodem, kodem QR i licznikiem piosenek",
   "altPlayer": "Kupon gracza na telefonie",
-  "altMoment": "Chwila na zdjęcie ze zdjęciem grupowym i podpisem",
   "metaTitle": "Muzyczne bingo ze znajomymi: darmowe bingo online · Meca Bingo",
   "metaDesc": "Zamień playlistę ze Spotify, Apple Music, Deezer lub YouTube Music w wieczór muzycznego bingo. Unikalny kupon na każdym telefonie. Za darmo, bez konta.",
   "ogDesc": "Zamień dowolną publiczną playlistę w wieczór muzycznego bingo. Unikalne kupony na każdym telefonie. Za darmo, bez konta.",
@@ -1740,195 +717,29 @@
   "pastePh": "open.spotify.com/playlist/…",
   "pasteBtn": "Dalej →",
   "haveCode": "Masz zaproszenie? Wpisz kod:",
-  "navModes": "Tryby gry",
-  "modesTitle": "Graj po swojemu",
-  "modesLead": "Wybierz, co liczy się jako linia, a co jako bingo: stuknij kształt albo narysuj własny. Aplikacja powie ci, około której piosenki padnie każda nagroda.",
-  "extShort": "Amazon Music, automatyczne zaznaczanie i play/pauza z ekranu bingo wymagają darmowego rozszerzenia przeglądarki.",
-  "extMore": "Pobierz rozszerzenie →",
   "ctaPaste": "Wklej swoją playlistę ↑",
-  "modes": {
-   "line": [
-    "Linia",
-    "Dowolny rząd"
-   ],
-   "two": [
-    "Dwie linie",
-    "Dowolne dwa rzędy"
-   ],
-   "corners": [
-    "Cztery rogi",
-    "4 rogi"
-   ],
-   "x": [
-    "X",
-    "Obie przekątne"
-   ],
-   "stamp": [
-    "Znaczek",
-    "Kwadrat 2×2 w rogu"
-   ],
-   "frame": [
-    "Ramka",
-    "Wszystkie krawędzie"
-   ],
-   "diamond": [
-    "Romb",
-    "Romb"
-   ],
-   "full": [
-    "Bingo",
-    "Cały kupon"
-   ],
-   "custom": [
-    "Twój kształt",
-    "Narysuj go sam"
-   ]
-  },
-  "navWays": "Dwa sposoby gry",
-  "waysTitle": "Dwa sposoby gry",
-  "waysLead": "Wybierasz przy tworzeniu gry, zależnie od tego, skąd leci muzyka.",
-  "wayAutoT": "Automatycznie",
-  "wayAutoP": "Muzyka gra w przeglądarce na komputerze prowadzącego, a darmowe rozszerzenie samo zaznacza każdą piosenkę.",
-  "wayAutoL": [
-   "Odtwarzacz webowy Spotify, Amazon Music, Deezer, YouTube Music lub Apple Music, z zalogowanym kontem (płatne konto oznacza brak reklam)",
-   "Dźwięk może iść przez głośnik lub telewizor podłączony do komputera",
-   "Prowadzący też gra: nikt nie widzi tytułów",
-   "Komputer z Chrome, Edge lub Firefox"
-  ],
-  "wayManT": "Ręcznie",
-  "wayManP": "Muzyka gra z dowolnego miejsca, a prowadzący stuka każdą piosenkę na ekranie, kiedy leci.",
-  "wayManL": [
-   "Dowolna aplikacja lub urządzenie: telefon, głośnik, telewizor, winyle…",
-   "Prowadzący zaznacza piosenki i też może grać, jeśli zna je wszystkie",
-   "Działa na komputerze, tablecie i telefonie",
-   "Rozszerzenie niepotrzebne"
-  ],
   "sticker": "Mam to!"
  },
  "sk": {
   "navHow": "Ako to funguje",
-  "navFeatures": "Funkcie",
-  "navMusic": "Hudba",
-  "navExt": "Rozšírenie",
   "navFaq": "FAQ",
   "moodTitle": "Vyber si svoj mood",
   "moodLead": "Vyber si, ako bude Meca Bingo vyzerať. Keď moderuješ ty, hráči uvidia rovnaký štýl na svojich mobiloch.",
   "ctaHost": "Moderovať hru",
-  "ctaHostLong": "Vytvoriť hru →",
   "ctaJoin": "Pridať sa",
   "heroTitle": "Večer hudobného binga s kamarátmi",
   "heroLead": "Vlož playlist. Každý kamarát dostane do mobilu iný tiket a obrazovka moderátora skontroluje každé ohlásenie.",
   "heroFree": "Zadarmo · bez účtu · hráči nič neinštalujú · najviac 30 hráčov",
   "howTitle": "Ako to funguje",
-  "howLead": "Moderátor premieta hru na televízor, kde všetci vidia QR kód, fotky, víťazov a efekty; ostatní hrajú z mobilu.",
-  "s1t": "Vlož playlist",
-  "s1p": "Zo Spotify, Deezer, Apple Music, YouTube Music alebo Amazon Music.",
-  "s2t": "Vyber výhry",
-  "s2p": "Rad, dva rady, rohy, X, plný tiket… alebo si nakresli vlastný tvar.",
-  "s3t": "Kamaráti naskenujú QR kód",
-  "s3p": "Každý mobil dostane iný tiket. Bez aplikácie, bez účtu.",
-  "s4t": "Počúvaj a ohlasuj",
-  "s4p": "Hráči ťukajú, čo počujú, a ohlásia výhru; obrazovka moderátora povie PLATÍ alebo NOPE.",
-  "r1t": "Moderátor",
-  "r1l": [
-   "Notebook, tablet alebo televízor, ktorý vidia všetci",
-   "Označí pesničku, ktorá hrá (alebo to spraví rozšírenie)",
-   "Vidí ohlásenia, víťazov a fotochvíľku"
-  ],
-  "r2t": "Hráči",
-  "r2l": [
-   "Akýkoľvek mobil s prehliadačom, bez aplikácie",
-   "Ťukajú pesničky, ktoré spoznajú",
-   "Jedno veľké tlačidlo na ohlásenie výhry"
-  ],
-  "r3t": "Hudba",
-  "r3l": [
-   "Hrá z tvojej obvyklej aplikácie alebo reproduktora",
-   "Pusti playlist náhodne a uži si to",
-   "Názvy pesničiek zostanú na obrazovke moderátora skryté"
-  ],
-  "featTitle": "Po tvojom",
-  "featLead": "Každá hra môže vyzerať aj prebiehať inak.",
-  "feats": [
-   [
-    "🃏 Dva typy tiketov",
-    "3×9 s prázdnymi políčkami (15 pesničiek, ako bingo s 90 guľami) alebo 5×5 (25 pesničiek, ako bingo so 75 guľami)."
-   ],
-   [
-    "📏 Tvoje pravidlá",
-    "Iba vodorovné rady, alebo aj zvislé (a uhlopriečky na 5×5)."
-   ],
-   [
-    "🏆 Výhry v poradí",
-    "Rad, dva rady a plný tiket: zapni tie, ktoré chceš."
-   ],
-   [
-    "⏱ Dĺžka pesničiek",
-    "Celé pesničky alebo 30 / 45 / 60 / 90 sekúnd pre rýchlejšiu hru."
-   ],
-   [
-    "📸 Fotochvíľka",
-    "Po každej pesničke vyplní obrazovku jedna z tvojich fotiek s vtipným popisom."
-   ],
-   [
-    "💬 Tvoje správy a jazyk",
-    "Uprav popisy počas hry, pri platných výhrach a zlých ohláseniach. V 8 jazykoch."
-   ]
-  ],
-  "needTitle": "Koľko pesničiek potrebujem?",
-  "needLead": "Viac hráčov potrebuje viac pesničiek, aby nevyhrali všetci naraz. Ak je tvoj playlist krátky, aplikácia ti povie, pre koľko hráčov stačí.",
-  "thPlayers": "Hráči",
-  "thEs": "Tiket 3×9",
-  "thUs": "Tiket 5×5",
-  "musicTitle": "Funguje s tvojou hudbou",
-  "musicLead": "Verejné playlisty z týchto služieb sa importujú priamo. Akákoľvek iná služba: vlož zoznam pesničiek.",
-  "thProv": "Služba",
-  "thImport": "Import playlistu",
-  "thAuto": "Automatické označovanie a play/pauza z obrazovky binga",
-  "prov": [
-   [
-    "Spotify",
-    "y",
-    "Priamo (prvých 100 pesničiek)",
-    "e",
-    "S rozšírením (webový prehrávač)"
-   ],
-   [
-    "Deezer",
-    "y",
-    "Priamo",
-    "e",
-    "S rozšírením (webový prehrávač)"
-   ],
-   [
-    "Apple Music",
-    "y",
-    "Priamo",
-    "e",
-    "S rozšírením (webový prehrávač)"
-   ],
-   [
-    "YouTube Music",
-    "y",
-    "Priamo",
-    "e",
-    "S rozšírením (webový prehrávač)"
-   ],
-   [
-    "Amazon Music",
-    "e",
-    "S rozšírením",
-    "e",
-    "S rozšírením (webový prehrávač)"
-   ],
-   [
-    "Akákoľvek iná",
-    "y",
-    "Vlož zoznam pesničiek",
-    "",
-    "—"
-   ]
-  ],
+  "howLead": "Moderátor premieta hru na televízor; ostatní hrajú z mobilu.",
+  "s1t": "Hudba a hra na televízore",
+  "s1p": "Moderátor pustí playlist a premietne hru na televízor: QR kód, fotky, víťazov a efekty.",
+  "s2t": "Všetci naskenujú QR kód",
+  "s2p": "Každý mobil dostane vlastný tiket. Bez aplikácie, bez účtu.",
+  "s3t": "Hrajú pesničky, ty označuješ",
+  "s3p": "Ťukni na tikete pesničky, ktoré spoznáš.",
+  "s4t": "Ohlás to",
+  "s4p": "Ohlás rad alebo bingo jedným tlačidlom; obrazovka moderátora to skontroluje a povie PLATÍ alebo NOPE.",
   "faqTitle": "Otázky",
   "faq": [
    [
@@ -1945,7 +756,7 @@
    ],
    [
     "Koľko pesničiek potrebujem?",
-    "Viac hráčov potrebuje viac pesničiek, aby nevyhrali všetci naraz: asi 28–38 pesničiek pre tiket 3×9 a 48–58 pre 5×5, podľa počtu hráčov. Ak je tvoj playlist krátky, aplikácia ti povie, pre koľko hráčov stačí."
+    "Viac hráčov potrebuje viac pesničiek, aby nevyhrali všetci naraz: asi 48–58 pesničiek, podľa počtu hráčov (48 pre 4 hráčov, 58 pre 30). Ak je tvoj playlist krátky, aplikácia ti povie, pre koľko hráčov stačí."
    ],
    [
     "Môže moderátor hrať tiež?",
@@ -1978,6 +789,18 @@
    [
     "Potrebujem televízor?",
     "Nie, ale s televízorom je to oveľa lepšie. Pripoj notebook moderátora k televízoru (káblom HDMI alebo prenosom karty prehliadača) a zapni celú obrazovku: všetci tak uvidia QR kód, fotky, víťazov a efekty."
+   ],
+   [
+    "Ktoré hudobné služby fungujú?",
+    "Verejné playlisty zo Spotify, Deezer, Apple Music a YouTube Music sa importujú priamo (Spotify: prvých 100 pesničiek). Amazon Music potrebuje rozšírenie. Akákoľvek iná služba: vlož zoznam pesničiek."
+   ],
+   [
+    "Čo sa počíta ako rad alebo bingo?",
+    "Moderátor vyberie výhry: rad, dva rady, štyri rohy, X, známka, rámik, kosoštvorec, plný tiket… alebo si nakreslí vlastný tvar. Aplikácia ti povie, okolo ktorej pesničky pravdepodobne padne každá výhra."
+   ],
+   [
+    "Automaticky alebo ručne?",
+    "Automaticky: hudba hrá v prehliadači na počítači moderátora a bezplatné rozšírenie samo označí každú pesničku (treba Chrome, Edge alebo Firefox na počítači). Ručne: hudba hrá odkiaľkoľvek a moderátor ťukne každú pesničku, keď hrá; funguje to na mobile aj tablete, bez rozšírenia."
    ]
   ],
   "finalTitle": "Pripravení na dnešný večer?",
@@ -1987,7 +810,6 @@
   "fExt": "Rozšírenie",
   "altHost": "Obrazovka moderátora s kódom, QR kódom a počítadlom pesničiek",
   "altPlayer": "Tiket hráča v mobile",
-  "altMoment": "Fotochvíľka so skupinovou fotkou a popisom",
   "metaTitle": "Hudobné bingo s kamarátmi: hudobné bingo online zadarmo · Meca Bingo",
   "metaDesc": "Sprav z playlistu zo Spotify, Apple Music, Deezer alebo YouTube Music večer hudobného binga. Jedinečný tiket v každom mobile. Zadarmo, bez účtu.",
   "ogDesc": "Sprav z hocijakého verejného playlistu večer hudobného binga. Jedinečné tikety v každom mobile. Zadarmo, bez účtu.",
@@ -1998,69 +820,7 @@
   "pastePh": "open.spotify.com/playlist/…",
   "pasteBtn": "Pokračovať →",
   "haveCode": "Máš pozvánku? Zadaj kód:",
-  "navModes": "Herné režimy",
-  "modesTitle": "Hraj po svojom",
-  "modesLead": "Vyber, čo sa počíta ako rad a čo ako bingo: ťukni na tvar alebo si nakresli vlastný. Aplikácia ti povie, okolo ktorej pesničky padne každá výhra.",
-  "extShort": "Amazon Music, automatické označovanie a play/pauza z obrazovky binga potrebujú bezplatné rozšírenie prehliadača.",
-  "extMore": "Získať rozšírenie →",
   "ctaPaste": "Vlož svoj playlist ↑",
-  "modes": {
-   "line": [
-    "Rad",
-    "Ľubovoľný rad"
-   ],
-   "two": [
-    "Dva rady",
-    "Ľubovoľné dva rady"
-   ],
-   "corners": [
-    "Štyri rohy",
-    "Štyri rohy"
-   ],
-   "x": [
-    "X",
-    "Obe uhlopriečky"
-   ],
-   "stamp": [
-    "Známka",
-    "Štvorec 2×2 v rohu"
-   ],
-   "frame": [
-    "Rámik",
-    "Všetky okraje"
-   ],
-   "diamond": [
-    "Kosoštvorec",
-    "Kosoštvorec"
-   ],
-   "full": [
-    "Bingo",
-    "Celý tiket"
-   ],
-   "custom": [
-    "Tvoj tvar",
-    "Nakresli si ho sám"
-   ]
-  },
-  "navWays": "Dva spôsoby hry",
-  "waysTitle": "Dva spôsoby hry",
-  "waysLead": "Vyberieš si pri vytváraní hry, podľa toho, odkiaľ hrá hudba.",
-  "wayAutoT": "Automaticky",
-  "wayAutoP": "Hudba hrá v prehliadači na počítači moderátora a bezplatné rozšírenie samo označí každú pesničku.",
-  "wayAutoL": [
-   "Webový prehrávač Spotify, Amazon Music, Deezer, YouTube Music alebo Apple Music, s prihlásením (platený účet je bez reklám)",
-   "Môže hrať cez reproduktor alebo televízor pripojený k počítaču",
-   "Moderátor hrá tiež: nikto nevidí názvy pesničiek",
-   "Počítač s Chrome, Edge alebo Firefox"
-  ],
-  "wayManT": "Ručne",
-  "wayManP": "Hudba hrá odkiaľkoľvek a moderátor ťukne každú pesničku na obrazovke, keď hrá.",
-  "wayManL": [
-   "Akákoľvek aplikácia či zariadenie: mobil, reproduktor, televízor, platne…",
-   "Moderátor označuje pesničky a môže hrať aj on, ak ich pozná všetky",
-   "Funguje na počítači, tablete aj mobile",
-   "Rozšírenie netreba"
-  ],
   "sticker": "Tú mám!"
  }
 }
