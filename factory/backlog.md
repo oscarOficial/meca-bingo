@@ -236,7 +236,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [ ] Landing FAQ without repeated answers
     En la FAQ de la landing hay respuestas que se repiten: dejar cada idea en un solo sitio.
     Note: after the landing task, "Do I need the extension?" overlaps "Automatic or manual?", and "How are calls checked?" repeats step 4 of "How it works". Merge or trim them so each idea is said once, same keys in all 8 languages of `site/landing.i18n.json` (remove keys that end up unused), keep the FAQ structured data in step with the visible FAQ. Rebuild with `build_site.py`, run `--check` and `seo_check.py`.
-- [ ] dev_server.py starts the Worker on Windows
+- [x] dev_server.py starts the Worker on Windows → by hand (not reproducible: start/status/stop worked on Windows with wrangler 4.171.0, 4 Dec)
     `python tools/dev_server.py start` falla en Windows con "spawn UNKNOWN" de wrangler.
     Note: a builder hit `spawn UNKNOWN` from `wrangler dev` when started through `tools/dev_server.py start` on Windows (4 Dec), and fell back to a static server. First reproduce it; likely causes: launching `npx`/`wrangler` without `shell=True` or the `.cmd` shim, or the path/env passed to the child. Fix so `start`/`status`/`stop` work on Windows and still on macOS/Linux, and never leave a server running. If it can't be reproduced, record that in build.md and mark the item done by hand.
 - [ ] Clean up what the 3×9 card and the mid-game language change left behind
