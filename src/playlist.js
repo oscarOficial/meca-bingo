@@ -63,7 +63,8 @@ async function spotify(link) {
     provider: 'spotify',
     title: (ent && (ent.name || ent.title)) || 'Spotify playlist',
     tracks: list.map(t => ({ title: t.title, artist: t.subtitle })),
-    note: list.length >= 100 ? 'spotify100' : undefined
+    note: list.length >= 100 ? 'spotify100' : undefined,
+    url: `https://open.spotify.com/playlist/${m[1]}`
   };
 }
 function findKey(o, key, depth = 0) {
@@ -126,7 +127,7 @@ async function apple(link) {
     } catch (e) {}
   }
   const tracks = fromPage.length >= fromLd.length ? fromPage : fromLd;
-  return { provider: 'apple', title: decode(title), tracks };
+  return { provider: 'apple', title: decode(title), tracks, url: `https://music.apple.com${link.pathname}` };
 }
 function walk(o, fn, depth = 0) {
   if (!o || typeof o !== 'object' || depth > 20) return;
