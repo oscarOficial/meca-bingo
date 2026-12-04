@@ -230,7 +230,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] Host can turn off the clip timer for the current song → task/host-can-turn-off-the-clip-timer-for-the
     Permitir eliminar el temporizador, para que en una canción no salte automáticamente.
     Note: during the game, a small control on the timer (`#timer`) cancels it for the current song only: no time-up toast, no automatic next/pause; the next song starts the timer again as configured (`S.cfg.clip`). Tap target ≥ 40px, label in all 8 languages, icon from the sprite. Do after "Pausing the music also pauses the clip timer" (same code).
-- [ ] Fun karaoke loader while the host screen creates the game
+- [x] Fun karaoke loader while the host screen creates the game → task/fun-karaoke-loader-while-the-host-screen
     Al crear la partida hay un momento en que host.html tarda en cargar: poner un spinner divertido relacionado con el karaoke.
     Note: find the slow part first (creating the PeerJS room, `net.js` signalling, the QR, the playlist) and show the loader only while it waits, not a fixed delay. Karaoke theme: e.g. a microphone with bouncing notes, or a lyric line lighting up word by word, with a short rotating text ("Tuning the mic…") in all 8 languages. CSS only, tokens per skin, `prefers-reduced-motion` respected, `role="status"`/`aria-live` for screen readers. If the room fails, today's error still shows.
 - [x] Game name also on the photo moment and the win screen → task/game-name-also-on-the-photo-moment-and
