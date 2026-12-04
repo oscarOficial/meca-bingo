@@ -146,6 +146,7 @@
     set('stepBack', '← ' + t.back); set('stepNext', t.next + ' →');
     document.querySelectorAll('#stepper [data-go]').forEach(b => { const s = t.stepNames[b.dataset.go - 1]; b.querySelector('.sl').textContent = s; b.setAttribute('aria-label', s); });
     set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo);
+    $('roomLoadingLines').innerHTML = t.roomLoading.map(s => `<span>${esc(s)}</span>`).join(''); set('roomLoadingLabel', t.roomLoading[0]);
     set('tLogHidden', t.logHidden); set('tLogHint', t.logHint); set('unlock', t.showLog); seti('relock', 'lock', t.hide); $('q').placeholder = t.find;
     set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
     document.querySelectorAll('#timer .toff').forEach(b => { b.title = t.timerOff; b.setAttribute('aria-label', b.title); });
@@ -464,8 +465,9 @@
     $('codeBig').textContent = S.code; $('joinUrl').textContent = url.replace(/^https?:\/\//, '').replace(/\?.*/, '') + ' · ' + S.code; $('joinUrl').href = url;
     try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { $('qr').textContent = url; }
     if (net) net.close();
-    netDown = false;
+    netDown = false; roomLoading(true);
     net = NET.hostRoom(S.code, { onMessage, onStatus: (s, e) => {
+      if (s === 'open' || s === 'error') roomLoading(false);
       if (s === 'open' && netDown) { netDown = false; drawBanner(); }
       // a player's browser or network blocks the connection; a stuck player re-reports every ~17 s
       if (s === 'blocked' && Date.now() - blockedAt > 30000) { blockedAt = Date.now(); toast(t.playerBlocked, 8000, 'triangle-exclamation-point'); }
@@ -475,6 +477,8 @@
   }
   // the room's connection: the peer reports an error (net.js retries by itself) or the browser goes offline
   const NET_DOWN = ['network', 'server-error', 'socket-error', 'browser-incompatible'];
+  // the karaoke loader while the room waits for the signalling server (CSS fades it in late, so a quick open never shows it)
+  const roomLoading = on => $('roomLoading').classList.toggle('hidden', !on);
   let netDown = false, offline = !navigator.onLine, blockedAt = -Infinity;
   addEventListener('offline', () => { offline = true; drawBanner(); });
   addEventListener('online', () => { offline = false; drawBanner(); });
@@ -661,7 +665,7 @@
   $('endBtn').onclick = () => ask(t.endGame, t.endConfirm, () => {
     STATS.track('game_ended', { songs: S.played.length, players: Object.keys(S.players || {}).length, minutes: Math.round((Date.now() - (S.started || Date.now())) / 60000),
       prizesWon: Object.keys(S.awarded || {}).length, mode: S.mode || 'manual', claims: (S.claims || []).length, ext: EXT.on, provider: (S.playlist && S.playlist.provider) || 'unknown', fmt: S.cfg.fmt });
-    net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500);
+    net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500); roomLoading(false);
     S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save();
     $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(4); drawExt();
   });
