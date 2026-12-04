@@ -32,8 +32,8 @@
     const sug = suggested();
     return set(s && s.sug === sug ? s.pick : sug, false);
   }
-  // background slot (an event's layer.css shows it) and paused animations while the tab is hidden
-  function slot() { if (!document.querySelector('.evbg')) document.body.insertAdjacentHTML('afterbegin', '<div class="evbg" aria-hidden="true"></div>'); }
+  // background slot (an event's layer.css shows it, with five empty pieces it may style) and paused animations while the tab is hidden
+  function slot() { if (!document.querySelector('.evbg')) document.body.insertAdjacentHTML('afterbegin', '<div class="evbg" aria-hidden="true">' + '<i></i>'.repeat(5) + '</div>'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', slot); else slot();
   const hidden = () => root.classList.toggle('tab-hidden', document.hidden);
   hidden(); document.addEventListener('visibilitychange', hidden);
