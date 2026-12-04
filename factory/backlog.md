@@ -233,7 +233,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [ ] Game name also on the photo moment and the win screen
     El nombre de la partida (ej. "Cumpleaños de Eloi") también en el momento foto y en la pantalla de victoria.
     Note: `S.cfg.gameName` (max 40 chars) is already sent in `publicState()` as `name` and shown on the host game screen (`#gameTitle`), above the player's card and in the tab titles. Add it, when set, to the photo moment (host and player) and the win screen (host stage and the player's own win view), small enough not to compete with the winner, readable on a TV, tokens only. Empty name = today's look. User text: `textContent` / `esc()` only, never to `STATS.track`. Check the default skin, one dark skin and one special event, phone portrait and landscape.
-- [ ] Playlist links on uncommon Spotify and Apple Music hosts import
+- [x] Playlist links on uncommon Spotify and Apple Music hosts import → task/playlist-links-on-uncommon-spotify-and
     Enlaces de playlist de Spotify o Apple Music con hosts poco habituales: el Worker los acepta pero el host los rechaza.
     Note: the Worker (`src/playlist.js`) accepts any `*spotify.com` host and Apple Music subdomains, but the host's own link check only accepts `open.spotify.com` and `music.apple.com`/`beta.music.apple.com`. Make the Worker return a normalised `url` (e.g. `https://open.spotify.com/playlist/<id>`, the canonical Apple Music URL) so the host accepts every link the Worker imported, or align both checks: the spec decides. Try it with `npx wrangler dev` and `/api/playlist`.
 - [x] Landing FAQ without repeated answers → task/landing-faq-without-repeated-answers
