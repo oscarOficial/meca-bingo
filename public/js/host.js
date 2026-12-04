@@ -520,12 +520,13 @@
     save(); drawGame();
   }
   // clip timer: reminds the host when it is time to change song
-  let tId = null;
+  let tId = null, clipLeft = 0, clipHeard = false;   // clipLeft outside the tick so a pause holds it; clipHeard: the extension saw this song play
   function drawTimerEnd(paused) { $('timer').innerHTML = paused ? icon('pause') + ' ' + t.timeUpPaused(icon('skip-forward')) : icon('skip-forward') + ' ' + esc(t.timeUp); }
   function startClip() {
     clearInterval(tId); const secs = +S.cfg.clip; const el = $('timer'); el.className = 'timer'; el.textContent = '';
-    if (!secs) return; let left = secs; el.innerHTML = icon('timer') + ' ' + left;
-    tId = setInterval(() => { left--; el.innerHTML = icon('timer') + ' ' + left; if (left <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(() => t.timeUp, undefined, 'timer'); }
+    if (!secs) return; clipLeft = secs; clipHeard = false; el.innerHTML = icon('timer') + ' ' + clipLeft;
+    tId = setInterval(() => { if (EXT.playing) clipHeard = true; else if (EXT.on && clipHeard) return;   // a real pause holds the clip; music the extension can't see (TV, no player tab) still counts
+      clipLeft--; el.innerHTML = icon('timer') + ' ' + clipLeft; if (clipLeft <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(() => t.timeUp, undefined, 'timer'); }
       else if (S.cfg.gap !== 'pause') { drawTimerEnd(); extControl('next', 5000); }
       else { drawTimerEnd(true); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
   }
