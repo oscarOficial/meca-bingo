@@ -148,6 +148,7 @@
     set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo);
     set('tLogHidden', t.logHidden); set('tLogHint', t.logHint); set('unlock', t.showLog); seti('relock', 'lock', t.hide); $('q').placeholder = t.find;
     set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
+    document.querySelectorAll('#timer .toff').forEach(b => { b.title = t.timerOff; b.setAttribute('aria-label', b.title); });
     document.querySelectorAll('[data-ctl=prev],[data-ctl=next]').forEach(b => { b.title = b.dataset.ctl === 'prev' ? t.ctlPrev : t.ctlNext; b.setAttribute('aria-label', b.title); });
     set('tSpecialEvent', t.specialEvent); set('tSpecialEventLead', t.specialEventLead); drawEvents();
   }
@@ -524,9 +525,11 @@
   function drawTimerEnd(paused) { $('timer').innerHTML = paused ? icon('pause') + ' ' + t.timeUpPaused(icon('skip-forward')) : icon('skip-forward') + ' ' + esc(t.timeUp); }
   function startClip() {
     clearInterval(tId); const secs = +S.cfg.clip; const el = $('timer'); el.className = 'timer'; el.textContent = '';
-    if (!secs) return; clipLeft = secs; clipHeard = false; el.innerHTML = icon('timer') + ' ' + clipLeft;
+    if (!secs) return; clipLeft = secs; clipHeard = false;
+    el.innerHTML = `${icon('timer')} <span class="tl">${clipLeft}</span><button type="button" class="toff" title="${esc(t.timerOff)}" aria-label="${esc(t.timerOff)}">${icon('timer-off')}</button>`;
+    const tl = el.querySelector('.tl'); el.querySelector('.toff').onclick = () => { clearInterval(tId); el.textContent = ''; };   // this song only: the next startClip() counts again
     tId = setInterval(() => { if (EXT.playing) clipHeard = true; else if (EXT.on && clipHeard) return;   // a real pause holds the clip; music the extension can't see (TV, no player tab) still counts
-      clipLeft--; el.innerHTML = icon('timer') + ' ' + clipLeft; if (clipLeft <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(() => t.timeUp, undefined, 'timer'); }
+      clipLeft--; tl.textContent = clipLeft; if (clipLeft <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(() => t.timeUp, undefined, 'timer'); }
       else if (S.cfg.gap !== 'pause') { drawTimerEnd(); extControl('next', 5000); }
       else { drawTimerEnd(true); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
   }
