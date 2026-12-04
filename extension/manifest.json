@@ -41,8 +41,7 @@
     "https://music.apple.com/*",
     "https://beta.music.apple.com/*",
     "https://mecabingo.oscasais.es/*",
-    "https://meca-bingo.oscasais.workers.dev/*",
-    "https://develop-meca-bingo.oscasais.workers.dev/*"
+    "https://meca-bingo.oscasais.workers.dev/*"
   ],
   "content_scripts": [
     {
@@ -87,8 +86,7 @@
     {
       "matches": [
         "https://mecabingo.oscasais.es/*",
-        "https://meca-bingo.oscasais.workers.dev/*",
-        "https://develop-meca-bingo.oscasais.workers.dev/*"
+        "https://meca-bingo.oscasais.workers.dev/*"
       ],
       "js": [
         "bridge.js"

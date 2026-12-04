@@ -1,6 +1,6 @@
 function setStatus(id, cls, text) { const e = document.getElementById(id); e.className = cls; e.textContent = text; }
 const PLAYER_NAMES = 'Amazon Music, Spotify, Deezer, YouTube Music, Apple Music';  // written by tools/build_extension.py
-const SITE = ['https://mecabingo.oscasais.es/*', 'https://meca-bingo.oscasais.workers.dev/*', 'https://develop-meca-bingo.oscasais.workers.dev/*'];
+const SITE = ['https://mecabingo.oscasais.es/*', 'https://meca-bingo.oscasais.workers.dev/*'];
 const _ = (k, s) => chrome.i18n.getMessage(k, s);
 document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = _(e.dataset.i18n));
 document.querySelectorAll('[data-i18n-title]').forEach(e => e.title = _(e.dataset.i18nTitle));
