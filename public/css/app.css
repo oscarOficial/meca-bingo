@@ -92,6 +92,10 @@ textarea{min-height:110px;resize:vertical}
 .pill,.svc{display:inline-flex;align-items:center;gap:6px;background:var(--chip-bg);border:var(--chip-border);color:var(--chip-text);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 .ok{color:var(--text-success)}.bad{color:var(--text-danger)}.warn{color:var(--text-highlight)}
 .hidden{display:none!important}
+/* the game's name, set by the host: big on the host's game screen, one or two lines above the player's card */
+.gtitle{font-family:var(--font-display);font-weight:var(--heading-weight);text-align:center;line-height:1.1;overflow-wrap:anywhere}
+h2.gtitle{font-size:clamp(28px,4.5vw,64px);margin:0 0 14px}
+p.gtitle{font-size:17px;color:var(--text-accent);margin:-2px 0 10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--surface-2);border:var(--border-w) solid var(--border);padding:11px 16px;border-radius:12px;font-size:14px;z-index:40;display:none;max-width:92%;text-align:center}
 .toast.on{display:block}
 /* polaroids */

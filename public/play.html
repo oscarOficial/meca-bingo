@@ -59,7 +59,7 @@
 /* too narrow: "Playing for" gives way first (ellipsis); a long prize name then wraps rather than being cut */
 .prize .pf{min-width:0;flex-shrink:1000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prize .patpic{flex:none}@container (max-width:220px){.prize b{font-size:12.5px;line-height:1.05}}
 .prize .patpic svg{height:30px}
-.wrap>section,#blocked,#board,#winners{grid-column:1/-1}#board{margin-top:6px}
+.wrap>section,#blocked,#board,#winners,.gtitle{grid-column:1/-1}p.gtitle{margin:2px 0 0;font-size:14px;-webkit-line-clamp:1;line-clamp:1}#board{margin-top:6px}
 .callbar{left:auto;top:0;right:0;bottom:0;width:72px;padding:10px 6px calc(10px + env(safe-area-inset-bottom));align-items:center;background:linear-gradient(90deg,transparent,var(--page) 25%)}
 .callbar .btn{width:100%;height:min(100%,320px);padding:12px 4px;font-size:16px;line-height:1.15;white-space:normal}.callbar .btn span{writing-mode:vertical-rl;transform:rotate(180deg)}}
 </style>
@@ -67,6 +67,7 @@
 <body>
 <div class="wrap">
   <div class="head"><h1>Meca <span class="grad">Bingo</span></h1><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn hidden" id="helpBtn" type="button" style="min-height:40px;min-width:40px;padding:6px 10px"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#circle-question-mark"/></svg></button><span class="status pill" id="status"></span></span></div>
+  <p class="gtitle hidden" id="gameTitle"></p>
   <div class="card blocked hidden" id="blocked" role="status"><h3 id="blockedTitle"></h3><ol id="blockedTips"></ol></div>
 
   <section id="enter" class="hello hidden">
