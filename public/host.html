@@ -68,6 +68,7 @@
 .moment .mpol{background:var(--paper);padding:14px 14px 18px;border-radius:4px;box-shadow:0 30px 80px #000d;max-width:min(86vw,900px);display:flex;flex-direction:column;align-items:center;animation:mIn 1s cubic-bezier(.2,1.4,.4,1) both}
 .moment .mimg{overflow:hidden;border-radius:2px;max-height:64vh}
 .moment .mimg img{display:block;max-width:100%;max-height:64vh;animation:kb var(--msecs,6s) ease-out both}
+.moment .mgame{max-width:min(86vw,900px);font:800 clamp(16px,2vw,24px)/1.2 var(--font-display);color:var(--text-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moment p{margin-top:14px;max-width:min(80vw,820px);text-align:center;font:800 clamp(22px,3.6vw,40px)/1.15 var(--font-display);color:#2a2340;animation:mCapIn .6s .45s ease both}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
 @keyframes mIn{0%{transform:translateY(40vh) rotate(18deg) scale(.5);opacity:0}100%{transform:rotate(-2deg)}}
@@ -310,8 +311,8 @@
 </div>
 
 <div class="ctlbar hidden" id="ctlbar"><button data-ctl="prev"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-back"/></svg></button><button data-ctl="toggle" id="ctlToggle" class="main"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#play"/></svg></button><button data-ctl="next"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-forward"/></svg></button></div>
-<div class="moment" id="moment"><div class="mlbl" id="mLbl"></div><div class="mpol"><div class="mimg"><img id="mImg" alt=""></div><p id="mCap"></p></div></div>
-<div class="stage" id="stage"><div class="who" id="stWho"></div><div class="sbody"><div class="scw"><div class="scard" id="stCard"></div></div><div class="big"><img alt=""><p></p><div class="stamp"></div></div></div></div>
+<div class="moment" id="moment"><div class="mlbl" id="mLbl"></div><div class="mpol"><div class="mimg"><img id="mImg" alt=""></div><p id="mCap"></p></div><div class="mgame hidden" id="mGame"></div></div>
+<div class="stage" id="stage"><div class="sgame hidden" id="stGame"></div><div class="who" id="stWho"></div><div class="sbody"><div class="scw"><div class="scard" id="stCard"></div></div><div class="big"><img alt=""><p></p><div class="stamp"></div></div></div></div>
 <canvas id="fx"></canvas>
 <dialog id="modal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mText"><div><h3 id="mTitle"></h3><p id="mText"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="mNo" type="button"></button><button class="btn big" id="mYes" type="button"></button></div></div></dialog>
 <div class="sheet" id="sheet" aria-hidden="true"><div class="sheetin" role="dialog" aria-modal="true" aria-labelledby="shTitle">

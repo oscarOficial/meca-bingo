@@ -118,6 +118,7 @@
   let res = null; // the result on screen, redrawn on a language change
   function drawResult() {
     const { ok, prize, reason } = res, sub = ok ? '' : reason === 'wrong' ? t.youWrong : reason === 'closed' ? t.prizeClosed : t.youIncomplete;
+    $('resGame').textContent = gameName; $('resGame').classList.toggle('hidden', !gameName);
     $('resT').textContent = ok ? t.youWon(prizeLabel(prize)) : t.notValid;
     if (!ok && reason === 'wrong') $('resS').innerHTML = icon('triangle-exclamation-point') + ' ' + esc(sub); else $('resS').textContent = sub;
   }
