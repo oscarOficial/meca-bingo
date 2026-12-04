@@ -46,16 +46,8 @@
     "Yes, in manual mode: the music can come from any device and you tap each song as it plays. Automatic mode needs a computer, because the extension only works in a computer browser. Keep the bingo page open on your phone during the game."
    ],
    [
-    "How are calls checked?",
-    "Every marked song must have played, and the marks must complete the prize. Otherwise the host screen shows NOPE and the player sees which song was wrong."
-   ],
-   [
     "Where is our data?",
     "Everything stays in the host's browser; phones connect directly to it. Your photos never leave the host's computer."
-   ],
-   [
-    "Do I need the extension?",
-    "Only for automatic mode (songs marked by themselves, host can play) and to import Amazon Music playlists. Manual mode needs nothing. For automatic mode, the music service has to be signed in and playing in the computer's browser; a paid account is best, because ads can't be marked."
    ],
    [
     "Do I need a license to play music in public?",
@@ -79,7 +71,7 @@
    ],
    [
     "Automatic or manual?",
-    "Automatic: the music plays in the browser of the host's computer and the free extension marks every song by itself (needs Chrome, Edge or Firefox on a computer). Manual: the music plays from anywhere and the host taps each song when it plays; it works on a phone or tablet and needs no extension."
+    "Automatic: the music plays in the browser of the host's computer and the free extension marks every song by itself, so the host can play too (needs Chrome, Edge or Firefox on a computer). The music service has to be signed in and playing there; a paid account is best, because ads can't be marked. Manual: the music plays from anywhere and the host taps each song when it plays; it works on a phone or tablet and needs no extension."
    ]
   ],
   "finalTitle": "Ready for tonight?",
@@ -149,16 +141,8 @@
     "Sí, en modo manual: la música puede salir de cualquier aparato y tú tocas cada canción cuando suena. El modo automático necesita un ordenador, porque la extensión solo funciona en el navegador del ordenador. Mantén la página del bingo abierta en el móvil durante la partida."
    ],
    [
-    "¿Cómo se comprueban los cantos?",
-    "Todas las canciones marcadas tienen que haber sonado y completar el premio. Si no, la pantalla del presentador muestra NOPE y el jugador ve qué canción falló."
-   ],
-   [
     "¿Dónde están nuestros datos?",
     "Todo se queda en el navegador del presentador; los móviles se conectan directamente a él. Vuestras fotos nunca salen de su ordenador."
-   ],
-   [
-    "¿Necesito la extensión?",
-    "Solo para el modo automático (las canciones se marcan solas y el presentador puede jugar) y para importar playlists de Amazon Music. El modo manual no necesita nada. Para el modo automático, el servicio de música tiene que tener la sesión iniciada y estar sonando en el navegador del ordenador; mejor con cuenta de pago, porque los anuncios no se pueden marcar."
    ],
    [
     "¿Hace falta licencia para poner música en público?",
@@ -182,7 +166,7 @@
    ],
    [
     "¿Automático o manual?",
-    "Automático: la música suena en el navegador del ordenador del presentador y la extensión gratuita marca sola cada canción (necesita Chrome, Edge o Firefox en un ordenador). Manual: la música suena desde cualquier sitio y el presentador toca cada canción cuando suena; funciona en móvil o tablet y no necesita extensión."
+    "Automático: la música suena en el navegador del ordenador del presentador y la extensión gratuita marca sola cada canción, así que el presentador también puede jugar (necesita Chrome, Edge o Firefox en un ordenador). El servicio de música tiene que tener la sesión iniciada y estar sonando ahí; mejor con cuenta de pago, porque los anuncios no se pueden marcar. Manual: la música suena desde cualquier sitio y el presentador toca cada canción cuando suena; funciona en móvil o tablet y no necesita extensión."
    ]
   ],
   "finalTitle": "¿Listos para esta noche?",
@@ -252,16 +236,8 @@
     "Oui, en mode manuel : la musique peut venir de n’importe quel appareil et tu touches chaque chanson quand elle passe. Le mode automatique demande un ordinateur, car l’extension ne marche que dans un navigateur d’ordinateur. Garde la page du bingo ouverte sur ton téléphone pendant la partie."
    ],
    [
-    "Comment les annonces sont-elles vérifiées ?",
-    "Chaque chanson cochée doit être passée, et les cases doivent compléter le prix. Sinon, l’écran de l’animateur affiche NOPE et le joueur voit quelle chanson était fausse."
-   ],
-   [
     "Où sont nos données ?",
     "Tout reste dans le navigateur de l’animateur ; les téléphones s’y connectent directement. Vos photos ne quittent jamais l’ordinateur de l’animateur."
-   ],
-   [
-    "Ai-je besoin de l’extension ?",
-    "Seulement pour le mode automatique (chansons cochées toutes seules, l’animateur peut jouer) et pour importer des playlists Amazon Music. Le mode manuel ne demande rien. Pour le mode automatique, le service de musique doit être connecté et en lecture dans le navigateur de l’ordinateur ; un compte payant est préférable, car les pubs ne peuvent pas être cochées."
    ],
    [
     "Faut-il une licence pour passer de la musique en public ?",
@@ -285,7 +261,7 @@
    ],
    [
     "Automatique ou manuel ?",
-    "Automatique : la musique joue dans le navigateur de l’ordinateur de l’animateur et l’extension gratuite coche chaque chanson toute seule (il faut Chrome, Edge ou Firefox sur un ordinateur). Manuel : la musique joue depuis n’importe où et l’animateur touche chaque chanson quand elle passe ; ça marche sur téléphone ou tablette, sans extension."
+    "Automatique : la musique joue dans le navigateur de l’ordinateur de l’animateur et l’extension gratuite coche chaque chanson toute seule, l’animateur peut donc jouer aussi (il faut Chrome, Edge ou Firefox sur un ordinateur). Le service de musique doit y être connecté et en lecture ; un compte payant est préférable, car les pubs ne peuvent pas être cochées. Manuel : la musique joue depuis n’importe où et l’animateur touche chaque chanson quand elle passe ; ça marche sur téléphone ou tablette, sans extension."
    ]
   ],
   "finalTitle": "Prêts pour ce soir ?",
@@ -355,16 +331,8 @@
     "Ja, im manuellen Modus: Die Musik kann von jedem Gerät kommen und du tippst jeden Song an, wenn er läuft. Der automatische Modus braucht einen Computer, weil die Erweiterung nur in einem Computer-Browser läuft. Lass die Bingo-Seite während des Spiels auf deinem Handy offen."
    ],
    [
-    "Wie werden die Rufe geprüft?",
-    "Jeder markierte Song muss gelaufen sein, und die Markierungen müssen den Preis vervollständigen. Sonst zeigt der Bildschirm der Spielleitung NOPE und der Spieler sieht, welcher Song falsch war."
-   ],
-   [
     "Wo sind unsere Daten?",
     "Alles bleibt im Browser der Spielleitung; die Handys verbinden sich direkt damit. Eure Fotos verlassen nie den Computer der Spielleitung."
-   ],
-   [
-    "Brauche ich die Erweiterung?",
-    "Nur für den automatischen Modus (Songs markieren sich selbst, die Spielleitung kann mitspielen) und zum Importieren von Amazon-Music-Playlists. Der manuelle Modus braucht nichts. Für den automatischen Modus muss der Musikdienst im Browser des Computers angemeldet sein und laufen; am besten mit einem bezahlten Konto, weil Werbung nicht markiert werden kann."
    ],
    [
     "Brauche ich eine Lizenz, um öffentlich Musik zu spielen?",
@@ -388,7 +356,7 @@
    ],
    [
     "Automatisch oder manuell?",
-    "Automatisch: Die Musik läuft im Browser am Computer der Spielleitung, und die kostenlose Erweiterung markiert jeden Song von selbst (braucht Chrome, Edge oder Firefox auf einem Computer). Manuell: Die Musik läuft von überall, und die Spielleitung tippt jeden Song an, wenn er läuft; das geht auch mit Handy oder Tablet und ohne Erweiterung."
+    "Automatisch: Die Musik läuft im Browser am Computer der Spielleitung, und die kostenlose Erweiterung markiert jeden Song von selbst, sodass die Spielleitung mitspielen kann (braucht Chrome, Edge oder Firefox auf einem Computer). Der Musikdienst muss dort angemeldet sein und laufen; am besten mit einem bezahlten Konto, weil Werbung nicht markiert werden kann. Manuell: Die Musik läuft von überall, und die Spielleitung tippt jeden Song an, wenn er läuft; das geht auch mit Handy oder Tablet und ohne Erweiterung."
    ]
   ],
   "finalTitle": "Bereit für heute Abend?",
@@ -458,16 +426,8 @@
     "Sì, in modo manuale: la musica può arrivare da qualsiasi dispositivo e tocchi ogni canzone quando suona. Il modo automatico richiede un computer, perché l’estensione funziona solo nel browser di un computer. Tieni aperta la pagina della tombola sul telefono durante la partita."
    ],
    [
-    "Come si controllano le chiamate?",
-    "Ogni canzone segnata deve essere già suonata e i segni devono completare il premio. Altrimenti lo schermo di chi presenta mostra NOPE e il giocatore vede quale canzone era sbagliata."
-   ],
-   [
     "Dove sono i nostri dati?",
     "Tutto resta nel browser di chi presenta; i telefoni si collegano direttamente a lui. Le vostre foto non lasciano mai il computer di chi presenta."
-   ],
-   [
-    "Mi serve l’estensione?",
-    "Solo per il modo automatico (canzoni segnate da sole, chi presenta può giocare) e per importare playlist di Amazon Music. Il modo manuale non richiede niente. Per il modo automatico il servizio musicale deve avere l’accesso fatto e suonare nel browser del computer; meglio un account a pagamento, perché le pubblicità non si possono segnare."
    ],
    [
     "Serve una licenza per mettere musica in pubblico?",
@@ -491,7 +451,7 @@
    ],
    [
     "Automatico o manuale?",
-    "Automatico: la musica suona nel browser del computer di chi presenta e l’estensione gratuita segna ogni canzone da sola (serve Chrome, Edge o Firefox su un computer). Manuale: la musica suona da dove vuoi e chi presenta tocca ogni canzone quando suona; funziona su telefono o tablet e non serve l’estensione."
+    "Automatico: la musica suona nel browser del computer di chi presenta e l’estensione gratuita segna ogni canzone da sola, così anche chi presenta può giocare (serve Chrome, Edge o Firefox su un computer). Il servizio musicale deve avere l’accesso fatto e suonare lì; meglio un account a pagamento, perché le pubblicità non si possono segnare. Manuale: la musica suona da dove vuoi e chi presenta tocca ogni canzone quando suona; funziona su telefono o tablet e non serve l’estensione."
    ]
   ],
   "finalTitle": "Pronti per stasera?",
@@ -561,16 +521,8 @@
     "Ja, in de handmatige modus: de muziek kan van elk apparaat komen en je tikt elk nummer aan als het speelt. De automatische modus heeft een computer nodig, omdat de extensie alleen in een computerbrowser werkt. Houd de bingopagina tijdens het spel open op je telefoon."
    ],
    [
-    "Hoe worden de roepen gecontroleerd?",
-    "Elk aangevinkt nummer moet al gespeeld hebben, en de vinkjes moeten de prijs compleet maken. Anders toont het scherm van de spelleider NOPE en ziet de speler welk nummer fout was."
-   ],
-   [
     "Waar staan onze gegevens?",
     "Alles blijft in de browser van de spelleider; de telefoons maken er rechtstreeks verbinding mee. Jullie foto’s verlaten nooit de computer van de spelleider."
-   ],
-   [
-    "Heb ik de extensie nodig?",
-    "Alleen voor de automatische modus (nummers worden vanzelf aangevinkt, de spelleider kan meespelen) en om playlists van Amazon Music te importeren. De handmatige modus heeft niets nodig. Voor de automatische modus moet je bij de muziekdienst ingelogd zijn en moet die in de browser van de computer spelen; een betaald account is het best, want advertenties kunnen niet worden aangevinkt."
    ],
    [
     "Heb ik een licentie nodig om in het openbaar muziek te draaien?",
@@ -594,7 +546,7 @@
    ],
    [
     "Automatisch of handmatig?",
-    "Automatisch: de muziek speelt in de browser van de computer van de spelleider en de gratis extensie vinkt elk nummer vanzelf aan (Chrome, Edge of Firefox op een computer nodig). Handmatig: de muziek speelt van waar dan ook en de spelleider tikt elk nummer aan als het speelt; het werkt op een telefoon of tablet, zonder extensie."
+    "Automatisch: de muziek speelt in de browser van de computer van de spelleider en de gratis extensie vinkt elk nummer vanzelf aan, dus de spelleider kan meespelen (Chrome, Edge of Firefox op een computer nodig). Je moet bij de muziekdienst ingelogd zijn en die moet daar spelen; een betaald account is het best, want advertenties kunnen niet worden aangevinkt. Handmatig: de muziek speelt van waar dan ook en de spelleider tikt elk nummer aan als het speelt; het werkt op een telefoon of tablet, zonder extensie."
    ]
   ],
   "finalTitle": "Klaar voor vanavond?",
@@ -664,16 +616,8 @@
     "Tak, w trybie ręcznym: muzyka może lecieć z dowolnego urządzenia, a ty stukasz każdą piosenkę, kiedy leci. Tryb automatyczny wymaga komputera, bo rozszerzenie działa tylko w przeglądarce na komputerze. Podczas gry trzymaj stronę bingo otwartą na telefonie."
    ],
    [
-    "Jak sprawdzane są zgłoszenia?",
-    "Każda zaznaczona piosenka musiała już lecieć, a zaznaczenia muszą tworzyć nagrodę. W przeciwnym razie ekran prowadzącego pokazuje NOPE, a gracz widzi, która piosenka była błędna."
-   ],
-   [
     "Gdzie są nasze dane?",
     "Wszystko zostaje w przeglądarce prowadzącego; telefony łączą się z nią bezpośrednio. Wasze zdjęcia nigdy nie opuszczają komputera prowadzącego."
-   ],
-   [
-    "Czy potrzebuję rozszerzenia?",
-    "Tylko do trybu automatycznego (piosenki zaznaczają się same, prowadzący może grać) i do importu playlist z Amazon Music. Tryb ręczny nie wymaga niczego. W trybie automatycznym serwis muzyczny musi być zalogowany i grać w przeglądarce komputera; najlepiej z płatnym kontem, bo reklam nie da się zaznaczyć."
    ],
    [
     "Czy potrzebuję licencji, żeby puszczać muzykę publicznie?",
@@ -697,7 +641,7 @@
    ],
    [
     "Automatycznie czy ręcznie?",
-    "Automatycznie: muzyka gra w przeglądarce na komputerze prowadzącego, a darmowe rozszerzenie samo zaznacza każdą piosenkę (potrzebny komputer z Chrome, Edge lub Firefox). Ręcznie: muzyka gra z dowolnego miejsca, a prowadzący stuka każdą piosenkę, kiedy leci; działa na telefonie lub tablecie, bez rozszerzenia."
+    "Automatycznie: muzyka gra w przeglądarce na komputerze prowadzącego, a darmowe rozszerzenie samo zaznacza każdą piosenkę, więc prowadzący też może grać (potrzebny komputer z Chrome, Edge lub Firefox). Serwis muzyczny musi być tam zalogowany i grać; najlepiej z płatnym kontem, bo reklam nie da się zaznaczyć. Ręcznie: muzyka gra z dowolnego miejsca, a prowadzący stuka każdą piosenkę, kiedy leci; działa na telefonie lub tablecie, bez rozszerzenia."
    ]
   ],
   "finalTitle": "Gotowi na dzisiejszy wieczór?",
@@ -767,16 +711,8 @@
     "Áno, v ručnom režime: hudba môže hrať z akéhokoľvek zariadenia a každú pesničku ťukneš, keď zaznie. Automatický režim potrebuje počítač, lebo rozšírenie funguje iba v prehliadači na počítači. Počas hry nechaj stránku binga otvorenú v mobile."
    ],
    [
-    "Ako sa kontrolujú ohlásenia?",
-    "Každá označená pesnička už musela hrať a označenia musia tvoriť výhru. Inak obrazovka moderátora ukáže NOPE a hráč uvidí, ktorá pesnička bola zlá."
-   ],
-   [
     "Kde sú naše dáta?",
     "Všetko zostáva v prehliadači moderátora; mobily sa k nemu pripájajú priamo. Vaše fotky nikdy neopustia počítač moderátora."
-   ],
-   [
-    "Potrebujem rozšírenie?",
-    "Iba pre automatický režim (pesničky sa označia samy, moderátor môže hrať) a na import playlistov z Amazon Music. Ručný režim nepotrebuje nič. V automatickom režime musí byť hudobná služba prihlásená a hrať v prehliadači počítača; najlepšie s plateným účtom, lebo reklamy sa nedajú označiť."
    ],
    [
     "Potrebujem licenciu na púšťanie hudby na verejnosti?",
@@ -800,7 +736,7 @@
    ],
    [
     "Automaticky alebo ručne?",
-    "Automaticky: hudba hrá v prehliadači na počítači moderátora a bezplatné rozšírenie samo označí každú pesničku (treba Chrome, Edge alebo Firefox na počítači). Ručne: hudba hrá odkiaľkoľvek a moderátor ťukne každú pesničku, keď hrá; funguje to na mobile aj tablete, bez rozšírenia."
+    "Automaticky: hudba hrá v prehliadači na počítači moderátora a bezplatné rozšírenie samo označí každú pesničku, takže moderátor môže hrať tiež (treba Chrome, Edge alebo Firefox na počítači). Hudobná služba tam musí byť prihlásená a hrať; najlepšie s plateným účtom, lebo reklamy sa nedajú označiť. Ručne: hudba hrá odkiaľkoľvek a moderátor ťukne každú pesničku, keď hrá; funguje to na mobile aj tablete, bez rozšírenia."
    ]
   ],
   "finalTitle": "Pripravení na dnešný večer?",
