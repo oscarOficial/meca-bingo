@@ -100,7 +100,8 @@ async function deezer(link) {
 
 // ---------- Apple Music: public page has structured data ----------
 async function apple(link) {
-  const html = await get(link.toString());
+  const url = `https://music.apple.com${link.pathname}`;
+  const html = await get(url);
   let title = 'Apple Music playlist';
   const fromLd = [];
   for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
@@ -127,7 +128,7 @@ async function apple(link) {
     } catch (e) {}
   }
   const tracks = fromPage.length >= fromLd.length ? fromPage : fromLd;
-  return { provider: 'apple', title: decode(title), tracks, url: `https://music.apple.com${link.pathname}` };
+  return { provider: 'apple', title: decode(title), tracks, url };
 }
 function walk(o, fn, depth = 0) {
   if (!o || typeof o !== 'object' || depth > 20) return;
