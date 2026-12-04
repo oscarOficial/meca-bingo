@@ -233,7 +233,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [ ] Fun karaoke loader while the host screen creates the game
     Al crear la partida hay un momento en que host.html tarda en cargar: poner un spinner divertido relacionado con el karaoke.
     Note: find the slow part first (creating the PeerJS room, `net.js` signalling, the QR, the playlist) and show the loader only while it waits, not a fixed delay. Karaoke theme: e.g. a microphone with bouncing notes, or a lyric line lighting up word by word, with a short rotating text ("Tuning the mic…") in all 8 languages. CSS only, tokens per skin, `prefers-reduced-motion` respected, `role="status"`/`aria-live` for screen readers. If the room fails, today's error still shows.
-- [ ] Game name also on the photo moment and the win screen
+- [x] Game name also on the photo moment and the win screen → task/game-name-also-on-the-photo-moment-and
     El nombre de la partida (ej. "Cumpleaños de Eloi") también en el momento foto y en la pantalla de victoria.
     Note: `S.cfg.gameName` (max 40 chars) is already sent in `publicState()` as `name` and shown on the host game screen (`#gameTitle`), above the player's card and in the tab titles. Add it, when set, to the photo moment (host and player) and the win screen (host stage and the player's own win view), small enough not to compete with the winner, readable on a TV, tokens only. Empty name = today's look. User text: `textContent` / `esc()` only, never to `STATS.track`. Check the default skin, one dark skin and one special event, phone portrait and landscape.
 - [x] Playlist links on uncommon Spotify and Apple Music hosts import → task/playlist-links-on-uncommon-spotify-and
