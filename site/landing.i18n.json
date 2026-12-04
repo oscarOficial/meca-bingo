@@ -38,12 +38,8 @@
     "More players need more songs, so not everyone wins at once: about 48–58 songs, depending on the number of players (48 for 4 players, 58 for 30). If your playlist is short, the app tells you how many players it can take."
    ],
    [
-    "Can the host play too?",
-    "Yes, in automatic mode: the extension marks the songs and the host never sees their names, so the host can join from a phone like everyone else. In manual mode the host marks the songs and sees their names, so the host can play too if they know every song in the playlist."
-   ],
-   [
-    "Can I host from my phone?",
-    "Yes, in manual mode: the music can come from any device and you tap each song as it plays. Automatic mode needs a computer, because the extension only works in a computer browser. Keep the bingo page open on your phone during the game."
+    "Can the host play, and can I host from a phone?",
+    "In automatic mode the extension marks the songs and the host never sees their names, so the host can join from a phone like everyone else. Automatic mode needs a computer, because the extension only works in desktop browsers. In manual mode the host sees the song names, so the host can play only if they know every song in the playlist. Manual mode works from a phone or tablet; keep the bingo page open during the game."
    ],
    [
     "Where is our data?",
@@ -71,7 +67,7 @@
    ],
    [
     "Automatic or manual?",
-    "Automatic: the music plays in the browser of the host's computer and the free extension marks every song by itself, so the host can play too (needs Chrome, Edge or Firefox on a computer). The music service has to be signed in and playing there; a paid account is best, because ads can't be marked. Manual: the music plays from anywhere and the host taps each song when it plays; it works on a phone or tablet and needs no extension."
+    "Automatic: the music plays in the host's browser and the free extension marks every song by itself (needs Chrome, Edge or Firefox). The music service has to be signed in and playing there; a paid account is best, because ads can't be marked. Manual: the music plays from anywhere and the host taps each song when it plays; it needs no extension."
    ]
   ],
   "finalTitle": "Ready for tonight?",
@@ -133,12 +129,8 @@
     "Más jugadores necesitan más canciones, para que no gane todo el mundo a la vez: unas 48–58 canciones, según el número de jugadores (48 para 4 jugadores, 58 para 30). Si tu playlist es corta, la app te dice para cuántos jugadores da."
    ],
    [
-    "¿Puede jugar el presentador?",
-    "Sí, en modo automático: la extensión marca las canciones y el presentador nunca ve los títulos, así que puede unirse desde su móvil como los demás. En modo manual el presentador marca las canciones y ve los títulos, así que también puede jugar si conoce todas las canciones de la playlist."
-   ],
-   [
-    "¿Puedo ser el presentador desde el móvil?",
-    "Sí, en modo manual: la música puede salir de cualquier aparato y tú tocas cada canción cuando suena. El modo automático necesita un ordenador, porque la extensión solo funciona en el navegador del ordenador. Mantén la página del bingo abierta en el móvil durante la partida."
+    "¿Puede jugar el presentador? ¿Y presentar desde el móvil?",
+    "En modo automático la extensión marca las canciones y el presentador nunca ve los títulos, así que puede unirse desde su móvil como los demás. El modo automático necesita un ordenador, porque la extensión solo funciona en navegadores de escritorio. En modo manual el presentador ve los títulos, así que solo puede jugar si conoce todas las canciones de la playlist. El modo manual funciona desde el móvil o la tablet; deja la página del bingo abierta durante la partida."
    ],
    [
     "¿Dónde están nuestros datos?",
@@ -166,7 +158,7 @@
    ],
    [
     "¿Automático o manual?",
-    "Automático: la música suena en el navegador del ordenador del presentador y la extensión gratuita marca sola cada canción, así que el presentador también puede jugar (necesita Chrome, Edge o Firefox en un ordenador). El servicio de música tiene que tener la sesión iniciada y estar sonando ahí; mejor con cuenta de pago, porque los anuncios no se pueden marcar. Manual: la música suena desde cualquier sitio y el presentador toca cada canción cuando suena; funciona en móvil o tablet y no necesita extensión."
+    "Automático: la música suena en el navegador del presentador y la extensión gratuita marca sola cada canción (necesita Chrome, Edge o Firefox). El servicio de música tiene que tener la sesión iniciada y estar sonando ahí; mejor con cuenta de pago, porque los anuncios no se pueden marcar. Manual: la música suena desde cualquier sitio y el presentador toca cada canción cuando suena; no necesita extensión."
    ]
   ],
   "finalTitle": "¿Listos para esta noche?",
@@ -228,12 +220,8 @@
     "Plus il y a de joueurs, plus il faut de chansons, pour que tout le monde ne gagne pas en même temps : environ 48 à 58 chansons, selon le nombre de joueurs (48 pour 4 joueurs, 58 pour 30). Si ta playlist est courte, l’appli te dit pour combien de joueurs elle suffit."
    ],
    [
-    "L’animateur peut-il jouer aussi ?",
-    "Oui, en mode automatique : l’extension coche les chansons et l’animateur ne voit jamais les titres, il peut donc rejoindre la partie depuis son téléphone comme tout le monde. En mode manuel, l’animateur coche les chansons et voit les titres, il peut donc jouer aussi s’il connaît toutes les chansons de la playlist."
-   ],
-   [
-    "Puis-je animer depuis mon téléphone ?",
-    "Oui, en mode manuel : la musique peut venir de n’importe quel appareil et tu touches chaque chanson quand elle passe. Le mode automatique demande un ordinateur, car l’extension ne marche que dans un navigateur d’ordinateur. Garde la page du bingo ouverte sur ton téléphone pendant la partie."
+    "L’animateur peut-il jouer, et animer depuis un téléphone ?",
+    "En mode automatique, l’extension coche les chansons et l’animateur ne voit jamais les titres, il peut donc rejoindre la partie depuis son téléphone comme tout le monde. Le mode automatique demande un ordinateur, car l’extension ne marche que dans les navigateurs de bureau. En mode manuel, l’animateur voit les titres, il ne peut donc jouer que s’il connaît toutes les chansons de la playlist. Le mode manuel marche sur téléphone ou tablette ; garde la page du bingo ouverte pendant la partie."
    ],
    [
     "Où sont nos données ?",
@@ -261,7 +249,7 @@
    ],
    [
     "Automatique ou manuel ?",
-    "Automatique : la musique joue dans le navigateur de l’ordinateur de l’animateur et l’extension gratuite coche chaque chanson toute seule, l’animateur peut donc jouer aussi (il faut Chrome, Edge ou Firefox sur un ordinateur). Le service de musique doit y être connecté et en lecture ; un compte payant est préférable, car les pubs ne peuvent pas être cochées. Manuel : la musique joue depuis n’importe où et l’animateur touche chaque chanson quand elle passe ; ça marche sur téléphone ou tablette, sans extension."
+    "Automatique : la musique joue dans le navigateur de l’animateur et l’extension gratuite coche chaque chanson toute seule (il faut Chrome, Edge ou Firefox). Le service de musique doit y être connecté et en lecture ; un compte payant est préférable, car les pubs ne peuvent pas être cochées. Manuel : la musique joue depuis n’importe où et l’animateur touche chaque chanson quand elle passe ; pas besoin d’extension."
    ]
   ],
   "finalTitle": "Prêts pour ce soir ?",
@@ -323,12 +311,8 @@
     "Mehr Spieler brauchen mehr Songs, damit nicht alle gleichzeitig gewinnen: etwa 48–58 Songs, je nach Spielerzahl (48 für 4 Spieler, 58 für 30). Ist deine Playlist kurz, sagt dir die App, für wie viele Spieler sie reicht."
    ],
    [
-    "Kann die Spielleitung mitspielen?",
-    "Ja, im automatischen Modus: Die Erweiterung markiert die Songs und die Spielleitung sieht nie die Titel, kann also wie alle anderen mit dem Handy mitspielen. Im manuellen Modus markiert die Spielleitung die Songs und sieht die Titel, kann also mitspielen, wenn sie jeden Song der Playlist kennt."
-   ],
-   [
-    "Kann ich das Spiel vom Handy aus leiten?",
-    "Ja, im manuellen Modus: Die Musik kann von jedem Gerät kommen und du tippst jeden Song an, wenn er läuft. Der automatische Modus braucht einen Computer, weil die Erweiterung nur in einem Computer-Browser läuft. Lass die Bingo-Seite während des Spiels auf deinem Handy offen."
+    "Kann die Spielleitung mitspielen und das Spiel vom Handy aus leiten?",
+    "Im automatischen Modus markiert die Erweiterung die Songs und die Spielleitung sieht nie die Titel, kann also wie alle anderen mit dem Handy mitspielen. Der automatische Modus braucht einen Computer, weil die Erweiterung nur in Desktop-Browsern läuft. Im manuellen Modus sieht die Spielleitung die Titel, kann also nur mitspielen, wenn sie jeden Song der Playlist kennt. Der manuelle Modus geht mit Handy oder Tablet; lass die Bingo-Seite während des Spiels offen."
    ],
    [
     "Wo sind unsere Daten?",
@@ -356,7 +340,7 @@
    ],
    [
     "Automatisch oder manuell?",
-    "Automatisch: Die Musik läuft im Browser am Computer der Spielleitung, und die kostenlose Erweiterung markiert jeden Song von selbst, sodass die Spielleitung mitspielen kann (braucht Chrome, Edge oder Firefox auf einem Computer). Der Musikdienst muss dort angemeldet sein und laufen; am besten mit einem bezahlten Konto, weil Werbung nicht markiert werden kann. Manuell: Die Musik läuft von überall, und die Spielleitung tippt jeden Song an, wenn er läuft; das geht auch mit Handy oder Tablet und ohne Erweiterung."
+    "Automatisch: Die Musik läuft im Browser der Spielleitung, und die kostenlose Erweiterung markiert jeden Song von selbst (braucht Chrome, Edge oder Firefox). Der Musikdienst muss dort angemeldet sein und laufen; am besten mit einem bezahlten Konto, weil Werbung nicht markiert werden kann. Manuell: Die Musik läuft von überall, und die Spielleitung tippt jeden Song an, wenn er läuft; ganz ohne Erweiterung."
    ]
   ],
   "finalTitle": "Bereit für heute Abend?",
@@ -418,12 +402,8 @@
     "Più giocatori servono più canzoni, così non vincono tutti insieme: circa 48–58 canzoni, a seconda del numero di giocatori (48 per 4 giocatori, 58 per 30). Se la tua playlist è corta, l’app ti dice per quanti giocatori basta."
    ],
    [
-    "Chi presenta può giocare?",
-    "Sì, in modo automatico: l’estensione segna le canzoni e chi presenta non vede mai i titoli, quindi può entrare dal telefono come tutti gli altri. In modo manuale chi presenta segna le canzoni e vede i titoli, quindi può giocare se conosce tutte le canzoni della playlist."
-   ],
-   [
-    "Posso presentare dal telefono?",
-    "Sì, in modo manuale: la musica può arrivare da qualsiasi dispositivo e tocchi ogni canzone quando suona. Il modo automatico richiede un computer, perché l’estensione funziona solo nel browser di un computer. Tieni aperta la pagina della tombola sul telefono durante la partita."
+    "Chi presenta può giocare, e presentare dal telefono?",
+    "In modo automatico l’estensione segna le canzoni e chi presenta non vede mai i titoli, quindi può entrare dal telefono come tutti gli altri. Il modo automatico richiede un computer, perché l’estensione funziona solo nei browser desktop. In modo manuale chi presenta vede i titoli, quindi può giocare solo se conosce tutte le canzoni della playlist. Il modo manuale funziona da telefono o tablet; tieni aperta la pagina della tombola durante la partita."
    ],
    [
     "Dove sono i nostri dati?",
@@ -451,7 +431,7 @@
    ],
    [
     "Automatico o manuale?",
-    "Automatico: la musica suona nel browser del computer di chi presenta e l’estensione gratuita segna ogni canzone da sola, così anche chi presenta può giocare (serve Chrome, Edge o Firefox su un computer). Il servizio musicale deve avere l’accesso fatto e suonare lì; meglio un account a pagamento, perché le pubblicità non si possono segnare. Manuale: la musica suona da dove vuoi e chi presenta tocca ogni canzone quando suona; funziona su telefono o tablet e non serve l’estensione."
+    "Automatico: la musica suona nel browser di chi presenta e l’estensione gratuita segna ogni canzone da sola (serve Chrome, Edge o Firefox). Il servizio musicale deve avere l’accesso fatto e suonare lì; meglio un account a pagamento, perché le pubblicità non si possono segnare. Manuale: la musica suona da dove vuoi e chi presenta tocca ogni canzone quando suona; non serve l’estensione."
    ]
   ],
   "finalTitle": "Pronti per stasera?",
@@ -513,12 +493,8 @@
     "Meer spelers hebben meer nummers nodig, zodat niet iedereen tegelijk wint: ongeveer 48–58 nummers, afhankelijk van het aantal spelers (48 voor 4 spelers, 58 voor 30). Is je playlist kort, dan zegt de app voor hoeveel spelers hij genoeg is."
    ],
    [
-    "Kan de spelleider ook meespelen?",
-    "Ja, in de automatische modus: de extensie vinkt de nummers aan en de spelleider ziet nooit de titels, dus kan hij net als iedereen meedoen met zijn telefoon. In de handmatige modus vinkt de spelleider de nummers aan en ziet hij de titels, dus kan hij ook meespelen als hij elk nummer van de playlist kent."
-   ],
-   [
-    "Kan ik het spel leiden vanaf mijn telefoon?",
-    "Ja, in de handmatige modus: de muziek kan van elk apparaat komen en je tikt elk nummer aan als het speelt. De automatische modus heeft een computer nodig, omdat de extensie alleen in een computerbrowser werkt. Houd de bingopagina tijdens het spel open op je telefoon."
+    "Kan de spelleider meespelen, en het spel leiden vanaf een telefoon?",
+    "In de automatische modus vinkt de extensie de nummers aan en ziet de spelleider nooit de titels, dus kan hij net als iedereen meedoen met zijn telefoon. De automatische modus heeft een computer nodig, omdat de extensie alleen in desktopbrowsers werkt. In de handmatige modus ziet de spelleider de titels, dus kan hij alleen meespelen als hij elk nummer van de playlist kent. De handmatige modus werkt op een telefoon of tablet; houd de bingopagina tijdens het spel open."
    ],
    [
     "Waar staan onze gegevens?",
@@ -546,7 +522,7 @@
    ],
    [
     "Automatisch of handmatig?",
-    "Automatisch: de muziek speelt in de browser van de computer van de spelleider en de gratis extensie vinkt elk nummer vanzelf aan, dus de spelleider kan meespelen (Chrome, Edge of Firefox op een computer nodig). Je moet bij de muziekdienst ingelogd zijn en die moet daar spelen; een betaald account is het best, want advertenties kunnen niet worden aangevinkt. Handmatig: de muziek speelt van waar dan ook en de spelleider tikt elk nummer aan als het speelt; het werkt op een telefoon of tablet, zonder extensie."
+    "Automatisch: de muziek speelt in de browser van de spelleider en de gratis extensie vinkt elk nummer vanzelf aan (Chrome, Edge of Firefox nodig). Je moet bij de muziekdienst ingelogd zijn en die moet daar spelen; een betaald account is het best, want advertenties kunnen niet worden aangevinkt. Handmatig: de muziek speelt van waar dan ook en de spelleider tikt elk nummer aan als het speelt; zonder extensie."
    ]
   ],
   "finalTitle": "Klaar voor vanavond?",
@@ -608,12 +584,8 @@
     "Więcej graczy potrzebuje więcej piosenek, żeby nie wszyscy wygrywali naraz: około 48–58 piosenek, zależnie od liczby graczy (48 dla 4 graczy, 58 dla 30). Jeśli twoja playlista jest krótka, aplikacja powie ci, dla ilu graczy wystarczy."
    ],
    [
-    "Czy prowadzący też może grać?",
-    "Tak, w trybie automatycznym: rozszerzenie zaznacza piosenki, a prowadzący nigdy nie widzi tytułów, więc może dołączyć z telefonu jak wszyscy. W trybie ręcznym prowadzący zaznacza piosenki i widzi tytuły, więc też może grać, jeśli zna wszystkie piosenki z playlisty."
-   ],
-   [
-    "Czy mogę prowadzić grę z telefonu?",
-    "Tak, w trybie ręcznym: muzyka może lecieć z dowolnego urządzenia, a ty stukasz każdą piosenkę, kiedy leci. Tryb automatyczny wymaga komputera, bo rozszerzenie działa tylko w przeglądarce na komputerze. Podczas gry trzymaj stronę bingo otwartą na telefonie."
+    "Czy prowadzący może grać i prowadzić grę z telefonu?",
+    "W trybie automatycznym rozszerzenie zaznacza piosenki, a prowadzący nigdy nie widzi tytułów, więc może dołączyć z telefonu jak wszyscy. Tryb automatyczny wymaga komputera, bo rozszerzenie działa tylko w przeglądarkach desktopowych. W trybie ręcznym prowadzący widzi tytuły, więc może grać tylko wtedy, gdy zna wszystkie piosenki z playlisty. Tryb ręczny działa na telefonie lub tablecie; podczas gry trzymaj otwartą stronę bingo."
    ],
    [
     "Gdzie są nasze dane?",
@@ -641,7 +613,7 @@
    ],
    [
     "Automatycznie czy ręcznie?",
-    "Automatycznie: muzyka gra w przeglądarce na komputerze prowadzącego, a darmowe rozszerzenie samo zaznacza każdą piosenkę, więc prowadzący też może grać (potrzebny komputer z Chrome, Edge lub Firefox). Serwis muzyczny musi być tam zalogowany i grać; najlepiej z płatnym kontem, bo reklam nie da się zaznaczyć. Ręcznie: muzyka gra z dowolnego miejsca, a prowadzący stuka każdą piosenkę, kiedy leci; działa na telefonie lub tablecie, bez rozszerzenia."
+    "Automatycznie: muzyka gra w przeglądarce prowadzącego, a darmowe rozszerzenie samo zaznacza każdą piosenkę (potrzebny Chrome, Edge lub Firefox). Serwis muzyczny musi być tam zalogowany i grać; najlepiej z płatnym kontem, bo reklam nie da się zaznaczyć. Ręcznie: muzyka gra z dowolnego miejsca, a prowadzący stuka każdą piosenkę, kiedy leci; bez rozszerzenia."
    ]
   ],
   "finalTitle": "Gotowi na dzisiejszy wieczór?",
@@ -703,12 +675,8 @@
     "Viac hráčov potrebuje viac pesničiek, aby nevyhrali všetci naraz: asi 48–58 pesničiek, podľa počtu hráčov (48 pre 4 hráčov, 58 pre 30). Ak je tvoj playlist krátky, aplikácia ti povie, pre koľko hráčov stačí."
    ],
    [
-    "Môže moderátor hrať tiež?",
-    "Áno, v automatickom režime: rozšírenie označuje pesničky a moderátor nikdy nevidí ich názvy, takže sa môže pridať z mobilu ako všetci ostatní. V ručnom režime moderátor označuje pesničky a vidí ich názvy, takže môže hrať aj on, ak pozná všetky pesničky v playliste."
-   ],
-   [
-    "Môžem moderovať z mobilu?",
-    "Áno, v ručnom režime: hudba môže hrať z akéhokoľvek zariadenia a každú pesničku ťukneš, keď zaznie. Automatický režim potrebuje počítač, lebo rozšírenie funguje iba v prehliadači na počítači. Počas hry nechaj stránku binga otvorenú v mobile."
+    "Môže moderátor hrať a moderovať z mobilu?",
+    "V automatickom režime rozšírenie označuje pesničky a moderátor nikdy nevidí ich názvy, takže sa môže pridať z mobilu ako všetci ostatní. Automatický režim potrebuje počítač, lebo rozšírenie funguje iba v desktopových prehliadačoch. V ručnom režime moderátor vidí názvy pesničiek, takže môže hrať, iba ak pozná všetky pesničky v playliste. Ručný režim funguje na mobile aj tablete; počas hry nechaj otvorenú stránku binga."
    ],
    [
     "Kde sú naše dáta?",
@@ -736,7 +704,7 @@
    ],
    [
     "Automaticky alebo ručne?",
-    "Automaticky: hudba hrá v prehliadači na počítači moderátora a bezplatné rozšírenie samo označí každú pesničku, takže moderátor môže hrať tiež (treba Chrome, Edge alebo Firefox na počítači). Hudobná služba tam musí byť prihlásená a hrať; najlepšie s plateným účtom, lebo reklamy sa nedajú označiť. Ručne: hudba hrá odkiaľkoľvek a moderátor ťukne každú pesničku, keď hrá; funguje to na mobile aj tablete, bez rozšírenia."
+    "Automaticky: hudba hrá v prehliadači moderátora a bezplatné rozšírenie samo označí každú pesničku (treba Chrome, Edge alebo Firefox). Hudobná služba tam musí byť prihlásená a hrať; najlepšie s plateným účtom, lebo reklamy sa nedajú označiť. Ručne: hudba hrá odkiaľkoľvek a moderátor ťukne každú pesničku, keď hrá; bez rozšírenia."
    ]
   ],
   "finalTitle": "Pripravení na dnešný večer?",
