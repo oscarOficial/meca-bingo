@@ -215,6 +215,8 @@ def shot(page, name, full=False):
     if on(section): page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
 
 READY = "document.readyState === 'complete' && !!window.Events && !!window.FX"
+# the host's language picker is not displayed and none of its options can be reached
+LANG_HIDDEN = "getComputedStyle(document.getElementById('lang')).display === 'none' && ![...document.querySelectorAll('#lang summary, #lang [data-v]')].some(e => e.getClientRects().length)"
 FAILED = {}  # page -> its failed requests, to say why it never got ready
 
 def off_season(x):  # a page or a context, before its first navigation
@@ -412,6 +414,7 @@ def run():
             if on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")
                 check('game screen says the mode', 'manual' in host.inner_text('#modeBanner').lower())
+                check('host game: the language picker is hidden (a game keeps its language)', host.evaluate(LANG_HIDDEN))
                 ctx.set_offline(True); time.sleep(0.3)
                 b = host.evaluate("[document.getElementById('modeBanner').className, document.getElementById('modeBanner').innerText, I18N.get(document.documentElement.lang).roomOffline]")
                 check('offline: the game banner warns players cannot join', 'warn' in b[0].split() and b[1].strip() == b[2], str(b[:2]))
@@ -518,6 +521,15 @@ def run():
             private = ['Ana'] + [x.strip() for l in SONGS.splitlines() if ' - ' in l for x in l.split(' - ', 1)]
             leak = [l for l in logs['host'] + logs['player'] if any(x and x in l for x in private)]
             check('console: no [mb-net] line has the player name or a song', not leak, str(leak[:3]))
+            if on('host'):
+                # reloading mid-game keeps the language picker hidden; End game brings it back and it works
+                host.set_viewport_size({'width': 1366, 'height': 850}); host.reload(); ready(host, READY + " && document.body.classList.contains('ingame')")
+                check('host game after reload: the language picker stays hidden', host.evaluate(LANG_HIDDEN))
+                host.click('#endBtn'); settle(host, "document.getElementById('modal').open"); host.click('#mYes'); settle(host, "!document.body.classList.contains('ingame')")
+                host.click('#lang>summary'); host.click('#lang [data-v="es"]'); time.sleep(0.2)
+                r = host.evaluate("[getComputedStyle(document.getElementById('lang')).display, document.documentElement.lang, document.getElementById('create').textContent.trim() === I18N.get('es').create]")
+                check('host after End game: the language picker is back and switches the language', r[0] != 'none' and r[1] == 'es' and r[2], str(r))
+                host.click('#lang>summary'); host.click('#lang [data-v="en"]'); time.sleep(0.2)
             ctx.close()
         part('landing')
         for lang in (('es', 'en') if on('landing') else ()):
