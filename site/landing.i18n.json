@@ -39,7 +39,7 @@
    ],
    [
     "Can the host play, and can I host from a phone?",
-    "In automatic mode the extension marks the songs and the host never sees their names, so the host can join from a phone like everyone else. Automatic mode needs a computer, because the extension only works in a computer browser. In manual mode the host sees the song names, so the host can play only if they know every song in the playlist. Manual mode works from a phone or tablet: keep the bingo page open on it during the game."
+    "In automatic mode the extension marks the songs and the host never sees their names, so the host can join from a phone like everyone else. Automatic mode needs a computer, because the extension only works in desktop browsers. In manual mode the host sees the song names, so the host can play only if they know every song in the playlist. Manual mode works from a phone or tablet; keep the bingo page open during the game."
    ],
    [
     "Where is our data?",
@@ -130,7 +130,7 @@
    ],
    [
     "¿Puede jugar el presentador? ¿Y presentar desde el móvil?",
-    "En modo automático la extensión marca las canciones y el presentador nunca ve los títulos, así que puede unirse desde su móvil como los demás. El modo automático necesita un ordenador, porque la extensión solo funciona en el navegador del ordenador. En modo manual el presentador ve los títulos, así que solo puede jugar si conoce todas las canciones de la playlist. El modo manual funciona desde el móvil o la tablet: mantén la página del bingo abierta en él durante la partida."
+    "En modo automático la extensión marca las canciones y el presentador nunca ve los títulos, así que puede unirse desde su móvil como los demás. El modo automático necesita un ordenador, porque la extensión solo funciona en navegadores de escritorio. En modo manual el presentador ve los títulos, así que solo puede jugar si conoce todas las canciones de la playlist. El modo manual funciona desde el móvil o la tablet; deja la página del bingo abierta durante la partida."
    ],
    [
     "¿Dónde están nuestros datos?",
@@ -221,7 +221,7 @@
    ],
    [
     "L’animateur peut-il jouer, et animer depuis un téléphone ?",
-    "En mode automatique, l’extension coche les chansons et l’animateur ne voit jamais les titres, il peut donc rejoindre la partie depuis son téléphone comme tout le monde. Le mode automatique demande un ordinateur, car l’extension ne marche que dans un navigateur d’ordinateur. En mode manuel, l’animateur voit les titres, il ne peut donc jouer que s’il connaît toutes les chansons de la playlist. Le mode manuel marche sur téléphone ou tablette : garde la page du bingo ouverte dessus pendant la partie."
+    "En mode automatique, l’extension coche les chansons et l’animateur ne voit jamais les titres, il peut donc rejoindre la partie depuis son téléphone comme tout le monde. Le mode automatique demande un ordinateur, car l’extension ne marche que dans les navigateurs de bureau. En mode manuel, l’animateur voit les titres, il ne peut donc jouer que s’il connaît toutes les chansons de la playlist. Le mode manuel marche sur téléphone ou tablette ; garde la page du bingo ouverte pendant la partie."
    ],
    [
     "Où sont nos données ?",
@@ -312,7 +312,7 @@
    ],
    [
     "Kann die Spielleitung mitspielen und das Spiel vom Handy aus leiten?",
-    "Im automatischen Modus markiert die Erweiterung die Songs und die Spielleitung sieht nie die Titel, kann also wie alle anderen mit dem Handy mitspielen. Der automatische Modus braucht einen Computer, weil die Erweiterung nur in einem Computer-Browser läuft. Im manuellen Modus sieht die Spielleitung die Titel, kann also nur mitspielen, wenn sie jeden Song der Playlist kennt. Der manuelle Modus geht mit Handy oder Tablet: Lass die Bingo-Seite während des Spiels darauf offen."
+    "Im automatischen Modus markiert die Erweiterung die Songs und die Spielleitung sieht nie die Titel, kann also wie alle anderen mit dem Handy mitspielen. Der automatische Modus braucht einen Computer, weil die Erweiterung nur in Desktop-Browsern läuft. Im manuellen Modus sieht die Spielleitung die Titel, kann also nur mitspielen, wenn sie jeden Song der Playlist kennt. Der manuelle Modus geht mit Handy oder Tablet; lass die Bingo-Seite während des Spiels offen."
    ],
    [
     "Wo sind unsere Daten?",
@@ -403,7 +403,7 @@
    ],
    [
     "Chi presenta può giocare, e presentare dal telefono?",
-    "In modo automatico l’estensione segna le canzoni e chi presenta non vede mai i titoli, quindi può entrare dal telefono come tutti gli altri. Il modo automatico richiede un computer, perché l’estensione funziona solo nel browser di un computer. In modo manuale chi presenta vede i titoli, quindi può giocare solo se conosce tutte le canzoni della playlist. Il modo manuale funziona da telefono o tablet: tieni aperta lì la pagina della tombola durante la partita."
+    "In modo automatico l’estensione segna le canzoni e chi presenta non vede mai i titoli, quindi può entrare dal telefono come tutti gli altri. Il modo automatico richiede un computer, perché l’estensione funziona solo nei browser desktop. In modo manuale chi presenta vede i titoli, quindi può giocare solo se conosce tutte le canzoni della playlist. Il modo manuale funziona da telefono o tablet; tieni aperta la pagina della tombola durante la partita."
    ],
    [
     "Dove sono i nostri dati?",
@@ -494,7 +494,7 @@
    ],
    [
     "Kan de spelleider meespelen, en het spel leiden vanaf een telefoon?",
-    "In de automatische modus vinkt de extensie de nummers aan en ziet de spelleider nooit de titels, dus kan hij net als iedereen meedoen met zijn telefoon. De automatische modus heeft een computer nodig, omdat de extensie alleen in een computerbrowser werkt. In de handmatige modus ziet de spelleider de titels, dus kan hij alleen meespelen als hij elk nummer van de playlist kent. De handmatige modus werkt op een telefoon of tablet: houd de bingopagina daar tijdens het spel open."
+    "In de automatische modus vinkt de extensie de nummers aan en ziet de spelleider nooit de titels, dus kan hij net als iedereen meedoen met zijn telefoon. De automatische modus heeft een computer nodig, omdat de extensie alleen in desktopbrowsers werkt. In de handmatige modus ziet de spelleider de titels, dus kan hij alleen meespelen als hij elk nummer van de playlist kent. De handmatige modus werkt op een telefoon of tablet; houd de bingopagina tijdens het spel open."
    ],
    [
     "Waar staan onze gegevens?",
@@ -585,7 +585,7 @@
    ],
    [
     "Czy prowadzący może grać i prowadzić grę z telefonu?",
-    "W trybie automatycznym rozszerzenie zaznacza piosenki, a prowadzący nigdy nie widzi tytułów, więc może dołączyć z telefonu jak wszyscy. Tryb automatyczny wymaga komputera, bo rozszerzenie działa tylko w przeglądarce na komputerze. W trybie ręcznym prowadzący widzi tytuły, więc może grać tylko wtedy, gdy zna wszystkie piosenki z playlisty. Tryb ręczny działa na telefonie lub tablecie: podczas gry trzymaj na nim otwartą stronę bingo."
+    "W trybie automatycznym rozszerzenie zaznacza piosenki, a prowadzący nigdy nie widzi tytułów, więc może dołączyć z telefonu jak wszyscy. Tryb automatyczny wymaga komputera, bo rozszerzenie działa tylko w przeglądarkach desktopowych. W trybie ręcznym prowadzący widzi tytuły, więc może grać tylko wtedy, gdy zna wszystkie piosenki z playlisty. Tryb ręczny działa na telefonie lub tablecie; podczas gry trzymaj otwartą stronę bingo."
    ],
    [
     "Gdzie są nasze dane?",
@@ -676,7 +676,7 @@
    ],
    [
     "Môže moderátor hrať a moderovať z mobilu?",
-    "V automatickom režime rozšírenie označuje pesničky a moderátor nikdy nevidí ich názvy, takže sa môže pridať z mobilu ako všetci ostatní. Automatický režim potrebuje počítač, lebo rozšírenie funguje iba v prehliadači na počítači. V ručnom režime moderátor vidí názvy pesničiek, takže môže hrať, iba ak pozná všetky pesničky v playliste. Ručný režim funguje na mobile aj tablete: počas hry na ňom nechaj otvorenú stránku binga."
+    "V automatickom režime rozšírenie označuje pesničky a moderátor nikdy nevidí ich názvy, takže sa môže pridať z mobilu ako všetci ostatní. Automatický režim potrebuje počítač, lebo rozšírenie funguje iba v desktopových prehliadačoch. V ručnom režime moderátor vidí názvy pesničiek, takže môže hrať, iba ak pozná všetky pesničky v playliste. Ručný režim funguje na mobile aj tablete; počas hry nechaj otvorenú stránku binga."
    ],
    [
     "Kde sú naše dáta?",
