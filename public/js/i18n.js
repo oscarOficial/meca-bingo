@@ -71,7 +71,7 @@
       undo: 'Undo last', claims: 'Calls', noClaims: 'Nobody has called yet', winners: 'Winners',
       endGame: 'End game', endConfirm: 'End this game? Players will be disconnected.', cancel: 'Cancel', confirm: 'Confirm',
       leaveTitle: 'Go to the home page?', leaveHost: 'Players will be disconnected until you come back to this page. Your game is kept.',
-      fullscreen: 'Full screen', timeUp: 'Time! Next song', timeUpPaused: n => `Time! Music paused, ${n} for the next song`,
+      fullscreen: 'Full screen', timeUp: 'Time! Next song', timerOff: 'Turn off the timer for this song', timeUpPaused: n => `Time! Music paused, ${n} for the next song`,
       ctlPrev: 'Previous song', ctlNext: 'Next song', ctlPlay: 'Play', ctlPause: 'Pause',
       valid: 'VALID!', nope: 'NOPE', youWrong: 'You marked a song that has not played yet', youIncomplete: 'Your prize is not complete yet', reasonWrong: 'marked a song that has not played', reasonIncomplete: 'the prize is not complete',
       // player
@@ -157,7 +157,7 @@
       undo: 'Deshacer', claims: 'Cantos', noClaims: 'Nadie ha cantado todavía', winners: 'Ganadores',
       endGame: 'Terminar partida', endConfirm: '¿Terminar la partida? Los jugadores se desconectarán.', cancel: 'Cancelar', confirm: 'Confirmar',
       leaveTitle: '¿Ir a la página de inicio?', leaveHost: 'Los jugadores se desconectarán hasta que vuelvas a esta página. Tu partida se guarda.',
-      fullscreen: 'Pantalla completa', timeUp: '¡Tiempo! Siguiente canción', timeUpPaused: n => `¡Tiempo! Música en pausa, ${n} para la siguiente`,
+      fullscreen: 'Pantalla completa', timeUp: '¡Tiempo! Siguiente canción', timerOff: 'Quitar el temporizador en esta canción', timeUpPaused: n => `¡Tiempo! Música en pausa, ${n} para la siguiente`,
       ctlPrev: 'Canción anterior', ctlNext: 'Siguiente canción', ctlPlay: 'Reproducir', ctlPause: 'Pausa',
       valid: '¡VÁLIDO!', nope: 'NOPE', youWrong: 'Has marcado una canción que todavía no ha sonado', youIncomplete: 'Tu premio aún no está completo', reasonWrong: 'marcó una canción que no ha sonado', reasonIncomplete: 'el premio no está completo',
       yourName: 'Tu nombre', namePh: 'Para saber quién gana', letsGo: '¡Vamos!', connecting: 'Conectando con la partida…',
@@ -242,7 +242,7 @@
       undo: 'Annuler la dernière', claims: 'Annonces', noClaims: 'Personne n’a encore annoncé', winners: 'Gagnants',
       endGame: 'Terminer la partie', endConfirm: 'Terminer cette partie ? Les joueurs seront déconnectés.', cancel: 'Annuler', confirm: 'Confirmer',
       leaveTitle: 'Aller à la page d’accueil ?', leaveHost: 'Les joueurs seront déconnectés jusqu’à ce que vous reveniez sur cette page. Votre partie est conservée.',
-      fullscreen: 'Plein écran', timeUp: 'Temps écoulé ! Chanson suivante', timeUpPaused: n => `Temps écoulé ! Musique en pause, ${n} pour la suivante`,
+      fullscreen: 'Plein écran', timeUp: 'Temps écoulé ! Chanson suivante', timerOff: 'Désactiver le minuteur pour cette chanson', timeUpPaused: n => `Temps écoulé ! Musique en pause, ${n} pour la suivante`,
       ctlPrev: 'Chanson précédente', ctlNext: 'Chanson suivante', ctlPlay: 'Lecture', ctlPause: 'Pause',
       valid: 'VALABLE !', nope: 'NOPE', youWrong: 'Tu as coché une chanson qui n’est pas encore passée', youIncomplete: 'Ton prix n’est pas encore complet', reasonWrong: 'a coché une chanson qui n’est pas passée', reasonIncomplete: 'le prix n’est pas complet',
       // player
@@ -328,7 +328,7 @@
       undo: 'Letzten rückgängig', claims: 'Rufe', noClaims: 'Noch hat niemand gerufen', winners: 'Gewinner',
       endGame: 'Spiel beenden', endConfirm: 'Dieses Spiel beenden? Die Spieler werden getrennt.', cancel: 'Abbrechen', confirm: 'Bestätigen',
       leaveTitle: 'Zur Startseite?', leaveHost: 'Die Spieler werden getrennt, bis du zu dieser Seite zurückkehrst. Dein Spiel bleibt gespeichert.',
-      fullscreen: 'Vollbild', timeUp: 'Zeit um! Nächster Song', timeUpPaused: n => `Zeit um! Musik pausiert, ${n} für den nächsten Song`,
+      fullscreen: 'Vollbild', timeUp: 'Zeit um! Nächster Song', timerOff: 'Timer für diesen Song ausschalten', timeUpPaused: n => `Zeit um! Musik pausiert, ${n} für den nächsten Song`,
       ctlPrev: 'Vorheriger Song', ctlNext: 'Nächster Song', ctlPlay: 'Abspielen', ctlPause: 'Pause',
       valid: 'GÜLTIG!', nope: 'NOPE', youWrong: 'Du hast einen Song markiert, der noch nicht lief', youIncomplete: 'Dein Preis ist noch nicht vollständig', reasonWrong: 'hat einen Song markiert, der noch nicht lief', reasonIncomplete: 'der Preis ist nicht vollständig',
       // player
@@ -414,7 +414,7 @@
       undo: 'Annulla l’ultima', claims: 'Chiamate', noClaims: 'Nessuno ha ancora chiamato', winners: 'Vincitori',
       endGame: 'Termina partita', endConfirm: 'Terminare la partita? I giocatori verranno disconnessi.', cancel: 'Annulla', confirm: 'Conferma',
       leaveTitle: 'Andare alla pagina iniziale?', leaveHost: 'I giocatori verranno disconnessi finché non torni su questa pagina. La partita resta salvata.',
-      fullscreen: 'Schermo intero', timeUp: 'Tempo! Prossima canzone', timeUpPaused: n => `Tempo! Musica in pausa, ${n} per la prossima`,
+      fullscreen: 'Schermo intero', timeUp: 'Tempo! Prossima canzone', timerOff: 'Disattiva il timer per questa canzone', timeUpPaused: n => `Tempo! Musica in pausa, ${n} per la prossima`,
       ctlPrev: 'Canzone precedente', ctlNext: 'Canzone successiva', ctlPlay: 'Riproduci', ctlPause: 'Pausa',
       valid: 'VALIDO!', nope: 'NOPE', youWrong: 'Hai segnato una canzone che non è ancora suonata', youIncomplete: 'Il tuo premio non è ancora completo', reasonWrong: 'ha segnato una canzone che non è suonata', reasonIncomplete: 'il premio non è completo',
       // player
@@ -500,7 +500,7 @@
       undo: 'Laatste ongedaan maken', claims: 'Roepen', noClaims: 'Nog niemand heeft geroepen', winners: 'Winnaars',
       endGame: 'Spel beëindigen', endConfirm: 'Dit spel beëindigen? De spelers worden losgekoppeld.', cancel: 'Annuleren', confirm: 'Bevestigen',
       leaveTitle: 'Naar de startpagina?', leaveHost: 'De spelers worden losgekoppeld tot je terugkomt op deze pagina. Je spel blijft bewaard.',
-      fullscreen: 'Volledig scherm', timeUp: 'Tijd! Volgend nummer', timeUpPaused: n => `Tijd! Muziek gepauzeerd, ${n} voor het volgende nummer`,
+      fullscreen: 'Volledig scherm', timeUp: 'Tijd! Volgend nummer', timerOff: 'Timer uitzetten voor dit nummer', timeUpPaused: n => `Tijd! Muziek gepauzeerd, ${n} voor het volgende nummer`,
       ctlPrev: 'Vorig nummer', ctlNext: 'Volgend nummer', ctlPlay: 'Afspelen', ctlPause: 'Pauze',
       valid: 'GELDIG!', nope: 'NOPE', youWrong: 'Je hebt een nummer aangevinkt dat nog niet gespeeld is', youIncomplete: 'Je prijs is nog niet compleet', reasonWrong: 'vinkte een nummer aan dat nog niet speelde', reasonIncomplete: 'de prijs is niet compleet',
       // player
@@ -586,7 +586,7 @@
       undo: 'Cofnij ostatnią', claims: 'Zgłoszenia', noClaims: 'Nikt jeszcze nie zgłosił', winners: 'Zwycięzcy',
       endGame: 'Zakończ grę', endConfirm: 'Zakończyć tę grę? Gracze zostaną rozłączeni.', cancel: 'Anuluj', confirm: 'Potwierdź',
       leaveTitle: 'Przejść do strony głównej?', leaveHost: 'Gracze zostaną rozłączeni, dopóki nie wrócisz na tę stronę. Twoja gra zostanie zachowana.',
-      fullscreen: 'Pełny ekran', timeUp: 'Czas! Następna piosenka', timeUpPaused: n => `Czas! Muzyka wstrzymana, ${n} by przejść do następnej`,
+      fullscreen: 'Pełny ekran', timeUp: 'Czas! Następna piosenka', timerOff: 'Wyłącz minutnik dla tej piosenki', timeUpPaused: n => `Czas! Muzyka wstrzymana, ${n} by przejść do następnej`,
       ctlPrev: 'Poprzednia piosenka', ctlNext: 'Następna piosenka', ctlPlay: 'Odtwórz', ctlPause: 'Pauza',
       valid: 'WAŻNE!', nope: 'NOPE', youWrong: 'Zaznaczyłeś piosenkę, która jeszcze nie leciała', youIncomplete: 'Twoja nagroda nie jest jeszcze kompletna', reasonWrong: 'zaznaczył piosenkę, która nie leciała', reasonIncomplete: 'nagroda nie jest kompletna',
       // player
@@ -672,7 +672,7 @@
       undo: 'Vrátiť poslednú', claims: 'Ohlásenia', noClaims: 'Zatiaľ nikto neohlásil', winners: 'Víťazi',
       endGame: 'Ukončiť hru', endConfirm: 'Ukončiť túto hru? Hráči sa odpoja.', cancel: 'Zrušiť', confirm: 'Potvrdiť',
       leaveTitle: 'Prejsť na úvodnú stránku?', leaveHost: 'Hráči budú odpojení, kým sa nevrátiš na túto stránku. Tvoja hra zostane uložená.',
-      fullscreen: 'Celá obrazovka', timeUp: 'Čas! Ďalšia pesnička', timeUpPaused: n => `Čas! Hudba pozastavená, ${n} pre ďalšiu pesničku`,
+      fullscreen: 'Celá obrazovka', timeUp: 'Čas! Ďalšia pesnička', timerOff: 'Vypnúť časovač pre túto pesničku', timeUpPaused: n => `Čas! Hudba pozastavená, ${n} pre ďalšiu pesničku`,
       ctlPrev: 'Predchádzajúca pesnička', ctlNext: 'Ďalšia pesnička', ctlPlay: 'Prehrať', ctlPause: 'Pozastaviť',
       valid: 'PLATÍ!', nope: 'NOPE', youWrong: 'Označil si pesničku, ktorá ešte nehrala', youIncomplete: 'Tvoja výhra ešte nie je kompletná', reasonWrong: 'označil pesničku, ktorá nehrala', reasonIncomplete: 'výhra nie je kompletná',
       // player

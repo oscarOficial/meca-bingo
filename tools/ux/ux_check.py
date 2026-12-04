@@ -427,6 +427,12 @@ def run():
                 n0 = pg.evaluate(tm); pg.evaluate(pause + '(false)'); time.sleep(0.3); n1 = pg.evaluate(tm); time.sleep(2.7); n2 = pg.evaluate(tm)
                 pg.evaluate(pause + '(true)'); time.sleep(1.6); n3 = pg.evaluate(tm)
                 check('host: the clip timer holds while the music is paused and goes on from the same second on play', 0 < n0 < 30 and n1 == n2 and 0 < n3 < n2, f'{n0} → paused {n1}…{n2} → play {n3}')
+                # the host can turn the clip timer off for this song only; the next song counts again
+                pg.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.3); shot(pg, 'host-game-clip-phone'); page_checks(pg, 'host game with clip timer (phone-portrait)')
+                pg.click('#timer .toff'); time.sleep(1.3); off = pg.evaluate("[document.getElementById('timer').innerHTML, document.getElementById('timer').className]")
+                check('host: turning the clip timer off clears it for the song', off == ['', 'timer'], str(off))
+                pg.click('#todo .song >> nth=0'); time.sleep(0.3); back = pg.evaluate("[" + tm + ", !!document.querySelector('#timer .toff')]")
+                check('host: the next song starts the clip timer again, with its off button', back == [30, True], str(back))
                 pg.close()
             host.click('#create'); time.sleep(0.6)
             if on('host'):
