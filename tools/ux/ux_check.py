@@ -300,6 +300,12 @@ def run():
                 pg.reload(); ready(pg); r3 = pg.evaluate(STEP_JS)
                 pg.click('#stepper [data-go="1"]'); pg.click('#plChange'); pg.reload(); ready(pg); r1 = pg.evaluate(STEP_JS)
                 check('host setup: reload on step 3 stays there; clearing the playlist and reloading shows step 1', r3['cur'] == 3 and r3['shown'] == [3] and r1['cur'] == 1 and r1['shown'] == [] and r1['saved'] == 1 and pg.is_visible('#plUrl'), f'{r3} / {r1}')
+                # a step saved by the old layout (1 music, 2 how to play, 3 prizes, 4 extras) keeps its number and shows the new content
+                pg.click('#tOrPaste'); pg.fill('#paste', SONG_LIST); pg.click('#useList')
+                for k, sel in ((2, '#msgWait'), (4, '#create')):
+                    pg.evaluate(f"(() => {{ const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = {k}; localStorage.setItem('meca-host', JSON.stringify(s)); }})()"); pg.reload(); ready(pg)
+                    r = pg.evaluate(STEP_JS)
+                    check(f'host setup: an old saved step {k} reloads on step {k} with its new content', r['cur'] == k and r['shown'] == [k] and pg.is_visible(sel) and pg.is_visible('#tPhotos') == (k == 2), str(r))
                 pg.close()
             if not host.evaluate("document.getElementById('tOrPaste').parentElement.open"): host.click('#tOrPaste')
             host.fill('#paste', SONG_LIST); host.click('#useList')
@@ -307,15 +313,21 @@ def run():
             # step 1, music: the list is checked, the host goes on with Next
             r = step_is(host, 1, 'host setup')
             check('host setup: enough songs, Next enabled, no Back, no Start', r['next'] == 'enabled' and not host.is_visible('#stepBack') and not host.is_visible('#create'), str(r))
-            if on('host'): step_shot(host, 1)
-            # step 2, how to play
-            next_step(host); step_is(host, 2, 'host setup after Next')
+            # step 1 also holds how to play: the mode picker under the playlist, the song list folded so it stays close
+            m = host.evaluate("[!document.getElementById('plTracks').parentElement.open, document.getElementById('modePick').getBoundingClientRect().top > document.querySelector('.plbar').getBoundingClientRect().bottom]")
+            check('host setup step 1: mode picker shown under the playlist, song list folded', host.is_visible('#modePick') and m == [True, True], str(m))
             host.click('#modePick [data-mode="auto"]'); settle(host, VISIBLE % 'extWarn')
             check('auto mode without extension shows how to get it', host.is_visible('#extWarn'))
             w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
             shot(host, 'host-modes-phone', full=True); page_checks(host, 'host modes (phone-portrait)')
             host.set_viewport_size({'width': 1366, 'height': 850})
             host.click('#modePick [data-mode="manual"]')
+            if on('host'): step_shot(host, 1)
+            # step 2, photos and messages: an open card, not a fold
+            next_step(host); step_is(host, 2, 'host setup after Next')
+            p = host.evaluate("""(() => { const w = document.getElementById('tPhotosWhy');
+              return [!!w.textContent.trim() && !!w.getClientRects().length, !!document.getElementById('photoIn').closest('label').getClientRects().length, !document.getElementById('msgWait').closest('details'), document.querySelectorAll('#thumbs img').length]; })()""")
+            check('host setup step 2: photos and messages open with the "why" line, the added photo and the messages', p[:3] == [True, True, True] and p[3] >= 1 and host.is_visible('#msgWait') and host.is_visible('#msgLose'), str(p))
             if on('host'):
                 step_shot(host, 2)
                 # the smallest phone: Back and Next side by side, inside the screen
@@ -323,6 +335,10 @@ def run():
                 b = host.evaluate("(() => { const a = document.getElementById('stepBack').getBoundingClientRect(), n = document.getElementById('stepNext').getBoundingClientRect(); return [Math.abs(a.top - n.top) < 1, a.left >= 0, n.right <= innerWidth, Math.round(Math.min(a.height, n.height))]; })()")
                 check('host step 2 (phone-small): Back and Next side by side inside the screen', b[0] and b[1] and b[2] and b[3] >= MIN_TAP, str(b))
                 shot(host, 'host-step-2-phone-small'); page_checks(host, 'host step 2 (phone-small)')
+                f = host.evaluate("""(() => { const sl = document.querySelector('#stepper [aria-current=step] .sl'), keep = sl.textContent, lh = parseFloat(getComputedStyle(sl).lineHeight), bad = [];
+                  for (const l of Object.keys(I18N.T)) for (const n of I18N.get(l).stepNames) { sl.textContent = n; if (sl.scrollWidth > sl.clientWidth || sl.getBoundingClientRect().height > 2 * lh + 1) bad.push(l + ': ' + n); }
+                  sl.textContent = keep; return bad; })()""")
+                check('host stepper (phone-small): every step name fits, at most two lines, in every language', not f, ', '.join(f))
                 host.set_viewport_size({'width': 1366, 'height': 850})
                 host.click('#stepBack'); time.sleep(0.2); step_is(host, 1, 'host setup after Back')
                 next_step(host)
@@ -358,7 +374,7 @@ def run():
             check('host setup after reload: prizes and playlist kept', host.evaluate(kept) == before and before[0] == 3, f'{host.evaluate(kept)} vs {before}')
             # step 4, extras and start
             next_step(host); r = step_is(host, 4, 'host setup after Next')
-            check('host setup step 4: Start instead of Next, Back shown', r['next'] == 'hidden' and host.is_visible('#create') and host.is_visible('#stepBack'), str(r))
+            check('host setup step 4: Start instead of Next, Back shown, no photos fold', r['next'] == 'hidden' and host.is_visible('#create') and host.is_visible('#stepBack') and not host.is_visible('#tPhotos'), str(r))
             if on('host'):
                 step_shot(host, 4)
                 # a done step in the indicator goes back to it; later steps can't be tapped
