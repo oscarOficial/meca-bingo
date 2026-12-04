@@ -212,7 +212,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 
 ### Pending, by impact (4 Dec: follow-ups and host feedback)
 
-- [ ] Christmas event with a livelier animated background
+- [x] Christmas event with a livelier animated background → task/christmas-event-with-a-livelier-animated
     Darle más vida al evento de Navidad: un fondo muy creativo y animado (estrellas fugaces, Papá Noel y los Reyes Magos volando "borrachos"…) para que tenga más impacto. Proponer ideas y formas animadas que queden chulas.
     Note: Christmas is a special event (`site/events/christmas/`: `layer.css`, `event.json`, images in `public/img/events/christmas/`), active 1 Dec – 6 Jan, a layer over any skin. Today: two snow layers, a tree, a gift and a star at the edges (`.evbg`), snowflake on mark, coal on a wrong call, confetti on a win. The spec proposes 3–4 options with how each would be done, and asks the human to pick in `## Questions`. Ideas: shooting stars crossing the sky now and then; Santa's sleigh (and the Three Kings on camels) flying across with a wobbly, tipsy path and a trail of sparkles; twinkling fairy lights along the top edge; a snow pile growing at the bottom; reindeer peeking in from a corner. Rules: CSS only (or the event hooks the system already has), images with a free licence recorded like the others, `prefers-reduced-motion` turns movement off, never over the card or song names (behind content, edges only on phones), smooth on a cheap phone (transform/opacity only), works over every skin. `build_events.py` + `--check`, `EVENT=christmas python tools/ux/ux_check.py`. December is now: do it first.
 - [ ] Firefox recognises the installed extension
