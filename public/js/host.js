@@ -3,7 +3,7 @@
   const { $, icon, toast, pick, esc, store } = FX;
   const toggleFullscreen = () => FX.toggleFullscreen(() => t.noFullscreen);
   const KEY = 'meca-host';
-  const DEFAULT_CFG = { fmt: 'us', prizes: MB.defaultPrizes('us'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6 };
+  const DEFAULT_CFG = { fmt: 'us', prizes: MB.defaultPrizes('us'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6, gameName: '' };
 
   let lang = store.get('meca-lang') || (navigator.language || 'en').slice(0, 2); if (!I18N.T[lang]) lang = 'en';
   let t = I18N.get(lang);
@@ -133,6 +133,7 @@
     set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('tWorksWith', t.worksWith);
     set('tHowImport', t.howImport); $('importInfo').innerHTML = t.importInfo.map(x => `<li>${esc(x)}</li>`).join(''); seti('extLink', 'puzzle', t.getExt);
     set('tOrPaste', t.orPaste); set('useList', t.useList); set('plChange', '↺ ' + t.change); set('tSongList', t.songList || t.songs);
+    set('tGameName', t.gameNameLbl); set('tGameNameHint', t.gameNameHint); $('gameName').placeholder = t.gameNamePh;
     set('tModeTitle', t.modeTitle); seti('tModeAuto', 'headphones', t.modeAuto); seti('tModeManual', 'hand', t.modeManual); set('tModeAutoDesc', t.modeAutoDesc); set('tModeManualDesc', t.modeManualDesc);
     const facts = (id, l, ics) => $(id).innerHTML = l.map((x, i) => `<li>${icon(ics[i])} ${esc(x)}</li>`).join('');
     facts('modeAutoFacts', t.modeAutoFacts, ['headphones', 'sparkles', 'user-check', 'laptop']); facts('modeManualFacts', t.modeManualFacts, ['headphones', 'hand', 'user-check', 'smartphone']);
@@ -181,7 +182,7 @@
   function drawSetup() {
     const c = S.cfg, pl = S.playlist;
     $('step1').classList.toggle('hidden', !!pl); $('step2').classList.toggle('hidden', !pl);
-    drawMore(); $('maxPlayers').value = c.maxPlayers;
+    drawMore(); $('maxPlayers').value = c.maxPlayers; $('gameName').value = c.gameName || '';
     $('msgWait').value = S.msgs.wait.join('\n'); $('msgWin').value = S.msgs.win.join('\n'); $('msgLose').value = S.msgs.lose.join('\n');
     let ok = false;
     if (pl) {
@@ -413,10 +414,13 @@
     const p = S.players[dev]; const cells = S.cards[p.card];
     return { no: p.card + 1, fmt: S.cfg.fmt, cells: cells.map(s => s < 0 ? null : [S.playlist.tracks[s].title, S.playlist.tracks[s].artist]) };
   }
+  // the game's name (optional, set in setup): over the join card, on every phone and in the tab title
+  const gameName = () => String(S.cfg.gameName || '').trim().slice(0, 40);
+  function drawTitle(on) { const n = on ? gameName() : ''; $('gameTitle').textContent = n; $('gameTitle').classList.toggle('hidden', !n); document.title = (n ? n + ' · ' : '') + 'Meca Bingo · Host'; }
   function publicState() {
     const cur = currentPrize();
     const prizes = S.cfg.prizes.map((p, k) => ({ name: prizeTitle(k), pat: p.pat }));
-    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null };
+    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, name: gameName(), winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null };
   }
   function onMessage(cid, m, reply) {
     if (!m || !m.t) return;
@@ -454,7 +458,7 @@
   }
   function startGame() {
     lastHeard = null; EXT.signedOut = null;   // so a new game still signed out gets its toast at the first poll
-    $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); scrollTo(0, 0); document.body.classList.add('ingame');
+    $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); scrollTo(0, 0); document.body.classList.add('ingame'); drawTitle(true);
     const url = new URL('play.html', location.href).href.replace(/\?.*$/, '') + '?r=' + S.code + (new URLSearchParams(location.search).get('net') === 'local' ? '&net=local' : '') + (NET.debug ? '&debug=1' : '');
     $('codeBig').textContent = S.code; $('joinUrl').textContent = url.replace(/^https?:\/\//, '').replace(/\?.*/, '') + ' · ' + S.code; $('joinUrl').href = url;
     try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { $('qr').textContent = url; }
@@ -630,6 +634,8 @@
   $('plForm').onsubmit = e => { e.preventDefault(); importPlaylist(); };
   $('maxPlayers').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 30) { S.cfg.maxPlayers = v; save(); drawSetup(); } };
   $('maxPlayers').onchange = e => { S.cfg.maxPlayers = Math.max(1, Math.min(30, +e.target.value || 30)); e.target.value = S.cfg.maxPlayers; save(); drawSetup(); if (!songsOk) goStep(1); };   // too many players for the songs: back to the check
+  $('gameName').oninput = e => { S.cfg.gameName = e.target.value.slice(0, 40); save(); };
+  $('gameName').onchange = e => { e.target.value = S.cfg.gameName = e.target.value.trim().slice(0, 40); save(); };
   ['msgWait', 'msgWin', 'msgLose'].forEach(id => $(id).onchange = () => { readMsgs(); save(); });
   $('photoIn').onchange = async e => { for (const f of e.target.files) { const d = await shrink(f); if (d) await addPhoto(d); } e.target.value = ''; drawThumbs(); drawReel(); };
   $('clearPhotos').onclick = clearPhotos;
@@ -654,7 +660,7 @@
       prizesWon: Object.keys(S.awarded || {}).length, mode: S.mode || 'manual', claims: (S.claims || []).length, ext: EXT.on, provider: (S.playlist && S.playlist.provider) || 'unknown', fmt: S.cfg.fmt });
     net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500);
     S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save();
-    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawSetup(); goStep(4); drawExt();
+    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(4); drawExt();
   });
 
   if (window.Events) Events.restore();

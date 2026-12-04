@@ -14,7 +14,13 @@
   let P = loadP();
   let state = { prize: null, winners: {}, over: false }, net = null, connected = false, busy = false, blocked = false;
 
-  const show = id => ['enter', 'name', 'play', 'msg'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  const show = id => { ['enter', 'name', 'play', 'msg'].forEach(s => $(s).classList.toggle('hidden', s !== id)); drawTitle(); };
+  // the game's name from the host (peek or welcome): above the card and in the tab title, not on the code screen
+  let gameName = '';
+  function drawTitle() {
+    const n = $('enter').classList.contains('hidden') ? gameName : '';
+    $('gameTitle').textContent = n; $('gameTitle').classList.toggle('hidden', !n); document.title = (n ? n + ' · ' : '') + 'Meca Bingo · Player';
+  }
   function setStatus(s) { const e = $('status'); e.textContent = s === 'open' ? '● ' + t.online : s === 'lost' ? '● ' + t.reconnecting : '● ' + t.connecting; e.className = 'status pill ' + (s === 'open' ? 'ok' : 'warn'); }
   function texts() {
     t = I18N.get(lang); document.documentElement.lang = lang;
@@ -127,6 +133,7 @@
     const relang = m.lang && m.lang !== lang && I18N.T[m.lang];
     if (relang) { lang = m.lang; texts(); drawCard(); if (last) setStatus(last); }
     if (m.skin && window.Skin && Skin.valid(m.skin) && Skin.id(m.skin) !== Skin.get()) Skin.set(m.skin, false);
+    if (typeof m.name === 'string' && m.name.slice(0, 40) !== gameName) { gameName = m.name.slice(0, 40); drawTitle(); if (P.card && !$('play').classList.contains('hidden')) { sizeBoard(); fitText(); } }
     if ('event' in m && window.Events && (Events.valid(m.event) ? m.event : null) !== Events.get()) Events.set(m.event, false);
     if (m.t === 'welcome') {
       // same game, same card: keep my marks; a different card means a new game
