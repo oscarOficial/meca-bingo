@@ -39,7 +39,6 @@
 /* the player's card */
 --board-bg:transparent;--board-border:0;--board-radius:0;--board-pad:0;--board-shadow:0 0 #0000;--board-label:var(--text-muted);
 --cell-bg:var(--surface);--cell-text:var(--text);--cell-muted:var(--text-muted);--cell-border:var(--border);--cell-border-w:var(--border-w);--cell-radius:10px;
---cell-gap-bg:repeating-linear-gradient(45deg,var(--tint) 0 6px,transparent 6px 12px);--cell-gap-border:1px dashed var(--border);
 --cell-on-bg:linear-gradient(135deg,#c81d63,#d4461c);--cell-on-text:#fff;--cell-on-muted:var(--cell-on-text);--cell-on-border:transparent;
 --cell-on-shadow:inset 0 0 0 2px #ffffffd9,0 4px 14px #ff3d9a44;--cell-glow:0px;
 /* optional per-tile colours (4-colour cycle); each falls back to --cell-on-bg */
