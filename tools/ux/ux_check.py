@@ -410,6 +410,22 @@ def run():
                 check('host: picking a song length closes the list, shows it, saves it and enables the gap', got == [False, want, 'true', 30, 'false'], str(got))
                 host.click('#gap>summary'); settle(host, "document.getElementById('gap').open"); check('host: with a song length the gap dropdown opens', host.evaluate("document.getElementById('gap').open"))
                 host.click('#gap [data-v="next"]'); host.click('#clip>summary'); host.click('#clip [data-v="0"]'); host.click('#tMore'); time.sleep(0.2)
+                # the clip timer holds while the music is paused (extension faked on its own page) and goes on from there on play
+                pg = watch(off_season(browser.new_page())); pg.goto(base + '/host.html?net=local'); ready(pg)
+                pg.click('#tOrPaste'); pg.fill('#paste', SONG_LIST); pg.click('#useList')
+                pg.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.cfg.clip = 30; s.setupStep = 4; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); pg.reload(); ready(pg)
+                pg.click('#create'); settle(pg, "document.body.classList.contains('ingame')")
+                pg.evaluate("""(() => { window.__play = true; const say = m => postMessage({ __mbExt: true, ...m }, '*');
+                  addEventListener('message', e => { const m = e.data; if (!m || !m.__mbPage) return;
+                    if (m.type === 'getState') say({ id: m.id, type: 'state', playing: __play }); else if (m.type === 'control') say({ id: m.id, ok: true }); });
+                  say({ type: 'ready', version: 'test', open: true }); })()""")
+                pg.click('#unlock'); pg.click('#todo .song >> nth=0'); time.sleep(1.3)
+                tm = "+(document.getElementById('timer').textContent.match(/\\d+/) || [-1])[0]"
+                pause = "(p => { window.__play = p; postMessage({ __mbExt: true, type: 'state', playing: p }, '*'); })"
+                n0 = pg.evaluate(tm); pg.evaluate(pause + '(false)'); time.sleep(0.3); n1 = pg.evaluate(tm); time.sleep(2.7); n2 = pg.evaluate(tm)
+                pg.evaluate(pause + '(true)'); time.sleep(1.6); n3 = pg.evaluate(tm)
+                check('host: the clip timer holds while the music is paused and goes on from the same second on play', 0 < n0 < 30 and n1 == n2 and 0 < n3 < n2, f'{n0} → paused {n1}…{n2} → play {n3}')
+                pg.close()
             host.click('#create'); time.sleep(0.6)
             if on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")
