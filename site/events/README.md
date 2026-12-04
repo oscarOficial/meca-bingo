@@ -65,7 +65,7 @@ are fine. `url()` paths are relative to the built `public/css/events.css`:
 
 | Slot | What it is |
 |---|---|
-| `.evbg` | Background behind the page, on every host and player page (added by `js/events.js`). Hidden until the layer shows it: `:event .evbg{display:block}`. Fixed, full screen, `pointer-events:none`. Use it and its `::before`/`::after`, and its five empty children `.evbg>i` (with their own `::before`/`::after`; invisible unless styled). |
+| `.evbg` | Background behind the page, on every host and player page (added by `js/events.js`). Hidden until the layer shows it: `:event .evbg{display:block}`. Fixed, full screen, `pointer-events:none`. Use it and its `::before`/`::after`, and its three empty children `.evbg>i` (with their own `::before`/`::after`; invisible unless styled). |
 | `.evfx[data-fx=win\|nope\|mark\|moment]` | Added by `js/fx.js` for 3 s when the hook fires. `win`, `nope` and `moment` cover the screen; `mark` sits exactly over the marked cell. Invisible unless the layer styles it: give it a short animation. |
 
 ## Performance (players are on phones)
