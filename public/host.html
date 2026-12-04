@@ -34,6 +34,19 @@
 /* inline padding grows the tap target to ≥40px without moving lines */
 #joinUrl{color:inherit;font-weight:700;text-decoration:none;padding:13px 0;border-radius:6px}
 #joinUrl:hover,#joinUrl:focus-visible{color:var(--text-accent);text-decoration:underline}
+/* karaoke loader while the room opens: fades in late (no flash on a quick open), takes no room before; lines take turns in one grid cell */
+.kload{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin-top:8px;overflow:hidden;color:var(--text-muted);font-weight:700;animation:kin .3s .4s both}
+.kmic{position:relative;flex:none;width:34px;height:34px;color:var(--text-accent)}
+.kmic .kmi{width:22px;height:22px;margin:8px 0 0 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;animation:ksway 1.2s ease-in-out infinite alternate}
+.kmic .kn{position:absolute;width:12px;height:12px;color:var(--text-highlight);animation:kbounce .9s ease-in-out infinite alternate}
+.kmic .kn:nth-of-type(2){top:0;right:0}.kmic .kn:nth-of-type(3){top:12px;right:-2px;animation-delay:.45s}
+.klines{display:grid}.klines span{grid-area:1/1;opacity:0}.klines span:first-child{opacity:1}
+.klines span{animation:kline 9.6s .4s infinite both}.klines span:nth-child(2){animation-delay:2.8s}.klines span:nth-child(3){animation-delay:5.2s}.klines span:nth-child(4){animation-delay:7.6s}
+.kload .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes kin{from{opacity:0;max-height:0;margin-top:0}to{opacity:1;max-height:4em;margin-top:8px}}
+@keyframes ksway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes kbounce{from{transform:translateY(2px)}to{transform:translateY(-4px)}}
+@keyframes kline{0%{opacity:0;transform:translateY(.4em)}4%,22%{opacity:1;transform:none}26%,100%{opacity:0}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .prize{text-align:center;font:800 clamp(22px,2.6vw,40px) var(--font-display)}
 .prize b{color:var(--text-highlight)}
@@ -169,7 +182,7 @@
 .gal button{position:relative}.gal .tick{position:absolute;top:6px;right:8px;color:var(--text-accent);font-weight:800}
 /* pattern next to the prize on the game screen */
 .prize .patpic svg{height:1.3em;width:auto;vertical-align:-.25em;margin-left:.3em}
-@media (max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}.join{grid-template-columns:1fr;justify-items:center;text-align:center}}
+@media (max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}.join{grid-template-columns:1fr;justify-items:center;text-align:center}.kload{margin-inline:auto}}
 </style>
 </head>
 <body>
@@ -279,7 +292,8 @@
     <div class="reel" aria-hidden="true"><div class="track" id="reel"></div></div>
     <div class="card join">
       <div class="qr" id="qr"></div>
-      <div><div class="mut" id="tScan"></div><div class="code" id="codeBig"></div><div class="mut"><span id="tGoTo"></span> <a id="joinUrl" target="_blank" rel="noopener"></a></div><p class="mut" id="tTvTip" style="margin-top:8px"></p>
+      <div><div class="mut" id="tScan"></div><div class="code" id="codeBig"></div><div class="mut"><span id="tGoTo"></span> <a id="joinUrl" target="_blank" rel="noopener"></a></div>
+        <div class="kload hidden" id="roomLoading" role="status" aria-live="polite"><span class="kmic" aria-hidden="true"><svg class="kmi" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><svg class="icon kn"><use href="/img/icons.svg#eighth-notes"/></svg><svg class="icon kn"><use href="/img/icons.svg#eighth-notes"/></svg></span><span class="klines" id="roomLoadingLines" aria-hidden="true"></span><span class="sr" id="roomLoadingLabel"></span></div><p class="mut" id="tTvTip" style="margin-top:8px"></p>
         <label class="lbl" style="margin-top:12px"><span id="tPlayers"></span> · <span id="pCount"></span></label><div class="chips" id="chips"></div></div>
     </div>
     <div class="card prize" id="prizeNow"></div>
