@@ -205,8 +205,9 @@ Put each store link in `public/extension.html` (`STORE_URL`, `EDGE_URL`, `FIREFO
 3. Source code question: answer **No** (the code is not minified or generated).
 4. Reuse the Chrome texts above (name, summary, description, category *Music*, privacy policy URL). Firefox also reads the summary
    from `_locales`; add the other descriptions under **Edit Product Page → language**.
-5. Firefox lets people choose which sites an extension may use. If someone switches site access off,
-   the extension cannot see the music player: the popup will say no player tab is open.
+5. Firefox lets people choose which sites an extension may use, and site access can start off. Without access to
+   Meca Bingo the host page cannot see the extension: the popup then shows an **Allow access** button, and the host
+   page (on Firefox) explains how to allow it and reload. Without access to the music player, the popup says no player tab is open.
 Minimum Firefox version: 128 (needed for the page-level script that talks to the player).
 
 # Safari (Mac App Store) — US$99/year

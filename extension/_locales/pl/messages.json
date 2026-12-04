@@ -58,5 +58,14 @@
   },
   "coverSignIn": {
     "message": "Zaloguj się, aby włączyć muzykę: naciśnij „Pokaż odtwarzacz”"
+  },
+  "noSiteAccess": {
+    "message": "Meca Bingo nie widzi tego rozszerzenia: zezwól na dostęp do witryny"
+  },
+  "allowAccess": {
+    "message": "Zezwól na dostęp"
+  },
+  "reloadHost": {
+    "message": "Dostęp przyznany: odśwież stronę Meca Bingo"
   }
 }

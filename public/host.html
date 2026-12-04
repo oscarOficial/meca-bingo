@@ -87,6 +87,7 @@
 @media (max-width:620px){.modes{grid-template-columns:1fr}}
 .extwarn{margin-top:10px;background:color-mix(in srgb,var(--highlight) 11%,transparent);border-radius:10px;padding:10px 12px;color:var(--text-highlight);font-size:14px}
 .extwarn a{color:var(--text-accent);font-weight:700}
+.extwarn .ffallow{display:block;margin-top:6px}
 .steps{margin-top:12px}.steps summary{cursor:pointer;font-weight:700;min-height:28px}
 .steps ol{margin:8px 0 0 20px;color:var(--text-muted);line-height:1.6;font-size:14.5px}
 .modebanner{text-align:center;font-weight:600;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--selected) 8%,transparent);border:1px solid color-mix(in srgb,var(--selected) 25%,transparent);margin-bottom:12px;font-size:clamp(14px,1.4vw,19px)}
@@ -216,7 +217,7 @@
             <button type="button" data-mode="auto"><span class="mh"><b id="tModeAuto"></b><span class="pill" id="extState"></span></span><span class="md" id="tModeAutoDesc"></span><ul id="modeAutoFacts"></ul></button>
             <button type="button" data-mode="manual"><span class="mh"><b id="tModeManual"></b></span><span class="md" id="tModeManualDesc"></span><ul id="modeManualFacts"></ul></button>
           </div>
-          <p class="extwarn hidden" id="extWarn"><span id="tExtMissing"></span> <a href="extension.html" target="_blank" id="getExtBtn"></a></p>
+          <p class="extwarn hidden" id="extWarn"><span id="tExtMissing"></span> <a href="extension.html" target="_blank" id="getExtBtn"></a><span class="ffallow hidden" id="tExtFirefox"></span></p>
           <details class="steps" open><summary id="tSteps"></summary><ol id="stepsList"></ol></details>
         </div>
       </div>

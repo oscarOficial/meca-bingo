@@ -58,5 +58,14 @@
   },
   "coverSignIn": {
     "message": "Connecte-toi pour lancer la musique : appuie sur « Afficher le lecteur »"
+  },
+  "noSiteAccess": {
+    "message": "Meca Bingo ne voit pas cette extension : autorise l’accès au site"
+  },
+  "allowAccess": {
+    "message": "Autoriser l’accès"
+  },
+  "reloadHost": {
+    "message": "Accès autorisé : recharge la page de Meca Bingo"
   }
 }
