@@ -415,13 +415,15 @@ def run():
                 pg.click('#tOrPaste'); pg.fill('#paste', SONG_LIST); pg.click('#useList')
                 pg.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.cfg.clip = 30; s.setupStep = 4; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); pg.reload(); ready(pg)
                 pg.click('#create'); settle(pg, "document.body.classList.contains('ingame')")
-                pg.evaluate("""(() => { window.__play = true; const say = m => postMessage({ __mbExt: true, ...m }, '*');
+                pg.evaluate("""(() => { window.__play = false; const say = m => postMessage({ __mbExt: true, ...m }, '*');
                   addEventListener('message', e => { const m = e.data; if (!m || !m.__mbPage) return;
                     if (m.type === 'getState') say({ id: m.id, type: 'state', playing: __play }); else if (m.type === 'control') say({ id: m.id, ok: true }); });
                   say({ type: 'ready', version: 'test', open: true }); })()""")
-                pg.click('#unlock'); pg.click('#todo .song >> nth=0'); time.sleep(1.3)
                 tm = "+(document.getElementById('timer').textContent.match(/\\d+/) || [-1])[0]"
                 pause = "(p => { window.__play = p; postMessage({ __mbExt: true, type: 'state', playing: p }, '*'); })"
+                pg.click('#unlock'); pg.click('#todo .song >> nth=0'); time.sleep(2.3); n = pg.evaluate(tm)
+                check('host: with the extension on but no music seen for the song, the clip timer still counts down', 0 < n < 29, str(n))
+                pg.evaluate(pause + '(true)'); pg.click('#todo .song >> nth=0'); time.sleep(1.3)
                 n0 = pg.evaluate(tm); pg.evaluate(pause + '(false)'); time.sleep(0.3); n1 = pg.evaluate(tm); time.sleep(2.7); n2 = pg.evaluate(tm)
                 pg.evaluate(pause + '(true)'); time.sleep(1.6); n3 = pg.evaluate(tm)
                 check('host: the clip timer holds while the music is paused and goes on from the same second on play', 0 < n0 < 30 and n1 == n2 and 0 < n3 < n2, f'{n0} → paused {n1}…{n2} → play {n3}')
