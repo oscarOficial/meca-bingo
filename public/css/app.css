@@ -92,6 +92,8 @@ textarea{min-height:110px;resize:vertical}
 .pill,.svc{display:inline-flex;align-items:center;gap:6px;background:var(--chip-bg);border:var(--chip-border);color:var(--chip-text);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 .ok{color:var(--text-success)}.bad{color:var(--text-danger)}.warn{color:var(--text-highlight)}
 .hidden{display:none!important}
+/* a game keeps the language it was created in: the host's picker only shows in setup */
+body.ingame #lang{display:none}
 /* the game's name, set by the host: big on the host's game screen, one or two lines above the player's card */
 .gtitle{font-family:var(--font-display);font-weight:var(--heading-weight);text-align:center;line-height:1.1;overflow-wrap:anywhere}
 h2.gtitle{font-size:clamp(28px,4.5vw,64px);margin:0 0 14px}

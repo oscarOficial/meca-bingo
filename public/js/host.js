@@ -359,7 +359,6 @@
     S.msgs = { wait: rd('msgWait'), win: rd('msgWin'), lose: rd('msgLose') };
     ['wait', 'win', 'lose'].forEach(k => { if (!S.msgs[k].length) S.msgs[k] = [...t.defaults[k]]; });
   }
-  // the error keeps its text as a function, so its toast can follow a language change
   const fail = f => Object.assign(new Error(f()), { text: f });
   async function importPlaylist() {
     const url = $('plUrl').value.trim(); if (!url) return;
@@ -520,14 +519,14 @@
     save(); drawGame();
   }
   // clip timer: reminds the host when it is time to change song
-  let tId = null, tEnd = null; // tEnd: the "Time!" text shown ('up' / 'paused'), redrawn on a language change
-  function drawTimerEnd() { $('timer').innerHTML = tEnd === 'paused' ? icon('pause') + ' ' + t.timeUpPaused(icon('skip-forward')) : icon('skip-forward') + ' ' + esc(t.timeUp); }
+  let tId = null;
+  function drawTimerEnd(paused) { $('timer').innerHTML = paused ? icon('pause') + ' ' + t.timeUpPaused(icon('skip-forward')) : icon('skip-forward') + ' ' + esc(t.timeUp); }
   function startClip() {
-    clearInterval(tId); tEnd = null; const secs = +S.cfg.clip; const el = $('timer'); el.className = 'timer'; el.textContent = '';
+    clearInterval(tId); const secs = +S.cfg.clip; const el = $('timer'); el.className = 'timer'; el.textContent = '';
     if (!secs) return; let left = secs; el.innerHTML = icon('timer') + ' ' + left;
-    tId = setInterval(() => { left--; el.innerHTML = icon('timer') + ' ' + left; if (left <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { tEnd = 'up'; drawTimerEnd(); toast(() => t.timeUp, undefined, 'timer'); }
-      else if (S.cfg.gap !== 'pause') { tEnd = 'up'; drawTimerEnd(); extControl('next', 5000); }
-      else { tEnd = 'paused'; drawTimerEnd(); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
+    tId = setInterval(() => { left--; el.innerHTML = icon('timer') + ' ' + left; if (left <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(() => t.timeUp, undefined, 'timer'); }
+      else if (S.cfg.gap !== 'pause') { drawTimerEnd(); extControl('next', 5000); }
+      else { drawTimerEnd(true); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
   }
   // START: Amazon before the music started, or any supported player whose tab is not open (older extensions can't open one)
   function startShown() {
@@ -615,15 +614,12 @@
   // ---------------- events ----------------
   addEventListener('skinchange', () => { if (S.phase === 'game' && net) net.broadcast(publicState()); });
   addEventListener('eventchange', () => { drawEvents(); if (S.phase === 'game' && net) net.broadcast(publicState()); });
+  // setup only: the picker is hidden during a game (app.css), so a game keeps the language it was created in
   function setLang(l) {
     const old = I18N.get(lang); lang = l; store.set('meca-lang', lang);
     // switch the default messages too, unless the host already edited them
-    if (S.phase === 'setup') { readMsgs(); ['wait', 'win', 'lose'].forEach(k => { if (S.msgs[k].join('\n') === old.defaults[k].join('\n')) S.msgs[k] = [...I18N.get(lang).defaults[k]]; }); }
-    texts(); S.phase === 'setup' ? drawSetup() : drawGame(); drawExt(); save();
-    // overlays open now were filled in the old language
-    FX.retoast(); if (tEnd) drawTimerEnd();
-    if ($('stage').classList.contains('on')) drawStage(); if ($('moment').classList.contains('on')) drawMoment(); if ($('sheet').classList.contains('on')) drawSheet();
-    if (S.phase === 'game' && net) net.broadcast(publicState());
+    readMsgs(); ['wait', 'win', 'lose'].forEach(k => { if (S.msgs[k].join('\n') === old.defaults[k].join('\n')) S.msgs[k] = [...I18N.get(lang).defaults[k]]; });
+    texts(); drawSetup(); drawExt(); save();
   }
   $('fs').onclick = toggleFullscreen;
   $('useList').onclick = () => { const tr = MB.parsePasted($('paste').value); if (!tr.length) return; S.playlist = { title: t.myList, provider: 'pasted', tracks: tr }; save(); drawSetup(); };
