@@ -227,7 +227,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] Apple Music links on beta.music.apple.com import → task/apple-music-links-on-beta-music-apple
     Los enlaces de Apple Music de `beta.music.apple.com` no se importan: dan error "empty".
     Note: `apple()` in `src/playlist.js` (~l.102) fetches the pasted link as is; Apple serves `beta.music.apple.com` a page without the track list, so the import fails with `{error: "empty"}` (same before and after task/playlist-links-on-uncommon-spotify-and, which made `apple()` return `url: https://music.apple.com<pathname>`). Fetch that normalised `https://music.apple.com<pathname>` (no query or hash) instead of the pasted link, so every Apple Music subdomain the Worker accepts imports the same playlist. Check that `music.apple.com` links still import exactly as today, and that other subdomains (e.g. `geo.music.apple.com`, if it exists) also work. Only `src/playlist.js`; try it with `python tools/dev_server.py start` and `/api/playlist`.
-- [ ] Host can turn off the clip timer for the current song
+- [x] Host can turn off the clip timer for the current song → task/host-can-turn-off-the-clip-timer-for-the
     Permitir eliminar el temporizador, para que en una canción no salte automáticamente.
     Note: during the game, a small control on the timer (`#timer`) cancels it for the current song only: no time-up toast, no automatic next/pause; the next song starts the timer again as configured (`S.cfg.clip`). Tap target ≥ 40px, label in all 8 languages, icon from the sprite. Do after "Pausing the music also pauses the clip timer" (same code).
 - [ ] Fun karaoke loader while the host screen creates the game
