@@ -58,5 +58,14 @@
   },
   "coverSignIn": {
     "message": "Inicia sesión para que suene la música: pulsa «Mostrar el reproductor»"
+  },
+  "noSiteAccess": {
+    "message": "Meca Bingo no ve esta extensión: permite el acceso al sitio"
+  },
+  "allowAccess": {
+    "message": "Permitir acceso"
+  },
+  "reloadHost": {
+    "message": "Acceso permitido: recarga la página de Meca Bingo"
   }
 }

@@ -58,5 +58,14 @@
   },
   "coverSignIn": {
     "message": "Prihlás sa, aby hrala hudba: stlač „Zobraziť prehrávač“"
+  },
+  "noSiteAccess": {
+    "message": "Meca Bingo nevidí toto rozšírenie: povoľ prístup k stránke"
+  },
+  "allowAccess": {
+    "message": "Povoliť prístup"
+  },
+  "reloadHost": {
+    "message": "Prístup povolený: obnov stránku Meca Bingo"
   }
 }

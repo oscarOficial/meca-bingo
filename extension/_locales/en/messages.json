@@ -58,5 +58,14 @@
   },
   "coverSignIn": {
     "message": "Sign in to play the music: press “Show the player”"
+  },
+  "noSiteAccess": {
+    "message": "Meca Bingo can't see this extension: allow access to the site"
+  },
+  "allowAccess": {
+    "message": "Allow access"
+  },
+  "reloadHost": {
+    "message": "Access allowed: reload the Meca Bingo page"
   }
 }

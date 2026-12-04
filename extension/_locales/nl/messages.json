@@ -58,5 +58,14 @@
   },
   "coverSignIn": {
     "message": "Log in om de muziek af te spelen: druk op ‘Speler tonen’"
+  },
+  "noSiteAccess": {
+    "message": "Meca Bingo ziet deze extensie niet: sta toegang tot de site toe"
+  },
+  "allowAccess": {
+    "message": "Toegang toestaan"
+  },
+  "reloadHost": {
+    "message": "Toegang toegestaan: laad de Meca Bingo-pagina opnieuw"
   }
 }
