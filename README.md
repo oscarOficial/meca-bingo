@@ -122,6 +122,9 @@ All domains live in **`site.config.json`**:
 - `domains`: every address the site is served on. The extension works on all of them.
 - `redirectToCanonical`: `true` sends visitors of the other domains to the canonical one.
 
+Usage stats (`/api/event`) only count games played on the `canonical` domain; the other domains and the
+develop preview are not counted.
+
 To add or change a domain:
 1. Edit `site.config.json`.
 2. Cloudflare → Worker → Settings → Domains & Routes → Add → Custom domain (the zone must use Cloudflare DNS).

@@ -41,7 +41,8 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === '/api/playlist' && request.method === 'GET') return handlePlaylist(request);
-    if (url.pathname === '/api/event' && request.method === 'POST') return handleEvent(request, env, new Set([...(SITE.domains || []), CANONICAL]));
+    // stats count only games played on the canonical domain, not the other domains or the develop preview
+    if (url.pathname === '/api/event' && request.method === 'POST') return handleEvent(request, env, new Set([CANONICAL]));
     if (url.pathname === '/api/stats' && request.method === 'GET') return handleStats(request, env);
     if (url.pathname === '/robots.txt') {
       // Only the canonical domain is indexed; copies on other domains are not
