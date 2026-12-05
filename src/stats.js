@@ -32,7 +32,7 @@ function clean(data) {
 export async function handleEvent(request, env, allowedHosts) {
   if (!env.DB) return new Response(null, { status: 204 });
   const origin = request.headers.get('origin') || '';
-  try { if (origin && !allowedHosts.has(new URL(origin).hostname)) return new Response(null, { status: 403 }); } catch (e) { return new Response(null, { status: 403 }); }
+  try { if (!allowedHosts.has(new URL(origin).hostname)) return new Response(null, { status: 403 }); } catch (e) { return new Response(null, { status: 403 }); }
   const text = await request.text();
   if (text.length > 2000) return new Response(null, { status: 413 });
   let ev; try { ev = JSON.parse(text); } catch (e) { return new Response(null, { status: 400 }); }

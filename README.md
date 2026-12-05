@@ -1,6 +1,6 @@
 # Meca Bingo 🎵
 
-**Live site: https://mecabingo.oscasais.es** · Contact: info@mecabingo.oscasais.es (backup: https://meca-bingo.oscasais.workers.dev) · [Host a game](https://mecabingo.oscasais.es/host.html) · [Extension](https://mecabingo.oscasais.es/extension.html) · [Privacy](https://mecabingo.oscasais.es/privacy.html)
+**Live site: https://mecabingo.es** · Contact: info@mecabingo.oscasais.es (also served at https://mecabingo.oscasais.es and https://meca-bingo.oscasais.workers.dev) · [Host a game](https://mecabingo.es/host.html) · [Extension](https://mecabingo.es/extension.html) · [Privacy](https://mecabingo.es/privacy.html)
 
 Music bingo for friends. The host turns a **public playlist** into unique bingo cards; every
 player joins from their phone with a code or QR, marks the songs they recognise and calls
@@ -67,7 +67,7 @@ The project is a Cloudflare **Worker with static assets**: `public/` holds the a
 1. Cloudflare dashboard → **Workers & Pages → Create → Import a repository** → this repo.
 2. Deploy command: `npx wrangler deploy` (the default). No build command needed.
 3. Every push to `main` publishes automatically at https://meca-bingo.oscasais.workers.dev
-4. Custom domain: **Settings → Domains & Routes → Add → Custom domain** → `mecabingo.oscasais.es`. The zone `oscasais.es` must use Cloudflare DNS (free plan is enough).
+4. Custom domain: **Settings → Domains & Routes → Add → Custom domain** → `mecabingo.es` (and `mecabingo.oscasais.es`, kept as a second domain). Each zone must use Cloudflare DNS (free plan is enough).
 
 ## Local testing
 
@@ -121,6 +121,9 @@ All domains live in **`site.config.json`**:
 - `canonical`: the main address (used by Google, the sitemap and share previews).
 - `domains`: every address the site is served on. The extension works on all of them.
 - `redirectToCanonical`: `true` sends visitors of the other domains to the canonical one.
+
+Usage stats (`/api/event`) only count games played on the `canonical` domain; the other domains and the
+develop preview are not counted.
 
 To add or change a domain:
 1. Edit `site.config.json`.
