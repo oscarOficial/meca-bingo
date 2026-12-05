@@ -163,9 +163,9 @@ Chrome upload file: `public/download/meca-bingo-sync-chrome.zip`.
 - **Screenshots (1280×800):** `store-assets/2-host.png`, `3-players.png`, `4-photo-moment.png`, `1-import.png`
 - **Small promo tile (440×280):** `store-assets/promo-440x280.png`
 - **Official website:** leave it on **None**. It only accepts sites verified in Google Search Console;
-  anything else fails with "The official website is not valid". (To use it, verify `mecabingo.oscasais.es`
+  anything else fails with "The official website is not valid". (To use it, verify `mecabingo.es`
   in Search Console with a DNS TXT record in Cloudflare first.)
-- **Homepage URL:** https://mecabingo.oscasais.es/
+- **Homepage URL:** https://mecabingo.es/
 - **Support:** info@mecabingo.oscasais.es (support email) · https://github.com/oscarOficial/meca-bingo/issues (support site)
 - **Publisher contact email (Chrome, Settings page):** contact@oscasais.es (verified)
 - **Support email shown on the listings (Firefox):** info@mecabingo.oscasais.es
@@ -176,10 +176,10 @@ Chrome upload file: `public/download/meca-bingo-sync-chrome.zip`.
   - `storage`: remember, for the browser session only, which tab is the music tab and whether it has already been shown (Chrome only plays sound in a tab that has been visible once).
   - Host `music.amazon.*`: read the playlist the host asks to import, read the title/artist of the song playing, press play/pause/next/previous and the shuffle button.
   - Hosts `open.spotify.com`, `www.deezer.com`, `music.youtube.com`, `music.apple.com` (and `beta.music.apple.com`): read the title/artist of the song playing (from the standard Media Session data the player gives the browser) and press play/pause/next/previous through the player's own media-key handlers.
-  - Hosts `mecabingo.oscasais.es` (plus the backup address `meca-bingo.oscasais.workers.dev`): exchange messages with the Meca Bingo host page.
+  - Hosts `mecabingo.es` (plus `mecabingo.oscasais.es`, the backup `meca-bingo.oscasais.workers.dev` and the test preview `develop-meca-bingo.oscasais.workers.dev`): exchange messages with the Meca Bingo host page.
 - **Remote code:** No, the extension does not use remote code.
 - **Data usage:** tick nothing in "collected data" (the extension only reads song titles/artists and passes them to the Meca Bingo page in the same browser; nothing is sent to a server). Certify the three statements (no selling, no unrelated use, no creditworthiness).
-- **Privacy policy URL:** https://mecabingo.oscasais.es/privacy.html (until the domain is live: https://meca-bingo.oscasais.workers.dev/privacy.html)
+- **Privacy policy URL:** https://mecabingo.es/privacy.html
 
 ### Distribution
 - Visibility: **Public** (or **Unlisted** while testing: only people with the link can install it).
