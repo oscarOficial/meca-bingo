@@ -538,11 +538,11 @@
       else if (S.cfg.gap !== 'pause') { drawTimerEnd(); extControl('next', 5000); }
       else { drawTimerEnd(true); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
   }
-  // START: Amazon before the music started, or any supported player whose tab is not open (older extensions can't open one)
+  // START: before the music started in this game, or when the player tab is gone (Amazon always; the others only with extensions that can open them)
   function startShown() {
     const pl = S.playlist, amazon = pl && pl.provider === 'amazon' && pl.url;
     return !!(amazon ? !S.musicStarted || EXT.player === false
-      : pl && pl.url && EXT.open && EXT.player === false && ['spotify', 'deezer', 'youtube', 'apple'].includes(pl.provider));
+      : pl && pl.url && EXT.open && (!S.musicStarted || EXT.player === false) && ['spotify', 'deezer', 'youtube', 'apple'].includes(pl.provider));
   }
   function drawExt() {
     const pill = $('extPill'); if (pill) { pill.classList.toggle('hidden', !EXT.on); pill.title = 'Meca Bingo Sync ' + (EXT.version || ''); }
@@ -567,7 +567,7 @@
       } else {
         const r = await extCall('open', { url: openUrl(S.playlist) }, 45000);
         // the player tab is open but these players only take our controls once a song has played there
-        if (r.ok) { EXT.player = true; EXT.needPlay = true; toast(t.pressPlay(playerName()), 12000, 'play'); } else extToast(r, 'open');
+        if (r.ok) { EXT.player = true; EXT.needPlay = true; S.musicStarted = true; save(); toast(t.pressPlay(playerName()), 12000, 'play'); } else extToast(r, 'open');
       }
       starting = false; drawExt(); return;
     }

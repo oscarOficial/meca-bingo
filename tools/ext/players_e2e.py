@@ -14,7 +14,8 @@ language the host sends (not the browser's),
 also after the song changes; "Show the player" reveals the page and its title, the next song covers it again,
 and so does the music starting if it was revealed while paused.
 For the players START can only open (all but Amazon): the bridge's "ready" says open: true, and with no player
-tab open, "open" opens the player's address in a tab and brings the host page back to the front.
+tab open, "open" opens the player's address in a tab and brings the host page back to the front;
+opening it again (the next game) reuses that tab.
 getState never reports signedOut for the fake player. For Spotify and Deezer, a second page with the real
 signed-out marker (their log-in button, no media) must report signedOut = the player id and show the sign-in cover text.
 """
@@ -124,7 +125,10 @@ with sync_playwright() as p:
             op = ask({'type': 'open', 'url': url})
             tab = any(pg.url == url and pg.title() in ('Song One - Artist A', 'Meca Bingo') for pg in ctx.pages)
             visible = host.evaluate('document.visibilityState') == 'visible'
-            opened = {'ready open': ready.get('open') is True, 'no tab before': none, 'open ok': op.get('ok') is True, 'tab': tab, 'host visible': visible}
+            # START in the next game: the player's tab is reused, not a second one opened
+            op2 = ask({'type': 'open', 'url': url})
+            one_tab = op2.get('ok') is True and sum(1 for pg in ctx.pages if pg.url == url) == 1
+            opened = {'ready open': ready.get('open') is True, 'no tab before': none, 'open ok': op.get('ok') is True, 'tab': tab, 'host visible': visible, 'next game reuses the tab': one_tab}
             cover_ok = cover_ok and all(opened.values())
         good = st.get('player') and not st.get('signedOut') and start and paused and resumed and nx.get('ok') and 'Song One' in tracks and 'Song Two' in tracks and 'next' in log and late == 'Song Two' and cover_ok
         ok &= bool(good)

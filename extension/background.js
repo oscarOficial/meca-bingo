@@ -74,7 +74,10 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         if (!allowedUrl(msg.url, PLAYERS)) return reply({ ok: false, error: 'badurl' });
         const host = sender.tab;
         await chrome.storage.session.set({ hostTab: host && host.id });
-        const tab = await whenReady(await chrome.tabs.create({ url: msg.url, active: true, ...(host ? { windowId: host.windowId } : {}) }));
+        // a new game reuses this player's tab from the last one, so there is only one music tab
+        const old = (await chrome.tabs.query({ url: `https://${new URL(msg.url).hostname}/*` }))[0];
+        const tab = await whenReady(old ? await chrome.tabs.update(old.id, { url: msg.url, active: true })
+          : await chrome.tabs.create({ url: msg.url, active: true, ...(host ? { windowId: host.windowId } : {}) }));
         if (!tab) return reply({ ok: false, error: 'notab' });
         const { shown = [] } = await chrome.storage.session.get('shown');
         await chrome.storage.session.set({ shown: [...shown, tab.id] });
