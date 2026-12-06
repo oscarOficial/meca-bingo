@@ -19,12 +19,8 @@
   // ---------------- Meca Bingo Sync (browser extension, optional) ----------------
   const EXT = { on: false, version: null, open: false, playing: false, player: null, signedOut: null, lost: false, needPlay: false };   // player: null until the first getState; signedOut: id of a signed-out player; lost: it stopped answering; needPlay: we opened a player tab that has not played yet
   // "Install" goes straight to this browser's store (store installs update themselves); others get the install page
-  const STORES = { edge: 'https://microsoftedge.microsoft.com/addons/detail/meca-bingo-sync/jdkejadbliplmenkjebcboggjpnaibpi',
-    firefox: 'https://addons.mozilla.org/firefox/addon/meca-bingo/', chrome: 'https://chromewebstore.google.com/detail/kjefpodcfpmpoocaeliddebomimbckic' };
-  const ua = navigator.userAgent;
-  const extStoreUrl = /Mobile|Android/.test(ua) ? 'extension.html' : /Edg\//.test(ua) ? STORES.edge
-    : /Firefox\//.test(ua) ? STORES.firefox : /Chrome\//.test(ua) ? STORES.chrome : 'extension.html';
-  const firefoxDesktop = extStoreUrl === STORES.firefox;   // site access is opt-in there: installed but not allowed looks like not installed
+  const extStore = extStoreFor(navigator.userAgent), extStoreUrl = extStore || 'extension.html';   // js/stores.js
+  const firefoxDesktop = extStore === EXT_STORES.firefox;   // site access is opt-in there: installed but not allowed looks like not installed
   let extSeq = 0; const extWait = {};
   function extCall(type, data = {}, ms = 120000) {
     return new Promise(res => {
@@ -155,6 +151,7 @@
     set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
     document.querySelectorAll('#timer .toff').forEach(b => { b.title = t.timerOff; b.setAttribute('aria-label', b.title); });
     document.querySelectorAll('[data-ctl=prev],[data-ctl=next]').forEach(b => { b.title = b.dataset.ctl === 'prev' ? t.ctlPrev : t.ctlNext; b.setAttribute('aria-label', b.title); });
+    seti('tThanks', 'party-popper', t.thanksTitle); set('rateExt', t.rateExt); set('shareApp', t.shareApp);
     set('tSpecialEvent', t.specialEvent); set('tSpecialEventLead', t.specialEventLead); drawEvents();
   }
   // a dropdown (details.dd; js/skin.js closes it and keeps it on screen): the summary shows the current option, the list a button per option.
@@ -398,7 +395,7 @@
   // ---------------- game ----------------
   let net = null, peers = {}; // connection id -> device id
   function createGame() {
-    readMsgs();
+    readMsgs(); $('thanks').classList.add('hidden');
     const c = S.cfg, code = MB.roomCode();
     const max = Math.max(1, Math.min(MB.MAX_PLAYERS, +c.maxPlayers || 30));
     S = { ...S, phase: 'game', mode: mode(), code, seed: code + Date.now(), started: Date.now(),
@@ -556,6 +553,7 @@
   }
   function drawExt() {
     const pill = $('extPill'); if (pill) { pill.classList.toggle('hidden', !EXT.on); pill.title = 'Meca Bingo Sync ' + (EXT.version || ''); }
+    $('rateExt').classList.toggle('hidden', !(EXT.on && extStore));   // rating needs it installed
     const bar = $('ctlbar'); if (!bar) return;
     const inGame = S.phase === 'game';
     bar.classList.toggle('hidden', !(EXT.on && inGame));
@@ -683,7 +681,14 @@
     net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500); roomLoading(false);
     S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save(); LYRICS.song(null);
     $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(4); drawExt();
+    $('thanks').classList.remove('hidden');
   });
+  $('rateExt').href = extStoreUrl;
+  $('shareApp').onclick = () => {
+    const url = `https://mecabingo.es/${lang}/`;
+    if (navigator.share) navigator.share({ title: 'Meca Bingo', url }).catch(() => {});   // AbortError: the host closed the sheet
+    else navigator.clipboard?.writeText(url).then(() => toast(t.shareCopied), () => {});
+  };
 
   if (window.Events) Events.restore();
   texts(); loadPhotos();
