@@ -253,7 +253,7 @@ def lyrics_checks(browser, base):
     check('host lyrics: paused, the highlight holds', r['cur'] == 2, str(r))
     ly.evaluate(say + "({ type: 'pos', pos: 40.5, dur: 200, playing: true })"); time.sleep(1)   # the smooth scroll
     r = ly.evaluate(LYRICS_JS)
-    check('host lyrics: a seek jumps to its line, scrolled into view and big for a TV', r['cur'] == 10 and r['inView'] and r['size'] >= 30, str(r))
+    check('host lyrics: a seek jumps to its line, scrolled into view, readable on a TV', r['cur'] == 10 and r['inView'] and r['size'] >= 24, str(r))
     shot(ly, 'host-lyrics-desktop'); page_checks(ly, 'host lyrics (desktop)')
     low = ly.evaluate(CHIP_CONTRAST_JS.replace("'.svc, .pill'", "'#lyrBody p:not(.past), #lyrTitle'"))
     check('host lyrics: text contrast ≥ 4.5:1', not low, ', '.join(f"{c['text']} {c['ratio']}:1" for c in low))

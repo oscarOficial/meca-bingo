@@ -84,12 +84,18 @@
 .lyrhead{display:flex;align-items:center;gap:12px;width:100%;max-width:1200px;margin:0 auto}
 .lyrhead h2{font-size:clamp(20px,2.4vw,34px)}.lyrhead p{flex:1;min-width:0}
 #lyrClose{min-width:48px;min-height:48px;font-size:18px}
-.lyrbody{position:relative;flex:1;overflow:auto;width:100%;max-width:1200px;margin:0 auto;padding:3vh 0 45vh;text-align:center;font:800 clamp(22px,3.4vw,52px)/1.25 var(--font-display);color:var(--text);overflow-wrap:break-word}
-.lyrbody p{margin:.4em 0;transition:opacity .3s,color .3s}
-.lyrbody.timed p{opacity:.75}.lyrbody.timed p.past{opacity:.4}
-.lyrbody.timed p.cur{opacity:1;color:var(--text-highlight);font-size:clamp(30px,5vw,80px);line-height:1.15}
-.lyrbody .plain{white-space:pre-line;font-size:clamp(18px,2.6vw,40px)}
-.lyrbody .lyrmsg{color:var(--text-muted);font-size:clamp(20px,2.6vw,40px)}
+/* sized by width and height, so a laptop and a 16:9 TV get the same few lines; edges fade instead of a hard cut */
+.lyrbody{position:relative;flex:1;overflow:auto;overscroll-behavior:contain;width:100%;max-width:1100px;margin:0 auto;padding:16vh 0 45vh;text-align:center;font:800 clamp(18px,min(2.1vw,3.8vh),38px)/1.3 var(--font-display);color:var(--text);overflow-wrap:break-word;
+  -webkit-mask-image:linear-gradient(transparent,#000 12%,#000 68%,transparent 90%);mask-image:linear-gradient(transparent,#000 12%,#000 68%,transparent 90%);
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 28%,transparent) transparent}
+.lyrbody::-webkit-scrollbar{width:8px}.lyrbody::-webkit-scrollbar-track{background:transparent}
+.lyrbody::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text) 28%,transparent);border-radius:8px}
+.lyrbody.timed{scrollbar-width:none}.lyrbody.timed::-webkit-scrollbar{display:none}
+.lyrbody p{margin:.45em 0;transition:opacity .35s,color .35s,transform .35s}
+.lyrbody.timed p{opacity:.5}.lyrbody.timed p.past{opacity:.28}
+.lyrbody.timed p.cur{opacity:1;color:var(--text-highlight);transform:scale(1.08)}
+.lyrbody .plain{white-space:pre-line;font-weight:700;line-height:1.5;font-size:clamp(16px,min(1.7vw,3.1vh),30px)}
+.lyrbody .lyrmsg{color:var(--text-muted);font-size:clamp(16px,min(1.8vw,3.2vh),30px)}
 /* photo moment after each song */
 .moment{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--moment-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;padding:20px}
 .moment.on{display:flex;animation:mFade .4s ease both}
