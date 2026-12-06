@@ -125,6 +125,10 @@ All domains live in **`site.config.json`**:
 Usage stats (`/api/event`) only count games played on the `canonical` domain; the other domains and the
 develop preview are not counted.
 
+- `statsHost`: the only address that serves the usage stats page (`/stats.html`, kept in `src/stats-page.html`).
+  It is the develop preview, which has no database, so it reads the numbers from the canonical domain's
+  `/api/stats` (with your `STATS_KEY`). Every other domain answers 404 for the page.
+
 To add or change a domain:
 1. Edit `site.config.json`.
 2. Cloudflare → Worker → Settings → Domains & Routes → Add → Custom domain (the zone must use Cloudflare DNS).
