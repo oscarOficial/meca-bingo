@@ -82,8 +82,8 @@
 /* lyrics panel: over the game, under the music controls, the photo moment and the call verdict; big enough for a TV */
 .lyr{position:fixed;inset:0;z-index:18;display:none;flex-direction:column;background:var(--scrim);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:clamp(12px,3vh,32px) clamp(14px,4vw,64px) 0}
 .lyr.on{display:flex;animation:mFade .3s ease both}
-.lyrhead{display:flex;align-items:center;gap:12px;width:100%;max-width:1200px;margin:0 auto}
-.lyrhead h2{font-size:clamp(20px,2.4vw,34px)}.lyrhead p{flex:1;min-width:0}
+.lyrhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;max-width:1200px;margin:0 auto}
+.lyrhead h2{font-size:clamp(20px,2.4vw,34px)}.lyrhead p{flex:1;min-width:0}.lyrhead #lyrWarn{order:1;flex-basis:100%}
 #lyrClose{min-width:48px;min-height:48px;font-size:18px}
 /* sized by width and height, so a laptop and a 16:9 TV get the same few lines; edges fade instead of a hard cut */
 .lyrbody{position:relative;flex:1;overflow:auto;overscroll-behavior:contain;width:100%;max-width:1100px;margin:0 auto;padding:16vh 0 45vh;text-align:center;font:800 clamp(18px,min(2.1vw,3.8vh),38px)/1.3 var(--font-display);color:var(--text);overflow-wrap:break-word;
@@ -351,7 +351,7 @@
 </div>
 
 <div class="ctlbar hidden" id="ctlbar"><button data-ctl="prev"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-back"/></svg></button><button data-ctl="toggle" id="ctlToggle" class="main"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#play"/></svg></button><button data-ctl="next"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-forward"/></svg></button></div>
-<div class="lyr" id="lyrics" role="dialog" aria-modal="true" aria-labelledby="lyrTitle" aria-hidden="true"><div class="lyrhead"><h2 id="lyrTitle"></h2><p class="mut" id="lyrNote"></p><button class="btn" id="lyrClose" type="button">✕</button></div><div class="lyrbody" id="lyrBody"></div></div>
+<div class="lyr" id="lyrics" role="dialog" aria-modal="true" aria-labelledby="lyrTitle" aria-hidden="true"><div class="lyrhead"><h2 id="lyrTitle"></h2><p class="mut" id="lyrNote"></p><button class="btn" id="lyrClose" type="button">✕</button><p class="mut hidden" id="lyrWarn"></p></div><div class="lyrbody" id="lyrBody"></div></div>
 <div class="moment" id="moment"><div class="mlbl" id="mLbl"></div><div class="mpol"><div class="mimg"><img id="mImg" alt=""></div><p id="mCap"></p></div><div class="mgame hidden" id="mGame"></div></div>
 <div class="stage" id="stage"><div class="sgame hidden" id="stGame"></div><div class="who" id="stWho"></div><div class="sbody"><div class="scw"><div class="scard" id="stCard"></div></div><div class="big"><img alt=""><p></p><div class="stamp"></div></div></div></div>
 <canvas id="fx"></canvas>
