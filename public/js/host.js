@@ -88,7 +88,7 @@
   // The lyrics follow it as the player names it (dur: its length, from newer extensions), even off the cards.
   let lastHeard = null;
   function heard(title, artist, dur) {
-    if (S.phase !== 'game') return; LYRICS.song(title, artist, dur);
+    if (S.phase !== 'game') return; LYRICS.song(title, artist, dur, true);
     const key = title + '|' + artist; if (key === lastHeard) return; lastHeard = key;
     const i = findTrack(title, artist);
     if (i >= 0 && !S.played.includes(i)) { markSong(i, true); const n = S.played.length; toast(t.autoMarked(n), undefined, 'headphones'); }

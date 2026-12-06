@@ -5,22 +5,23 @@
   const { $, esc } = FX;
   const T = () => I18N.get(document.documentElement.lang);
   const got = new Map();   // answers per song and length
-  let song = null, data = null, clock = null, cur = -2, tick = null, opener = null;
+  let song = null, data = null, media = null, cur = -2, tick = null, opener = null;   // media: the extension's last position
   const isOpen = () => $('lyrics').classList.contains('on');
   const keyOf = s => s.key + '|' + s.dur;
 
-  // the song the lyrics are for (no title: none); its length (seconds) helps LRCLIB pick the right version
-  function setSong(title, artist, dur) {
+  // the song the lyrics are for (no title: none); its length (seconds) helps LRCLIB pick the right version.
+  // heard: the extension hears it, so its position messages time it; a song the host marked has no timing
+  function setSong(title, artist, dur, heard) {
     const key = title ? title + '|' + (artist || '') : null;
-    if (key && song && key === song.key) { if (dur > 0 && !song.dur) { song.dur = Math.round(dur); if (isOpen()) load(); } return; }
-    song = key ? { key, title, artist: artist || '', dur: dur > 0 ? Math.round(dur) : 0 } : null; clock = null; data = null;
+    if (key && song && key === song.key) { if (heard) song.heard = true; if (dur > 0 && !song.dur) { song.dur = Math.round(dur); if (isOpen()) load(); } sync(); return; }
+    song = key ? { key, title, artist: artist || '', dur: dur > 0 ? Math.round(dur) : 0, heard: !!heard } : null; data = null;
     $('lyricsBtn').classList.toggle('hidden', !song);
     if (!song) close(); else if (isOpen()) load();
   }
   // where the music is: { pos (s), playing, ts (when pos was read) }; the track message counts as playing
   function setPos(m) {
     if (typeof m.pos !== 'number' || !isFinite(m.pos)) return;
-    clock = { pos: m.pos, playing: m.playing !== false, ts: typeof m.ts === 'number' ? m.ts : Date.now() };
+    media = { pos: m.pos, playing: m.playing !== false, ts: typeof m.ts === 'number' ? m.ts : Date.now() };
     sync();
   }
   async function load() {
@@ -45,7 +46,7 @@
   // highlight the line being sung; with no timing, say the lyrics are not in time with the music
   function sync() {
     if (!isOpen()) return;
-    const d = data, box = $('lyrBody'), lines = d && d.synced && d.synced.length ? d.synced : null;
+    const d = data, box = $('lyrBody'), lines = d && d.synced && d.synced.length ? d.synced : null, clock = song && song.heard && media;
     const words = d && !d.instrumental && (lines || d.plain), timed = !!(lines && clock);
     $('lyrNote').textContent = words && !timed ? T().lyricsUnsynced : '';
     box.classList.toggle('timed', timed);
