@@ -29,7 +29,7 @@
   function extCall(type, data = {}, ms = 120000) {
     return new Promise(res => {
       const id = 'x' + (++extSeq); extWait[id] = res;
-      window.postMessage({ __mbPage: true, type, id, ...data }, '*');
+      window.postMessage({ __mbPage: true, type, id, lang, ...data }, '*');   // lang: the extension shows its texts in the player tab in the game's language
       setTimeout(() => { if (extWait[id]) { delete extWait[id]; res({ ok: false, error: 'timeout' }); } }, ms);
     });
   }

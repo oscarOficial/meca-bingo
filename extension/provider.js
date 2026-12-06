@@ -10,7 +10,8 @@
 (() => {
   const isAmazon = location.hostname.startsWith('music.amazon.');
   const root = document.documentElement;
-  const _ = k => chrome.i18n.getMessage(k);
+  let T = null;   // texts in the game's language, sent with the host's requests; else the browser's language
+  const _ = k => (T && T[k]) || chrome.i18n.getMessage(k);
   const send = m => chrome.runtime.sendMessage(m).catch(() => {});
   // only on a signed-out page: its top bar log-in button
   const SIGNED_OUT = { 'open.spotify.com': ['spotify', '[data-testid="login-button"]'], 'www.deezer.com': ['deezer', 'a[href^="https://account.deezer.com/"][href*="/login"]'] }[location.hostname];
@@ -33,8 +34,9 @@
       root.appendChild(d);
     }
     const m = document.getElementById('mb-cover-t'); if (m.textContent !== text) m.textContent = text;
+    const b = document.getElementById('mb-cover-show'); if (b.textContent !== _('coverShow')) b.textContent = _('coverShow');
     d.style.pointerEvents = game ? 'auto' : 'none';
-    document.getElementById('mb-cover-show').style.display = game ? '' : 'none';
+    b.style.display = game ? '' : 'none';
   }
   const uncover = () => { const d = document.getElementById('mb-cover'); if (d) d.remove(); };
   // the player rewrites the title on every song: keep it NAME while covered, remember the player's own
@@ -146,6 +148,7 @@
 
   chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (!msg) return;
+    if (msg.texts) T = msg.texts;
     if (msg.type === 'mb-status') {
       if (msg.game) { gameAt = Date.now(); paint(); }
       // the held song (the one already sent), so a song skipped before HOLD is never reported

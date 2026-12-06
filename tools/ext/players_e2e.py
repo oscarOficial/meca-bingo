@@ -9,7 +9,8 @@ page that behaves like the player (Media Session title/artist + media-key handle
 player's real address, opens the host page, and checks that the host page sees the player,
 receives the song that is playing, follows play/pause (a muted video playing does not count),
 can skip to the next song, and that a second host page opened later gets the song in getState.
-During the game (the host's getState) the player tab must be covered with its title "Meca Bingo",
+During the game (the host's getState) the player tab must be covered with its title "Meca Bingo", its texts in the
+language the host sends (not the browser's),
 also after the song changes; "Show the player" reveals the page and its title, the next song covers it again.
 For the players START can only open (all but Amazon): the bridge's "ready" says open: true, and with no player
 tab open, "open" opens the player's address in a tab and brings the host page back to the front.
@@ -23,6 +24,7 @@ EXT = os.path.join(ROOT, 'dist', 'chrome')
 PUB = os.path.join(ROOT, 'public')
 SITE = json.load(open(os.path.join(ROOT, 'site.config.json'), encoding='utf-8'))['domains'][-1]   # the workers.dev address
 PLAYERS = json.load(open(os.path.join(ROOT, 'extension', 'players.json'), encoding='utf-8'))['players']
+ES = json.load(open(os.path.join(ROOT, 'extension', '_locales', 'es', 'messages.json'), encoding='utf-8'))   # a language other than the test browser's
 # half a second of real (silent) samples, so the <audio> really plays, loops and pauses
 WAV = 'data:audio/wav;base64,' + base64.b64encode(b'RIFF' + struct.pack('<I', 36 + 4000) + b'WAVEfmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 8000, 8000, 1, 8) + b'data' + struct.pack('<I', 4000) + b'\x80' * 4000).decode()
 # the music is the <audio>; the muted looping <video> stands for Spotify Canvas / motion artwork, which keeps playing when the music pauses
@@ -92,6 +94,10 @@ with sync_playwright() as p:
         recovered = covered()
         cover_ok = hidden and tall and revealed and recovered
         hint = pl.evaluate("document.getElementById('mb-cover-t').textContent")
+        # the host sends its game language: the cover follows it, not the browser's language
+        ask({'type': 'getState', 'lang': 'es'}); time.sleep(0.6)
+        in_lang = pl.evaluate("[document.getElementById('mb-cover-t').textContent, document.getElementById('mb-cover-show').textContent]") == [ES['coverHint']['message'], ES['coverShow']['message']]
+        cover_ok = cover_ok and in_lang
         signed = 'skipped'
         if pl_cfg['id'] in SIGNED_OUT:   # a signed-out page: no media, only the log-in button
             page = f'<!doctype html><title>signed out</title><body>{SIGNED_OUT[pl_cfg["id"]]}'
@@ -115,7 +121,7 @@ with sync_playwright() as p:
             cover_ok = cover_ok and all(opened.values())
         good = st.get('player') and not st.get('signedOut') and start and paused and resumed and nx.get('ok') and 'Song One' in tracks and 'Song Two' in tracks and 'next' in log and late == 'Song Two' and cover_ok
         ok &= bool(good)
-        print(('OK ' if good else 'FAIL'), name, '| state', st, '| signedOut', st.get('signedOut'), '| signed-out page', signed, '| playing at start', start, '| paused after toggle (muted video playing)', paused, '| playing after toggle', resumed, '| next', nx.get('ok'), '| tracks', tracks, '| player log', log, '| late host song', late, '| covered in game', hidden, '| button >= 40px', tall, '| revealed', revealed, '| covered on next song', recovered, '| START opens', opened)
+        print(('OK ' if good else 'FAIL'), name, '| state', st, '| signedOut', st.get('signedOut'), '| signed-out page', signed, '| playing at start', start, '| paused after toggle (muted video playing)', paused, '| playing after toggle', resumed, '| next', nx.get('ok'), '| tracks', tracks, '| player log', log, '| late host song', late, '| covered in game', hidden, '| button >= 40px', tall, '| revealed', revealed, '| covered on next song', recovered, '| cover in game language', in_lang, '| START opens', opened)
         ctx.close()
 print('all players OK' if ok else 'SOME PLAYERS FAILED')
 sys.exit(0 if ok else 1)
