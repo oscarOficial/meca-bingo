@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="/css/app.css">
 <link rel="stylesheet" href="/css/skins.css">
 <script src="/js/skin.js"></script>
+<script src="/js/stores.js"></script>
 <style>
 html{scroll-behavior:smooth}
 .wrap{max-width:1120px;padding-bottom:40px}
@@ -99,6 +100,10 @@ details.q p{color:var(--text-muted);margin-top:10px;line-height:1.6}
 .final{text-align:center;padding:70px 0 30px}
 footer{border-top:var(--border-w) solid var(--border);margin-top:40px;padding:24px 0;color:var(--text-muted);font-size:14px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 footer a{color:var(--text-muted)}
+/* footer links and Share: ≥40px tap targets; Share looks like the links */
+footer a,footer button{display:inline-block;min-height:40px;min-width:40px;line-height:40px}
+footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-muted);text-decoration:underline;cursor:pointer}
+#shareMsg{font-size:12.5px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -160,12 +165,19 @@ footer a{color:var(--text-muted)}
 
   <div class="final"><h2 class="t" data-t="finalTitle">Pripravení na dnešný večer?</h2><p class="lead" style="margin:0 auto 22px" data-t="finalLead">Vytvor hru za dve minúty a zdieľaj QR kód s kamarátmi.</p><a class="btn big" href="#main" data-t="ctaPaste" style="text-decoration:none">Vlož svoj playlist ↑</a></div>
 
-  <footer style="line-height:1.6"><span>© Meca Bingo · <span data-t="fTm">Nie sme spojení so Spotify, Amazon, Apple, Deezer ani YouTube. Hudbu nehostujeme ani nestreamujeme.</span></span><span><a href="/privacy.html?lang=sk" data-t="fPrivacy">Súkromie</a> · <a href="/extension.html" data-t="fExt">Rozšírenie</a> · <a href="mailto:info@mecabingo.oscasais.es">info@mecabingo.oscasais.es</a> · <a href="https://github.com/oscarOficial/meca-bingo">GitHub</a></span></footer>
+  <footer style="line-height:1.6"><span>© Meca Bingo · <span data-t="fTm">Nie sme spojení so Spotify, Amazon, Apple, Deezer ani YouTube. Hudbu nehostujeme ani nestreamujeme.</span></span><span><a href="/privacy.html?lang=sk" data-t="fPrivacy">Súkromie</a> · <a href="/extension.html" data-t="fExt">Rozšírenie</a><span id="rateWrap" hidden> · <a id="rateLink" target="_blank" rel="noopener" data-t="fRate">Ohodnotiť rozšírenie</a></span> · <button type="button" id="shareBtn" data-t="fShare">Zdieľať</button><span role="status" id="shareMsg"><span hidden data-t="fShareCopied">Odkaz skopírovaný</span></span> · <a href="mailto:info@mecabingo.oscasais.es">info@mecabingo.oscasais.es</a> · <a href="https://github.com/oscarOficial/meca-bingo">GitHub</a></span></footer>
 </main>
 
 <script>
 try { localStorage.setItem('meca-lang', JSON.stringify('sk')); } catch (e) {}
 document.getElementById('joinForm').onsubmit = e => { e.preventDefault(); const c = document.getElementById('code').value.trim().toUpperCase(); if (c.length === 5) location.href = '/play.html?r=' + c; };
+// footer: rate the extension where this browser has a store page (js/stores.js); share the page, or copy its link
+const rate = extStoreFor(navigator.userAgent); if (rate) { document.getElementById('rateLink').href = rate; document.getElementById('rateWrap').hidden = false; }
+document.getElementById('shareBtn').onclick = () => {
+  const url = 'https://mecabingo.es/sk/';
+  if (navigator.share) navigator.share({ title: 'Meca Bingo', url }).catch(() => {});   // AbortError: the sheet was closed
+  else navigator.clipboard?.writeText(url).then(() => { document.querySelector('#shareMsg>span').hidden = false; }, () => {});
+};
 </script>
 </body>
 </html>
