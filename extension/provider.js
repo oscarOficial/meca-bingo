@@ -29,7 +29,7 @@
       const msg = document.createElement('div'); msg.id = 'mb-cover-t';
       const b = document.createElement('button'); b.id = 'mb-cover-show'; b.textContent = _('coverShow');
       b.style.cssText = 'min-height:44px;padding:10px 22px;border:0;border-radius:999px;background:#f3f0ff;color:#0d0b1a;font:700 16px system-ui,sans-serif;cursor:pointer';
-      b.onclick = () => { shown = songKey(); paint(); };
+      b.onclick = () => { shown = songKey(); shownPaused = !isPlaying(); paint(); };
       d.append(img, name, msg, b);
       root.appendChild(d);
     }
@@ -48,10 +48,11 @@
   };
   const titles = new MutationObserver(mask);
   // one place decides the cover: busy (the extension works here), game (a host game is on) or none
-  let busy = null, gameAt = 0, shown;   // shown: the song the host chose to reveal (undefined = none)
+  let busy = null, gameAt = 0, shown, shownPaused = false;   // shown: the song the host chose to reveal (undefined = none); shownPaused: nothing played then
   const songKey = () => { const np = nowPlaying(); return np ? np.title + '|' + np.artist : null; };
   function paint(key = songKey()) {
-    if (shown !== undefined && shown !== key) shown = undefined;
+    // covered again on the next song, or once the music starts if it was revealed to press play (the first play is done in this tab)
+    if (shown !== undefined && (shown !== key || (shownPaused && isPlaying()))) shown = undefined;
     if (!watching && document.head) { watching = true; titles.observe(document.head, { subtree: true, childList: true, characterData: true }); }
     if (busy !== null) cover(busy, false);
     else if (Date.now() - gameAt < 10000 && shown === undefined) cover(_(signedOut() ? 'coverSignIn' : 'coverHint'), true);
