@@ -96,6 +96,20 @@
     setTimeout(() => { removeEventListener('message', on); res({ ok: false }); }, 1000);
   });
 
+  // ---------- Spotify: turn shuffle on when the extension opens the playlist ----------
+  // The player bar's shuffle button has no stable id and a translated label: it is the button just before
+  // "previous", and it is coloured (green) only when on, while "previous" stays grey.
+  async function shuffleOn() {
+    if (location.hostname !== 'open.spotify.com') return { ok: false, error: 'unsupported' };
+    const find = () => { const prev = document.querySelector('[data-testid="control-button-skip-back"]'), b = prev && prev.previousElementSibling; return b && b.tagName === 'BUTTON' && !b.disabled ? [b, prev] : null; };
+    const found = await waitFor(find, 15000);
+    if (!found) return { ok: false, error: 'nobutton' };
+    const on = () => { const [b, prev] = find() || found; return getComputedStyle(b).color !== getComputedStyle(prev).color; };
+    if (on()) return { ok: true, was: true };
+    found[0].click();
+    return { ok: !!(await waitFor(on, 3000)) };
+  }
+
   // ---------- Amazon: read the whole playlist ----------
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function waitFor(fn, ms) { const t0 = Date.now(); while (Date.now() - t0 < ms) { const v = fn(); if (v) return v; await sleep(300); } return null; }
@@ -156,6 +170,7 @@
       reply({ playing, now, track: held ? { title: now.title, artist: now.artist } : null, signedOut: signedOut() }); return;
     }
     if (msg.type === 'mb-control') { control(msg.action).then(reply); return true; }
+    if (msg.type === 'mb-shuffle') { shuffleOn().then(reply); return true; }
     if (msg.type === 'mb-import' && isAmazon) {
       unpre(); busy = _('readingPlaylist'); paint();
       readAmazonPlaylist().then(r => { busy = null; paint(); reply(r); }); return true;

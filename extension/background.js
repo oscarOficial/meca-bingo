@@ -78,6 +78,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         if (!tab) return reply({ ok: false, error: 'notab' });
         const { shown = [] } = await chrome.storage.session.get('shown');
         await chrome.storage.session.set({ shown: [...shown, tab.id] });
+        chrome.tabs.sendMessage(tab.id, { type: 'mb-shuffle' }).catch(() => {});   // so the playlist plays in random order (Spotify)
         if (host) await focus(host.id);
         return reply({ ok: true });
       }
