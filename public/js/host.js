@@ -544,7 +544,7 @@
     const tl = el.querySelector('.tl'); el.querySelector('.toff').onclick = () => { clearInterval(tId); el.textContent = ''; };   // this song only: the next startClip() counts again
     tId = setInterval(() => { if (EXT.playing) clipHeard = true; else if (EXT.on && clipHeard) return;   // a real pause holds the clip; music the extension can't see (TV, no player tab) still counts
       clipLeft--; tl.textContent = clipLeft; if (clipLeft <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(t.timeUp, undefined, 'timer'); }
-      else if (S.cfg.gap !== 'pause') { drawTimerEnd(); extControl('next', 5000); }
+      else if (S.cfg.gap !== 'pause') { drawTimerEnd(); LYRICS.close(); extControl('next', 5000); }
       else { drawTimerEnd(true); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
   }
   // START: before the music started in this game, or when the player tab is gone (Amazon always; the others only with extensions that can open them)
@@ -670,7 +670,9 @@
   $('undo').onclick = () => { S.played.pop(); lyricsSong(); save(); drawGame(); };
   $('snap').onclick = shuffleSnap;
   document.querySelectorAll('[data-ctl]').forEach(b => {
-    b.onclick = () => { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); ctl(b.dataset.ctl); };   // restart the ring on fast taps
+    b.onclick = () => { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');   // restart the ring on fast taps
+      if (b.dataset.ctl !== 'toggle') LYRICS.close(true);   // another song: its lyrics would give it away
+      ctl(b.dataset.ctl); };
     b.onanimationend = () => b.classList.remove('tap');
   });
   $('stage').onclick = () => $('stage').classList.remove('on');

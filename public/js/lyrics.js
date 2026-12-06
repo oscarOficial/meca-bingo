@@ -5,7 +5,7 @@
   const { $, esc } = FX;
   const T = () => I18N.get(document.documentElement.lang);
   const got = new Map();   // answers per song and length
-  let song = null, data = null, media = null, cur = -2, tick = null, opener = null;   // media: the extension's last position
+  let song = null, data = null, media = null, cur = -2, tick = null, opener = null, lastHeard = null;   // media: the extension's last position
   const isOpen = () => $('lyrics').classList.contains('on');
   const keyOf = s => s.key + '|' + s.dur;
 
@@ -13,6 +13,9 @@
   // heard: the extension hears it, so its position messages time it; a song the host marked has no timing
   function setSong(title, artist, dur, heard) {
     const key = title ? title + '|' + (artist || '') : null;
+    // the music moved on by itself (song over, clip timer): close, or the next song's lyrics would give it away.
+    // Only a new song the extension hears: the host can't mark one with the panel open, and the player may name it differently
+    if (heard && key !== lastHeard) { if (lastHeard) close(); lastHeard = key; }
     if (key && song && key === song.key) { if (heard) song.heard = true; if (dur > 0 && !song.dur) { song.dur = Math.round(dur); if (isOpen()) load(); } sync(); return; }
     song = key ? { key, title, artist: artist || '', dur: dur > 0 ? Math.round(dur) : 0, heard: !!heard } : null; data = null;
     $('lyricsBtn').classList.toggle('hidden', !song);
@@ -66,12 +69,13 @@
     load(); $('lyrClose').focus({ preventScroll: true });
     clearInterval(tick); tick = setInterval(sync, 250);
   }
-  function close() {
+  // stay: focus stays where the host acted (a music control), not back on the lyrics button
+  function close(stay) {
     if (!isOpen()) return;
     $('lyrics').classList.remove('on'); $('lyrics').setAttribute('aria-hidden', 'true'); document.querySelector('.wrap').inert = false;
-    clearInterval(tick); if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    clearInterval(tick); if (!stay && opener && opener.isConnected) opener.focus({ preventScroll: true });
   }
-  $('lyricsBtn').onclick = open; $('lyrClose').onclick = close;
+  $('lyricsBtn').onclick = open; $('lyrClose').onclick = () => close();
   addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !document.querySelector('dialog[open]')) close(); });
   window.LYRICS = { song: setSong, pos: setPos, close };
 })();
