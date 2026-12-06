@@ -85,11 +85,13 @@
   }
   // the song the player is playing: pushed once, and also in every getState reply (in case the push was missed).
   // Each song is handled once, so polling doesn't repeat the toast or re-mark a song undone while it keeps playing.
+  // The lyrics follow it as the player names it (dur: its length, from newer extensions), even off the cards.
   let lastHeard = null;
-  function heard(title, artist) {
-    const key = title + '|' + artist; if (S.phase !== 'game' || key === lastHeard) return; lastHeard = key;
+  function heard(title, artist, dur) {
+    if (S.phase !== 'game') return; LYRICS.song(title, artist, dur);
+    const key = title + '|' + artist; if (key === lastHeard) return; lastHeard = key;
     const i = findTrack(title, artist);
-    if (i >= 0 && !S.played.includes(i)) { markSong(i); const n = S.played.length; toast(t.autoMarked(n), undefined, 'headphones'); }
+    if (i >= 0 && !S.played.includes(i)) { markSong(i, true); const n = S.played.length; toast(t.autoMarked(n), undefined, 'headphones'); }
     else if (i < 0) toast(t.notOnCards, 4000, 'headphones');
   }
   window.addEventListener('message', e => {
@@ -97,7 +99,8 @@
     if (m.id && extWait[m.id]) { const f = extWait[m.id]; delete extWait[m.id]; f(m); }
     if (m.type === 'ready') { EXT.on = true; EXT.version = m.version; EXT.open = !!m.open; drawExt(); if (S.phase !== 'game') drawMode(); else drawGame(); syncExt(); }
     else if (m.type === 'state' && !m.id) applyState(m);   // pushed by the player; replies to getState go through syncExt
-    else if (m.type === 'track') heard(m.title, m.artist);
+    else if (m.type === 'track') { heard(m.title, m.artist, m.dur); LYRICS.pos(m); }
+    else if (m.type === 'pos') LYRICS.pos(m);
   });
   window.postMessage({ __mbPage: true, type: 'hello' }, '*');
 
@@ -146,7 +149,7 @@
     set('tMsgWait', t.msgWait); set('tMsgWin', t.msgWin); set('tMsgLose', t.msgLose); set('tOnePerLine', t.onePerLine); set('create', t.create);
     set('stepBack', '← ' + t.back); set('stepNext', t.next + ' →');
     document.querySelectorAll('#stepper [data-go]').forEach(b => { const s = t.stepNames[b.dataset.go - 1]; b.querySelector('.sl').textContent = s; b.setAttribute('aria-label', s); });
-    set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo);
+    set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo); seti('lyricsBtn', 'mic', t.lyrics); $('lyricsBtn').title = t.lyricsHint;
     $('roomLoadingLines').innerHTML = t.roomLoading.map(s => `<span>${esc(s)}</span>`).join(''); set('roomLoadingLabel', t.roomLoading[0]);
     set('tLogHidden', t.logHidden); set('tLogHint', t.logHint); set('unlock', t.showLog); seti('relock', 'lock', t.hide); $('q').placeholder = t.find;
     set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
@@ -463,6 +466,7 @@
     lastHeard = null; EXT.signedOut = null;   // so a new game still signed out gets its toast at the first poll
     $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); scrollTo(0, 0); document.body.classList.add('ingame'); drawTitle(true);
     const url = new URL('play.html', location.href).href.replace(/\?.*$/, '') + '?r=' + S.code + (new URLSearchParams(location.search).get('net') === 'local' ? '&net=local' : '') + (NET.debug ? '&debug=1' : '');
+    lyricsSong();
     $('codeBig').textContent = S.code; $('joinUrl').textContent = url.replace(/^https?:\/\//, '').replace(/\?.*/, '') + ' · ' + S.code; $('joinUrl').href = url;
     try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { $('qr').textContent = url; }
     if (net) net.close();
@@ -521,11 +525,15 @@
     $('claims').innerHTML = S.claims.length ? S.claims.slice(0, 12).map(c => `<div class="claim"><span>${esc(c.name)} · #${c.card} · ${esc(prizeLabel(c.prize))}</span><span class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✗'}</span></div>`).join('') : esc(t.noClaims);
     if (P.length !== lastSongCount) { lastSongCount = P.length; net && net.broadcast(publicState()); }
   }
-  function markSong(i) {
+  // byExt: the extension marked it (the lyrics already follow its own name for the song)
+  function markSong(i, byExt) {
     const k = S.played.indexOf(i);
-    if (k >= 0) S.played.splice(k, 1); else { S.played.push(i); shuffleSnap(); showMoment(); startClip(); q = ''; $('q').value = ''; }
+    if (k >= 0) { S.played.splice(k, 1); if (k === S.played.length) lyricsSong(); }
+    else { S.played.push(i); shuffleSnap(); showMoment(); startClip(); q = ''; $('q').value = ''; if (!byExt) lyricsSong(); }
     save(); drawGame();
   }
+  // the lyrics are for the last song marked (or the one the extension hears: see heard)
+  function lyricsSong() { const tr = S.playlist && S.playlist.tracks[S.played[S.played.length - 1]]; LYRICS.song(tr && tr.title, tr && tr.artist); }
   // clip timer: reminds the host when it is time to change song
   let tId = null, clipLeft = 0, clipHeard = false;   // clipLeft outside the tick so a pause holds it; clipHeard: the extension saw this song play
   function drawTimerEnd(paused) { $('timer').innerHTML = paused ? icon('pause') + ' ' + t.timeUpPaused(icon('skip-forward')) : icon('skip-forward') + ' ' + esc(t.timeUp); }
@@ -659,7 +667,7 @@
   $('q').oninput = e => { q = e.target.value; drawGame(); };
   let relockT = null;
   $('todo').onclick = $('done').onclick = e => { const r = e.target.closest('[data-s]'); if (!r) return; markSong(+r.dataset.s); clearTimeout(relockT); relockT = setTimeout(() => $('relock').click(), 4000); };
-  $('undo').onclick = () => { S.played.pop(); save(); drawGame(); };
+  $('undo').onclick = () => { S.played.pop(); lyricsSong(); save(); drawGame(); };
   $('snap').onclick = shuffleSnap;
   document.querySelectorAll('[data-ctl]').forEach(b => {
     b.onclick = () => { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); ctl(b.dataset.ctl); };   // restart the ring on fast taps
@@ -673,7 +681,7 @@
     STATS.track('game_ended', { songs: S.played.length, players: Object.keys(S.players || {}).length, minutes: Math.round((Date.now() - (S.started || Date.now())) / 60000),
       prizesWon: Object.keys(S.awarded || {}).length, mode: S.mode || 'manual', claims: (S.claims || []).length, ext: EXT.on, provider: (S.playlist && S.playlist.provider) || 'unknown', fmt: S.cfg.fmt });
     net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500); roomLoading(false);
-    S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save();
+    S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save(); LYRICS.song(null);
     $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(4); drawExt();
   });
 

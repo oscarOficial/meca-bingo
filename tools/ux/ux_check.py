@@ -211,6 +211,69 @@ def stage_checks(page, label, min_font):
     check(f'{label}: song titles ≥ {min_font}px and fit their cell', r['minFont'] >= min_font and not r['over'], f"smallest {r['minFont']}px; over: {', '.join(r['over'])}")
     check(f'{label}: titles break between words only, wrong titles readable', not r['split'] and r['wrongTitle'], f"split: {', '.join(r['split'])}; wrong title readable={r['wrongTitle']}")
 
+# The lyrics panel, with the extension faked on its own page and /api/lyrics mocked: no button and no request before a
+# song; the line being sung follows the position messages, holds on pause, jumps on a seek; the words are shown as text
+LYRICS_ANSWER = {'synced': [{'t': 0, 'text': 'First line of the song'}, {'t': 4, 'text': 'Second line of the song'}, {'t': 8, 'text': '<img src=x onerror="window.__xss=1">'},
+                            {'t': 12, 'text': 'Fourth line after the seek'}, {'t': 16, 'text': ''}] + [{'t': 20 + 4 * i, 'text': f'Line number {i + 6} goes on and on'} for i in range(10)],
+                 'plain': 'Plain words', 'instrumental': False}
+LYRICS_JS = """(() => { const b = document.getElementById('lyrBody'), c = b.querySelector('p.cur'), r = c && c.getBoundingClientRect(), T = I18N.get(document.documentElement.lang);
+  return { on: document.getElementById('lyrics').classList.contains('on'), btn: !!document.getElementById('lyricsBtn').getClientRects().length, timed: b.classList.contains('timed'),
+    cur: [...b.children].indexOf(c), past: b.querySelectorAll('p.past').length, size: c ? parseFloat(getComputedStyle(c).fontSize) : 0, inView: !!r && r.top >= 0 && r.bottom <= innerHeight,
+    note: document.getElementById('lyrNote').textContent, text: b.innerText.trim().slice(0, 60), focus: document.activeElement.id, T: [T.lyricsUnsynced, T.lyricsNone, T.lyricsInstrumental] }; })()"""
+
+def lyrics_checks(browser, base):
+    asked = []
+    def answer(route):
+        u = route.request.url; asked.append(u)
+        body = {'notFound': True} if 'Nothing+Here' in u else {'synced': [], 'plain': '', 'instrumental': True} if 'Instrumental+Song' in u else LYRICS_ANSWER
+        route.fulfill(status=200, content_type='application/json', body=json.dumps(body))
+    ly = watch(off_season(browser.new_page())); ly.route('**/api/lyrics*', answer)
+    ly.goto(base + '/host.html?net=local'); ready(ly)
+    ly.click('#tOrPaste'); ly.fill('#paste', SONG_LIST); ly.click('#useList')
+    ly.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = 4; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); ly.reload(); ready(ly)
+    ly.click('#create'); settle(ly, "document.body.classList.contains('ingame')")
+    check('host lyrics: no lyrics button before a song', not ly.evaluate(LYRICS_JS)['btn'])
+    say = "(m => postMessage({ __mbExt: true, ts: Date.now(), ...m }, '*'))"
+    ly.evaluate(say + "({ type: 'ready', version: 'test', open: true })")
+    ly.evaluate(say + "({ type: 'track', title: 'Lyric Song', artist: 'Tester', pos: 5, dur: 200.4 })"); time.sleep(0.3)
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: the button shows with a song, the panel stays closed and nothing is asked until the host opens it', r['btn'] and not r['on'] and not asked, f"{r} asked={asked}")
+    ly.click('#lyricsBtn'); settle(ly, "!!document.querySelector('#lyrBody p.cur')")
+    ly.evaluate(say + "({ type: 'pos', pos: 5, dur: 200, playing: true })"); r = ly.evaluate(LYRICS_JS)   # the clock from here, however long the page took
+    check('host lyrics: opens on the line being sung (5 s in: line 2), focus on its close button', r['on'] and r['timed'] and r['cur'] == 1 and r['past'] == 1 and r['focus'] == 'lyrClose', str(r))
+    check('host lyrics: asks for the song with its title, artist and rounded length', len(asked) == 1 and all(x in asked[0] for x in ('title=Lyric+Song', 'artist=Tester', 'duration=200')), str(asked))
+    xss = ly.evaluate("[window.__xss === undefined, !document.querySelector('#lyrBody img'), document.querySelectorAll('#lyrBody p')[2].textContent]")
+    check('host lyrics: words with HTML are shown as text', xss[0] and xss[1] and xss[2] == LYRICS_ANSWER['synced'][2]['text'], str(xss))
+    time.sleep(3.4); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: the highlight moves on as the song plays (8 s: line 3)', r['cur'] == 2, str(r))
+    ly.evaluate(say + "({ type: 'pos', pos: 9, dur: 200, playing: false })"); time.sleep(3.6); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: paused, the highlight holds', r['cur'] == 2, str(r))
+    ly.evaluate(say + "({ type: 'pos', pos: 40.5, dur: 200, playing: true })"); time.sleep(1)   # the smooth scroll
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: a seek jumps to its line, scrolled into view and big for a TV', r['cur'] == 10 and r['inView'] and r['size'] >= 30, str(r))
+    shot(ly, 'host-lyrics-desktop'); page_checks(ly, 'host lyrics (desktop)')
+    low = ly.evaluate(CHIP_CONTRAST_JS.replace("'.svc, .pill'", "'#lyrBody p:not(.past), #lyrTitle'"))
+    check('host lyrics: text contrast ≥ 4.5:1', not low, ', '.join(f"{c['text']} {c['ratio']}:1" for c in low))
+    w, h = DEVICES['phone-portrait']; ly.set_viewport_size({'width': w, 'height': h}); time.sleep(0.4)
+    shot(ly, 'host-lyrics-phone'); page_checks(ly, 'host lyrics (phone-portrait)')
+    ly.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2)
+    ly.keyboard.press('Escape'); time.sleep(0.2); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: Escape closes the panel, back on the lyrics button', not r['on'] and r['focus'] == 'lyricsBtn', str(r))
+    # music the extension can't follow: the host marks the song, the lyrics show whole, without a highlight
+    ly.click('#unlock'); ly.click('#todo .song >> nth=0'); ly.click('#lyricsBtn'); settle(ly, "document.getElementById('lyrBody').children.length > 3")
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: without timing (song marked by the host) the whole lyrics show, no highlight, with a note', r['on'] and not r['timed'] and r['cur'] == -1 and r['note'] == r['T'][0], str(r))
+    settle(ly, "!document.getElementById('lyrics').getAnimations().length"); shot(ly, 'host-lyrics-unsynced-desktop')
+    ly.evaluate(say + "({ type: 'track', title: 'Nothing Here', artist: 'Nobody', pos: 1, dur: 100 })"); settle(ly, "!!document.querySelector('#lyrBody .lyrmsg') && !document.querySelector('#lyrBody').innerText.includes('…')")
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: the song changes with the panel open; no lyrics found says so', r['text'] == r['T'][1], str(r))
+    ly.evaluate(say + "({ type: 'track', title: 'Instrumental Song', artist: 'Band', pos: 1, dur: 100 })"); settle(ly, f"document.getElementById('lyrBody').innerText.trim() === I18N.get(document.documentElement.lang).lyricsInstrumental")
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: an instrumental song says so, no note', r['text'] == r['T'][2] and not r['note'], str(r))
+    ly.click('#lyrClose'); time.sleep(0.2)
+    check('host lyrics: the close button closes the panel', not ly.evaluate(LYRICS_JS)['on'])
+    ly.close()
+
 def shot(page, name, full=False):
     if on(section): page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
 
@@ -435,6 +498,7 @@ def run():
                 check('host: the next song starts the clip timer again, with its off button', back == [30, True], str(back))
                 pg.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.3); shot(pg, 'host-game-clip-phone'); page_checks(pg, 'host game with clip timer (phone-portrait)')
                 pg.close()
+                lyrics_checks(browser, base)
             host.click('#create'); time.sleep(0.6)
             if on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")
