@@ -74,6 +74,10 @@
 .ctlbar button.main.playing{background:var(--selected);color:var(--on-selected)}
 .ctlbar button.main.start{width:auto;border-radius:999px;padding:0 24px;font:800 18px var(--font-body);white-space:nowrap}
 .ctlbar.pre [data-ctl=prev],.ctlbar.pre [data-ctl=next]{display:none}
+/* the music answers a moment later: a ring confirms the tap at once */
+.song:active{scale:.98}
+.ctlbar button.tap{animation:ctltap .45s ease-out}
+@keyframes ctltap{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}to{box-shadow:0 0 0 16px transparent}}
 /* photo moment after each song */
 .moment{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--moment-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;padding:20px}
 .moment.on{display:flex;animation:mFade .4s ease both}
