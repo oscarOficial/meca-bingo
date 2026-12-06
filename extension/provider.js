@@ -1,7 +1,7 @@
 // Runs on the supported music web players (see players.json): Amazon Music, Spotify, Deezer,
 // YouTube Music and Apple Music. Everything except the Amazon part only uses the standard
 // Media Session data the player gives the browser, so it works the same on every player.
-// - tells the host page which song is playing (title + artist, as the player shows them)
+// - tells the host page which song is playing (title + artist, as the player shows them) and where in it the music is (for the lyrics)
 // - plays / pauses / skips through the player's own media-key controls (see mainworld.js)
 // - Amazon Music only: reads a playlist and starts it in shuffle
 // - during a game (the host page asks for the state): covers the tab and keeps its title "Meca Bingo",
@@ -75,16 +75,27 @@
     try { const m = navigator.mediaSession.metadata; if (m && m.title) return { title: m.title, artist: m.artist || '' }; } catch (e) {}
     return null;
   }
+  // where in the song the music is (seconds; mainworld.js writes it on the media events): sent with the song and on play,
+  // pause or a jump (a seek, the next song), not on every tick; the host counts on in between
+  function where() {
+    const d = root.dataset, p = parseFloat(d.mbPos); if (isNaN(p)) return null;
+    const playing = d.mbPaused === '0';
+    return { pos: Math.round((playing ? p + (Date.now() - d.mbAt) / 1000 : p) * 100) / 100, dur: +d.mbDur || 0, playing };
+  }
+  let told = null;   // the last position sent, and when
+  const tell = w => { told = { ...w, at: Date.now() }; return w; };
   // a song counts once it has been on for a moment, so skipping fast does not mark it
   const HOLD = 1500;
   let cand = null, since = 0, sent = null, lastPlaying = null;
   setInterval(() => {
     const playing = isPlaying();
     if (playing !== lastPlaying) { lastPlaying = playing; send({ type: 'mb-state', playing }); }
+    const w = where();
+    if (w && (!told || w.playing !== told.playing || Math.abs(w.pos - told.pos - (told.playing ? (Date.now() - told.at) / 1000 : 0)) > 2)) send({ type: 'mb-pos', ...tell(w), ts: Date.now() });
     const np = nowPlaying(), key = np ? np.title + '|' + np.artist : null;
     paint(key);
     if (key !== cand) { cand = key; since = Date.now(); return; }
-    if (key && key !== sent && playing && Date.now() - since >= HOLD) { sent = key; send({ type: 'mb-track', title: np.title, artist: np.artist, ts: Date.now() }); }
+    if (key && key !== sent && playing && Date.now() - since >= HOLD) { sent = key; send({ type: 'mb-track', title: np.title, artist: np.artist, pos: w ? tell(w).pos : null, dur: w ? w.dur : null, ts: Date.now() }); }
   }, 400);
 
   // ---------- player controls (through the player's own media-key handlers) ----------

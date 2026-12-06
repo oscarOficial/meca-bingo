@@ -78,6 +78,18 @@
 .song:active{scale:.98}
 .ctlbar button.tap{animation:ctltap .45s ease-out}
 @keyframes ctltap{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}to{box-shadow:0 0 0 16px transparent}}
+/* lyrics panel: over the game, under the music controls, the photo moment and the call verdict; big enough for a TV */
+.lyr{position:fixed;inset:0;z-index:18;display:none;flex-direction:column;background:var(--scrim);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:clamp(12px,3vh,32px) clamp(14px,4vw,64px) 0}
+.lyr.on{display:flex;animation:mFade .3s ease both}
+.lyrhead{display:flex;align-items:center;gap:12px;width:100%;max-width:1200px;margin:0 auto}
+.lyrhead h2{font-size:clamp(20px,2.4vw,34px)}.lyrhead p{flex:1;min-width:0}
+#lyrClose{min-width:48px;min-height:48px;font-size:18px}
+.lyrbody{position:relative;flex:1;overflow:auto;width:100%;max-width:1200px;margin:0 auto;padding:3vh 0 45vh;text-align:center;font:800 clamp(22px,3.4vw,52px)/1.25 var(--font-display);color:var(--text);overflow-wrap:break-word}
+.lyrbody p{margin:.4em 0;transition:opacity .3s,color .3s}
+.lyrbody.timed p{opacity:.75}.lyrbody.timed p.past{opacity:.4}
+.lyrbody.timed p.cur{opacity:1;color:var(--text-highlight);font-size:clamp(30px,5vw,80px);line-height:1.15}
+.lyrbody .plain{white-space:pre-line;font-size:clamp(18px,2.6vw,40px)}
+.lyrbody .lyrmsg{color:var(--text-muted);font-size:clamp(20px,2.6vw,40px)}
 /* photo moment after each song */
 .moment{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--moment-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;padding:20px}
 .moment.on{display:flex;animation:mFade .4s ease both}
@@ -307,7 +319,7 @@
         <div class="card now">
           <div><div class="lbl2" id="nowLbl"></div><h2 class="title" id="nowTitle"></h2><div class="mut" id="nowSub"></div>
             <div class="bar"><i id="prog"></i></div>
-            <div class="row"><button class="btn" id="undo"></button><span class="timer" id="timer"></span></div></div>
+            <div class="row"><button class="btn" id="undo"></button><button class="btn hidden" id="lyricsBtn" type="button"></button><span class="timer" id="timer"></span></div></div>
           <div class="pol snap" id="snap"><img id="snapImg" alt=""><p id="snapCap"></p></div>
         </div>
         <div class="card">
@@ -330,6 +342,7 @@
 </div>
 
 <div class="ctlbar hidden" id="ctlbar"><button data-ctl="prev"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-back"/></svg></button><button data-ctl="toggle" id="ctlToggle" class="main"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#play"/></svg></button><button data-ctl="next"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-forward"/></svg></button></div>
+<div class="lyr" id="lyrics" role="dialog" aria-modal="true" aria-labelledby="lyrTitle" aria-hidden="true"><div class="lyrhead"><h2 id="lyrTitle"></h2><p class="mut" id="lyrNote"></p><button class="btn" id="lyrClose" type="button">✕</button></div><div class="lyrbody" id="lyrBody"></div></div>
 <div class="moment" id="moment"><div class="mlbl" id="mLbl"></div><div class="mpol"><div class="mimg"><img id="mImg" alt=""></div><p id="mCap"></p></div><div class="mgame hidden" id="mGame"></div></div>
 <div class="stage" id="stage"><div class="sgame hidden" id="stGame"></div><div class="who" id="stWho"></div><div class="sbody"><div class="scw"><div class="scard" id="stCard"></div></div><div class="big"><img alt=""><p></p><div class="stamp"></div></div></div></div>
 <canvas id="fx"></canvas>
@@ -355,6 +368,7 @@
 <script src="js/vendor/canvas-confetti.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/lyrics.js"></script>
 <script src="js/host.js"></script>
 </body>
 </html>

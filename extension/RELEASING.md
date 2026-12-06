@@ -53,6 +53,13 @@ refuses an upload while a version is still pending.
 upload from Xcode (Apple Developer Program, 99 USD/year). It cannot run in this workflow
 without Apple signing certificates.
 
+## Waiting for the next release
+
+- Position messages for the host's lyrics panel: `mainworld.js` reads where the music is, `provider.js` sends `pos`/`dur`
+  with `mb-track` and a new `mb-pos` on play, pause and seek, relayed to the page as `track`/`pos`. Until users have
+  this version the panel shows the whole lyrics without following the music. When it ships, mention the position in
+  the extension part of `public/privacy.html`.
+
 ## Rules
 
 - Never change the Firefox id in `tools/build_extension.py` (`GECKO_ID`).
