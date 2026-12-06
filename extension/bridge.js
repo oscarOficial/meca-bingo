@@ -14,7 +14,8 @@
     else if (m.type === 'getState') ask({ type: 'mb-getstate', id: m.id, lang }, 'state');
   });
   chrome.runtime.onMessage.addListener(msg => {
-    if (msg && msg.type === 'mb-track') post({ type: 'track', title: msg.title, artist: msg.artist, ts: msg.ts });
+    if (msg && msg.type === 'mb-track') post({ type: 'track', title: msg.title, artist: msg.artist, pos: msg.pos, dur: msg.dur, ts: msg.ts });
+    if (msg && msg.type === 'mb-pos') post({ type: 'pos', pos: msg.pos, dur: msg.dur, playing: msg.playing, ts: msg.ts });
     if (msg && msg.type === 'mb-state') post({ type: 'state', playing: msg.playing, player: msg.player !== false });
   });
   post({ type: 'ready', version: VERSION, open: true });

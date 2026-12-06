@@ -96,7 +96,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         return reply({ player: !!tab, playing: !!(r && r.playing), track: (r && r.track) || null, signedOut: (r && r.signedOut) || null });
       }
       // ---- from the player tab (provider.js) ----
-      case 'mb-track': tellSite({ type: 'mb-track', title: msg.title, artist: msg.artist, ts: msg.ts }); await chrome.storage.session.set({ heard: Date.now() }); return reply({ ok: true });
+      case 'mb-track': tellSite({ type: 'mb-track', title: msg.title, artist: msg.artist, pos: msg.pos, dur: msg.dur, ts: msg.ts }); await chrome.storage.session.set({ heard: Date.now() }); return reply({ ok: true });
+      case 'mb-pos': tellSite({ type: 'mb-pos', pos: msg.pos, dur: msg.dur, playing: msg.playing, ts: msg.ts }); return reply({ ok: true });
       case 'mb-state': tellSite({ type: 'mb-state', playing: msg.playing }); return reply({ ok: true });
       case 'mb-needtap': if (sender.tab) await focus(sender.tab.id); return reply({ ok: true });
       default: return reply({ ok: false });

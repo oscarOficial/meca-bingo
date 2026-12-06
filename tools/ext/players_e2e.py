@@ -7,7 +7,7 @@
 For each supported player (except Amazon import/start, which needs the real site) it opens a
 page that behaves like the player (Media Session title/artist + media-key handlers) on the
 player's real address, opens the host page, and checks that the host page sees the player,
-receives the song that is playing, follows play/pause (a muted video playing does not count),
+receives the song that is playing (with where in it the music is, for the lyrics: `pos` on play and pause), follows play/pause (a muted video playing does not count),
 can skip to the next song, and that a second host page opened later gets the song in getState.
 During the game (the host's getState) the player tab must be covered with its title "Meca Bingo", its texts in the
 language the host sends (not the browser's),
@@ -85,6 +85,8 @@ with sync_playwright() as p:
         resumed = after_toggle(True) and pl.evaluate('!a.paused')
         nx = ask({'type': 'control', 'action': 'next'}); time.sleep(2.5)
         tracks = [g['title'] for g in host.evaluate('got') if g.get('type') == 'track']
+        moves = [g for g in host.evaluate('got') if g.get('type') == 'pos']
+        timed = all(isinstance(g.get('pos'), (int, float)) for g in host.evaluate('got') if g.get('type') == 'track') and {False, True} <= {g.get('playing') for g in moves}
         log = pl.evaluate('window.log')
         hidden = hidden and covered()   # still covered after the song changed
         host = ctx.new_page(); host.goto(f'https://{SITE}/host.html'); time.sleep(1)   # opened after the song started: it missed the push
@@ -130,9 +132,9 @@ with sync_playwright() as p:
             one_tab = op2.get('ok') is True and sum(1 for pg in ctx.pages if pg.url == url) == 1
             opened = {'ready open': ready.get('open') is True, 'no tab before': none, 'open ok': op.get('ok') is True, 'tab': tab, 'host visible': visible, 'next game reuses the tab': one_tab}
             cover_ok = cover_ok and all(opened.values())
-        good = st.get('player') and not st.get('signedOut') and start and paused and resumed and nx.get('ok') and 'Song One' in tracks and 'Song Two' in tracks and 'next' in log and late == 'Song Two' and cover_ok
+        good = st.get('player') and not st.get('signedOut') and start and paused and resumed and nx.get('ok') and 'Song One' in tracks and 'Song Two' in tracks and timed and 'next' in log and late == 'Song Two' and cover_ok
         ok &= bool(good)
-        print(('OK ' if good else 'FAIL'), name, '| state', st, '| signedOut', st.get('signedOut'), '| signed-out page', signed, '| playing at start', start, '| paused after toggle (muted video playing)', paused, '| playing after toggle', resumed, '| next', nx.get('ok'), '| tracks', tracks, '| player log', log, '| late host song', late, '| covered in game', hidden, '| button >= 40px', tall, '| revealed', revealed, '| covered on next song', recovered, '| covered when play starts', covered_on_play, '| cover in game language', in_lang, '| START opens', opened)
+        print(('OK ' if good else 'FAIL'), name, '| state', st, '| signedOut', st.get('signedOut'), '| signed-out page', signed, '| playing at start', start, '| paused after toggle (muted video playing)', paused, '| playing after toggle', resumed, '| next', nx.get('ok'), '| tracks', tracks, '| position with the song, on pause and play', timed, '| player log', log, '| late host song', late, '| covered in game', hidden, '| button >= 40px', tall, '| revealed', revealed, '| covered on next song', recovered, '| covered when play starts', covered_on_play, '| cover in game language', in_lang, '| START opens', opened)
         ctx.close()
 print('all players OK' if ok else 'SOME PLAYERS FAILED')
 sys.exit(0 if ok else 1)
