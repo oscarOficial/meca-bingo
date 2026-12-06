@@ -34,6 +34,14 @@ async function whenReady(tab) {
   }
   return tab;
 }
+// the extension's texts in the game's language (chrome.i18n only knows the browser's), for the player tab
+const TEXTS = {};
+async function texts(lang) {
+  if (typeof lang !== 'string' || !/^[a-z]{2}$/.test(lang)) return undefined;
+  if (!(lang in TEXTS)) TEXTS[lang] = fetch(chrome.runtime.getURL(`_locales/${lang}/messages.json`)).then(r => r.json())
+    .then(j => Object.fromEntries(Object.entries(j).map(([k, v]) => [k, v.message]))).catch(() => null);
+  return (await TEXTS[lang]) || undefined;
+}
 async function focus(tabId) { try { const t = await chrome.tabs.update(tabId, { active: true }); await chrome.windows.update(t.windowId, { focused: true }); } catch (e) {} }
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
@@ -44,7 +52,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         if (!allowedUrl(msg.url, AMAZON)) return reply({ ok: false, error: 'badurl' });
         const tab = await openAmazon(msg.url, true);
         if (!tab) return reply({ ok: false, error: 'notab' });
-        const r = await chrome.tabs.sendMessage(tab.id, { type: 'mb-import' }).catch(() => null);
+        const r = await chrome.tabs.sendMessage(tab.id, { type: 'mb-import', texts: await texts(msg.lang) }).catch(() => null);
         return reply(r || { ok: false, error: 'noscript' });
       }
       case 'mb-start': {
@@ -58,7 +66,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         if (!tab || !(await chrome.tabs.sendMessage(tab.id, { type: 'mb-status' }).catch(() => null))) tab = await openAmazon(msg.url, true);
         if (!tab) return reply({ ok: false, error: 'notab' });
         if (mustShow) { await focus(tab.id); await chrome.storage.session.set({ shown: [...shown, tab.id] }); }
-        const r = await chrome.tabs.sendMessage(tab.id, { type: 'mb-start', url: msg.url }).catch(() => null);
+        const r = await chrome.tabs.sendMessage(tab.id, { type: 'mb-start', url: msg.url, texts: await texts(msg.lang) }).catch(() => null);
         if (host) await focus(host.id);
         return reply(r || { ok: false, error: 'noscript' });
       }
@@ -80,7 +88,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       }
       case 'mb-getstate': {
         const tab = await playerTab();
-        const r = tab ? await chrome.tabs.sendMessage(tab.id, { type: 'mb-status', game: !!sender.tab }).catch(() => null) : null;
+        const r = tab ? await chrome.tabs.sendMessage(tab.id, { type: 'mb-status', game: !!sender.tab, texts: await texts(msg.lang) }).catch(() => null) : null;
         return reply({ player: !!tab, playing: !!(r && r.playing), track: (r && r.track) || null, signedOut: (r && r.signedOut) || null });
       }
       // ---- from the player tab (provider.js) ----
