@@ -4,7 +4,11 @@
   const H = {};
   try {
     const orig = MediaSession.prototype.setActionHandler;
-    MediaSession.prototype.setActionHandler = function (action, handler) { H[action] = handler; return orig.call(this, action, handler); };
+    MediaSession.prototype.setActionHandler = function (action, handler) {
+      // with this handler Chrome opens the player in a floating window (cover art and song) as soon as the host tab is in front
+      if (action === 'enterpictureinpicture') return;
+      H[action] = handler; return orig.call(this, action, handler);
+    };
   } catch (e) {}
   // Track every audio/video element, even ones never added to the page.
   const root = document.documentElement;
