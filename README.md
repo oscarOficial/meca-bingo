@@ -16,6 +16,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
   - `public/host.html` – set up and run a game
   - `public/play.html` – player's card
   - `src/playlist.js` – reads a public playlist (no login) and returns its songs
+  - `src/lyrics.js` – the lyrics of the song playing, from [LRCLIB](https://lrclib.net), for the host's lyrics panel
 
 ## What the host can customise
 
@@ -27,6 +28,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 | Prizes | Line, 2 lines, Bingo (full card) – any combination, in that order |
 | Song length | Whole song, 30 / 45 / 60 / 90 s (timer reminds the host) |
 | Players | Up to 30 |
+| Lyrics | A button on the game screen opens the lyrics of the song playing, big enough for a TV (it gives the song away, so it stays closed until the host opens it). In time with the music, line by line, with the extension and a web player; otherwise the whole lyrics |
 | Photos & messages | Any number of photos (kept only in the host's browser) and three lists of messages |
 | Language | English, Spanish, French, German, Italian, Dutch (also for Flemish), Polish, Slovak. App texts in `js/i18n.js`, landing texts in `site/landing.i18n.json` |
 | Look ("Pick your mood") | Five skins: Dance floor (default), Street party, Flamenco fair, Board game, Classic. The host's skin is sent to every player. One folder per skin in `site/skins/` (how to add, change, hide or remove one: `site/skins/README.md`); `python3 tools/site/build_skins.py` builds them, `python3 tools/site/screenshots.py` remakes their screenshots |
@@ -91,7 +93,8 @@ One code base in `extension/` for Chrome/Edge, Firefox and Safari. It marks the 
 playing and adds play / pause / next to the host screen with the Spotify, Amazon Music, Deezer,
 YouTube Music and Apple Music web players (list in `extension/players.json`). With Amazon Music
 (no public API) it also imports the playlist and starts the round in shuffle. During a game the player tab is
-covered and its title hidden, so the song isn't given away.
+covered and its title hidden, so the song isn't given away. It also tells the host page where in the song the music is,
+so the lyrics panel follows the music.
 
 - Build: `python3 tools/build_extension.py` (`--bump patch|minor|major` to raise the version)
 - Test with fake players: `python3 tools/ext/players_e2e.py`
