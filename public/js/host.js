@@ -659,7 +659,10 @@
   $('todo').onclick = $('done').onclick = e => { const r = e.target.closest('[data-s]'); if (!r) return; markSong(+r.dataset.s); clearTimeout(relockT); relockT = setTimeout(() => $('relock').click(), 4000); };
   $('undo').onclick = () => { S.played.pop(); save(); drawGame(); };
   $('snap').onclick = shuffleSnap;
-  document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => ctl(b.dataset.ctl));
+  document.querySelectorAll('[data-ctl]').forEach(b => {
+    b.onclick = () => { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); ctl(b.dataset.ctl); };   // restart the ring on fast taps
+    b.onanimationend = () => b.classList.remove('tap');
+  });
   $('stage').onclick = () => $('stage').classList.remove('on');
   $('moment').onclick = hideMoment;
   // leaving keeps the saved game (reopening host.html resumes it), but players drop until then
