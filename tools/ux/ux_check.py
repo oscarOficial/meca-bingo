@@ -227,8 +227,11 @@ def lyrics_checks(browser, base):
         u = route.request.url; asked.append(u)
         body = {'notFound': True} if 'Nothing+Here' in u else {'synced': [], 'plain': '', 'instrumental': True} if 'Instrumental+Song' in u else LYRICS_ANSWER
         route.fulfill(status=200, content_type='application/json', body=json.dumps(body))
-    ly = watch(off_season(browser.new_page())); ly.route('**/api/lyrics*', answer)
+    lc = skinned(off_season(browser.new_context(viewport={'width': 1366, 'height': 850})))
+    ly = watch(lc.new_page()); ly.route('**/api/lyrics*', answer)
     ly.goto(base + '/host.html?net=local'); ready(ly)
+    look = ly.evaluate("[document.documentElement.dataset.skin, document.documentElement.dataset.event || null]")
+    check('host lyrics: page in the skin and event of this run', look == [os.environ.get('SKIN', 'dance-floor'), EVENT], str(look))
     ly.click('#tOrPaste'); ly.fill('#paste', SONG_LIST); ly.click('#useList')
     ly.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = 4; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); ly.reload(); ready(ly)
     ly.click('#create'); settle(ly, "document.body.classList.contains('ingame')")
@@ -272,7 +275,7 @@ def lyrics_checks(browser, base):
     check('host lyrics: an instrumental song says so, no note', r['text'] == r['T'][2] and not r['note'], str(r))
     ly.click('#lyrClose'); time.sleep(0.2)
     check('host lyrics: the close button closes the panel', not ly.evaluate(LYRICS_JS)['on'])
-    ly.close()
+    lc.close()
 
 def shot(page, name, full=False):
     if on(section): page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
@@ -281,6 +284,11 @@ READY = "document.readyState === 'complete' && !!window.Events && !!window.FX"
 # the host's language picker is not displayed and none of its options can be reached
 LANG_HIDDEN = "getComputedStyle(document.getElementById('lang')).display === 'none' && ![...document.querySelectorAll('#lang summary, #lang [data-v]')].some(e => e.getClientRects().length)"
 FAILED = {}  # page -> its failed requests, to say why it never got ready
+
+def skinned(ctx):  # the skin and event this run checks (SKIN=, EVENT=), on a new context
+    if os.environ.get('SKIN'): ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(os.environ['SKIN'])})")
+    if EVENT: ctx.add_init_script(f"localStorage.setItem('meca-event', JSON.stringify({{pick: {json.dumps(EVENT)}, sug: null}}))")
+    return ctx
 
 def off_season(x):  # a page or a context, before its first navigation
     x.clock.set_system_time(OFF_SEASON)
@@ -314,9 +322,7 @@ def run():
         browser = p.chromium.launch(**kw)
         if ONLY != 'landing':
             part('host')
-            ctx = off_season(browser.new_context())
-            if os.environ.get('SKIN'): ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(os.environ['SKIN'])})")
-            if EVENT: ctx.add_init_script(f"localStorage.setItem('meca-event', JSON.stringify({{pick: {json.dumps(EVENT)}, sug: null}}))")
+            ctx = skinned(off_season(browser.new_context()))
             logs = {'host': [], 'player': []}  # [mb-net] console lines per page
             host = watch(ctx.new_page()); host.set_viewport_size({'width': 1366, 'height': 850})
             host.on('console', lambda m: '[mb-net]' in m.text and logs['host'].append(m.text))
