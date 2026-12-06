@@ -1,6 +1,7 @@
-// Cloudflare Worker: serves the static app from /public and the playlist importer API.
+// Cloudflare Worker: serves the static app from /public, the playlist importer and the lyrics API.
 // Domains come from site.config.json (canonical address, extra domains, redirects).
 import { handlePlaylist } from './playlist.js';
+import { handleLyrics } from './lyrics.js';
 import { handleEvent, handleStats } from './stats.js';
 import SITE from '../site.config.json';
 import TEXTS from '../site/landing.i18n.json';
@@ -43,6 +44,7 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === '/api/playlist' && request.method === 'GET') return handlePlaylist(request);
+    if (url.pathname === '/api/lyrics' && request.method === 'GET') return handleLyrics(request, CANONICAL);
     // stats count only games played on the canonical domain, not the other domains or the develop preview
     if (url.pathname === '/api/event' && request.method === 'POST') return handleEvent(request, env, new Set([CANONICAL]));
     // the stats page lives only on the stats host (the develop preview), which has no database: it asks production

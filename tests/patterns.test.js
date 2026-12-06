@@ -46,4 +46,15 @@ ok(n5.fmt === 'us' && n5.prizes[0].preset === 'line' && n5.vertical === undefine
 let t = Date.now(); const su = MB.simulate('us', 55, 30, MB.PRESETS.us.map(p => ({ pat: p.pat })));
 console.log('  us medians', MB.PRESETS.us.map((p, i) => p.id + ':' + su[i].median).join(' '), `(${Date.now() - t} ms)`);
 ok(su[0].median < su[su.length - 1].median, 'us sim: line before full');
-console.log(fails ? `${fails} FAILED` : 'all pattern tests passed'); process.exit(fails ? 1 : 0);
+// LRC lyrics parser of the Worker (src/lyrics.js is an ES module: loaded as one through a data: URL)
+const lyricsSrc = require('fs').readFileSync(require('path').join(__dirname, '../src/lyrics.js'));
+import('data:text/javascript;base64,' + lyricsSrc.toString('base64')).then(({ parseLrc }) => {
+  const L = parseLrc(['[ar:ABBA]', '[ti:Dancing Queen]', '[length: 03:52]', '', '[00:17.48]Ooh, you can dance\r', '[01:03.5][00:25.26] Having the time  of your life ',
+    '[00:30.00]', 'no time here', '[02:01.123]<02:01.123>Word <02:02.00>sync', '[00:40:50][Chorus] stays'].join('\n'));
+  ok(same(L.map(l => l.t), [17.48, 25.26, 30, 40.5, 63.5, 121.12]), 'lyrics: times in seconds, sorted, tags and untimed lines skipped');
+  ok(L[0].text === 'Ooh, you can dance' && L[1].text === 'Having the time of your life' && L[4].text === L[1].text, 'lyrics: text trimmed, one line per time');
+  ok(L[2].text === '' && L[3].text === '[Chorus] stays' && L[5].text === 'Word sync', 'lyrics: empty line kept as a break, brackets in the words kept, word timings dropped');
+  ok(same(parseLrc(''), []) && same(parseLrc('[ar:x]\nplain words'), []), 'lyrics: nothing timed gives no lines');
+}, e => ok(false, 'lyrics: src/lyrics.js loads (' + e.message + ')')).then(() => {
+  console.log(fails ? `${fails} FAILED` : 'all pattern tests passed'); process.exit(fails ? 1 : 0);
+});
