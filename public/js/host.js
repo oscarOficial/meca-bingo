@@ -17,7 +17,7 @@
   const save = () => store.set(KEY, S);
 
   // ---------------- Meca Bingo Sync (browser extension, optional) ----------------
-  const EXT = { on: false, version: null, open: false, playing: false, player: null, signedOut: null, lost: false };   // player: null until the first getState; signedOut: id of a signed-out player; lost: it stopped answering
+  const EXT = { on: false, version: null, open: false, playing: false, player: null, signedOut: null, lost: false, needPlay: false };   // player: null until the first getState; signedOut: id of a signed-out player; lost: it stopped answering; needPlay: we opened a player tab that has not played yet
   // "Install" goes straight to this browser's store (store installs update themselves); others get the install page
   const STORES = { edge: 'https://microsoftedge.microsoft.com/addons/detail/meca-bingo-sync/jdkejadbliplmenkjebcboggjpnaibpi',
     firefox: 'https://addons.mozilla.org/firefox/addon/meca-bingo/', chrome: 'https://chromewebstore.google.com/detail/kjefpodcfpmpoocaeliddebomimbckic' };
@@ -38,7 +38,7 @@
   let ctlSeq = 0, ctlBusy = 0;
   const signInToast = (id = EXT.signedOut) => toast(t.signInPlayer(t.providers[id] || id), 8000, 'triangle-exclamation-point');
   function applyState(m) {
-    if (ctlBusy || m.ok === false) return; EXT.playing = !!m.playing; if (m.player !== undefined) EXT.player = m.player;
+    if (ctlBusy || m.ok === false) return; EXT.playing = !!m.playing; if (EXT.playing) EXT.needPlay = false; if (m.player !== undefined) EXT.player = m.player;
     if (m.signedOut !== undefined) { const was = EXT.signedOut; EXT.signedOut = m.signedOut || null; if (!was && EXT.signedOut && S.phase === 'game') signInToast(); }   // pushed states carry no signedOut
     drawExt();
   }
@@ -61,7 +61,8 @@
     return () => t.controlFailed;
   }
   const extToast = (r, ctx) => toast(extError(r, ctx), 8000, 'triangle-exclamation-point');
-  const isAmazon = u => /^https?:\/\/music\.amazon\./i.test(u || '');
+  const playerName = () => t.providers[S.playlist && S.playlist.provider] || '';
+  const isAmazon = u =>/^https?:\/\/music\.amazon\./i.test(u || '');
   // the extension only runs on music.youtube.com, so YouTube links open there; it only opens https player addresses
   function openUrl(pl) {
     if (pl.provider !== 'youtube') return pl.url.replace(/^http:/i, 'https:');
@@ -487,7 +488,7 @@
     if (S.phase !== 'game') return;
     const auto = S.mode === 'auto', mb = $('modeBanner');
     const warn = netDown || offline ? t.roomOffline : !auto ? '' : !EXT.on ? t.autoNoExt : EXT.lost ? t.extNoAnswer
-      : EXT.signedOut ? t.signInPlayer(t.providers[EXT.signedOut] || EXT.signedOut) : EXT.player === false && !startShown() ? t.noPlayer : '';
+      : EXT.signedOut ? t.signInPlayer(t.providers[EXT.signedOut] || EXT.signedOut) : EXT.needPlay && EXT.player ? t.pressPlay(playerName()) : EXT.player === false && !startShown() ? t.noPlayer : '';
     mb.className = 'modebanner ' + (warn ? 'warn' : auto ? 'auto' : 'manual');
     mb.innerHTML = warn ? icon('triangle-exclamation-point') + ' ' + esc(warn) : auto ? icon('headphones') + ' ' + esc(t.autoBanner) : icon('hand') + ' ' + esc(t.manualBanner);
   }
@@ -565,14 +566,15 @@
         if (r.ok) EXT.player = true; else { S.musicStarted = false; save(); extToast(r, 'start'); }
       } else {
         const r = await extCall('open', { url: openUrl(S.playlist) }, 45000);
-        if (r.ok) EXT.player = true; else extToast(r, 'open');
+        // the player tab is open but these players only take our controls once a song has played there
+        if (r.ok) { EXT.player = true; EXT.needPlay = true; toast(t.pressPlay(playerName()), 12000, 'play'); } else extToast(r, 'open');
       }
       starting = false; drawExt(); return;
     }
     const was = EXT.playing;
     if (action === 'toggle') { EXT.playing = !EXT.playing; drawExt(); }
     const r = await extControl(action, 8000);
-    if (!r.ok) { EXT.playing = was; drawExt(); if (EXT.signedOut) signInToast(); else extToast(r, 'control'); }
+    if (!r.ok) { EXT.playing = was; drawExt(); if (EXT.signedOut) signInToast(); else if (EXT.needPlay) toast(t.pressPlay(playerName()), 8000, 'play'); else extToast(r, 'control'); }
   }
   // Photo moment: after each new song the photo and its message take the whole screen for a few seconds
   let mT = null, mN = 0;
