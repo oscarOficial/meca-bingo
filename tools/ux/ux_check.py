@@ -283,6 +283,8 @@ def shot(page, name, full=False):
 READY = "document.readyState === 'complete' && !!window.Events && !!window.FX"
 # the host's language picker is not displayed and none of its options can be reached
 LANG_HIDDEN = "getComputedStyle(document.getElementById('lang')).display === 'none' && ![...document.querySelectorAll('#lang summary, #lang [data-v]')].some(e => e.getClientRects().length)"
+# Share without the Web Share API: the copy fallback, with the clipboard caught in window.__copied
+NO_SHARE = "Object.defineProperty(navigator, 'share', { value: undefined }); navigator.clipboard.writeText = s => { window.__copied = s; return Promise.resolve(); }"
 FAILED = {}  # page -> its failed requests, to say why it never got ready
 
 def skinned(ctx):  # the skin and event this run checks (SKIN=, EVENT=), on a new context
@@ -625,6 +627,21 @@ def run():
                 r = host.evaluate("[getComputedStyle(document.getElementById('lang')).display, document.documentElement.lang, document.getElementById('create').textContent.trim() === I18N.get('es').create]")
                 check('host after End game: the language picker is back and switches the language', r[0] != 'none' and r[1] == 'es' and r[2], str(r))
                 host.click('#lang>summary'); host.click('#lang [data-v="en"]'); time.sleep(0.2)
+                # the thanks card after End game: Share always, Rate only with the extension on (HeadlessChrome has a store)
+                vis = "(id => !!document.getElementById(id).getClientRects().length)"
+                r = host.evaluate(f"['thanks', 'shareApp', 'rateExt'].map({vis})")
+                check('host after End game: thanks card with Share, no Rate without the extension', r == [True, True, False], str(r))
+                host.evaluate("postMessage({ __mbExt: true, type: 'ready', version: 'test', open: false }, '*')"); time.sleep(0.3)
+                r = host.evaluate(f"[{vis}('rateExt'), document.getElementById('rateExt').href]")
+                check('host after End game: Rate links to the Chrome store once the extension is on', r[0] and 'chromewebstore.google.com' in r[1], str(r))
+                shot(host, 'host-thanks-desktop')
+                w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+                shot(host, 'host-thanks-phone'); page_checks(host, 'host thanks card (phone-portrait)')
+                host.evaluate(NO_SHARE); host.click('#shareApp'); time.sleep(0.3)
+                r = host.evaluate("[window.__copied, document.getElementById('toast').textContent.trim()]")
+                check('host Share without navigator.share: copies the landing link and toasts', r == ['https://mecabingo.es/en/', 'Link copied'], str(r))
+                host.reload(); ready(host)
+                check('host after reload: the thanks card is gone', not host.evaluate(f"{vis}('thanks')"))
             ctx.close()
         part('landing')
         for lang in (('es', 'en') if on('landing') else ()):
@@ -640,7 +657,22 @@ def run():
                 check(f'landing /{lang}/ ({dev}): language menu ≥ 24px from both edges, no sideways scroll', min(r['left'], r['right']) >= 24 and r['hscroll'] <= 1, f"left {r['left']}px, right {r['right']}px, scroll {r['hscroll']}px")
                 land.click('.prefs>summary'); settle(land, f"{rot} === {json.dumps(closed)} && !document.querySelector('.prefs').open && {MENU_IDLE}")
                 check(f'landing /{lang}/ ({dev}): language menu closes, arrow back', land.evaluate(rot) == closed and not land.evaluate("document.querySelector('.prefs').open"))
+                if lang == 'es':
+                    r = land.evaluate("[...document.querySelectorAll('footer a, footer button')].filter(e => e.getClientRects().length).map(e => [e.textContent, Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] < 40)")
+                    check(f'landing /es/ ({dev}): footer links and Share ≥ 40px tall', not r, str(r))
                 land.close()
+            if lang == 'es':
+                # footer Rate: shown where the browser has a store page, hidden on phones and Safari; Share copies without the Web Share API
+                for name, ua, want in (('iPhone Safari', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', False),
+                                      ('Mac Safari', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', False), ('desktop Chrome', None, True)):
+                    land = off_season(browser.new_page(viewport={'width': 375, 'height': 740}, **({'user_agent': ua} if ua else {}))); land.goto(f'{base}/es/'); time.sleep(0.3)
+                    r = land.evaluate("!document.getElementById('rateWrap').hidden && !!document.getElementById('rateLink').getClientRects().length")
+                    check(f'landing /es/ footer: Rate the extension {"shown" if want else "hidden"} on {name}', r == want, str(r))
+                    if ua: land.close()   # the last one, desktop Chrome, stays for Share
+                land.evaluate(NO_SHARE); land.click('#shareBtn'); time.sleep(0.3)
+                r = land.evaluate("[window.__copied, document.querySelector('#shareMsg>span').hidden, document.getElementById('shareMsg').textContent]")
+                check('landing /es/ Share without navigator.share: copies the link and says so in Spanish', r == ['https://mecabingo.es/es/', False, 'Enlace copiado'], str(r))
+                land.locator('footer').scroll_into_view_if_needed(); shot(land, 'landing-es-footer-shared'); land.close()
         # chips readable on every skin: landing hero + final section, host paste screen
         skins = json.load(open(os.path.join(ROOT, 'site', 'skins', 'skins.json'), encoding='utf-8'))['order']
         for skin in (skins if ONLY != 'player' else ()):
