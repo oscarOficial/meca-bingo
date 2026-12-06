@@ -25,6 +25,7 @@
 .tracks div{padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:2px solid var(--paper)}
+.thanks h3{margin-bottom:10px}.thanks .btn{text-decoration:none;min-height:40px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 /* game */
 .join{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
@@ -34,6 +35,19 @@
 /* inline padding grows the tap target to ≥40px without moving lines */
 #joinUrl{color:inherit;font-weight:700;text-decoration:none;padding:13px 0;border-radius:6px}
 #joinUrl:hover,#joinUrl:focus-visible{color:var(--text-accent);text-decoration:underline}
+/* karaoke loader while the room opens: fades in late (no flash on a quick open), takes no room before; lines take turns in one grid cell */
+.kload{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin-top:8px;overflow:hidden;color:var(--text-muted);font-weight:700;animation:kin .3s .4s both}
+.kmic{position:relative;flex:none;width:34px;height:34px;color:var(--text-accent)}
+.kmic .kmi{width:22px;height:22px;margin:8px 0 0 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;animation:ksway 1.2s ease-in-out infinite alternate}
+.kmic .kn{position:absolute;width:12px;height:12px;color:var(--text-highlight);animation:kbounce .9s ease-in-out infinite alternate}
+.kmic .kn:nth-of-type(2){top:0;right:0}.kmic .kn:nth-of-type(3){top:12px;right:-2px;animation-delay:.45s}
+.klines{display:grid}.klines span{grid-area:1/1;opacity:0}.klines span:first-child{opacity:1}
+.klines span{animation:kline 9.6s .4s infinite both}.klines span:nth-child(2){animation-delay:2.8s}.klines span:nth-child(3){animation-delay:5.2s}.klines span:nth-child(4){animation-delay:7.6s}
+.kload .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes kin{from{opacity:0;max-height:0;margin-top:0}to{opacity:1;max-height:4em;margin-top:8px}}
+@keyframes ksway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes kbounce{from{transform:translateY(2px)}to{transform:translateY(-4px)}}
+@keyframes kline{0%{opacity:0;transform:translateY(.4em)}4%,22%{opacity:1;transform:none}26%,100%{opacity:0}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .prize{text-align:center;font:800 clamp(22px,2.6vw,40px) var(--font-display)}
 .prize b{color:var(--text-highlight)}
@@ -44,6 +58,7 @@
 .snap{width:108px;transform:rotate(5deg)}.snap img{width:96px;height:96px;object-fit:cover}.snap p{font:600 10.5px/1.2 var(--font-display);color:#2a2340;text-align:center;margin-top:5px;min-height:24px}
 .snap.flip{animation:flipin .6s cubic-bezier(.2,1.4,.4,1)}@keyframes flipin{0%{transform:rotate(-30deg) scale(.3);opacity:0}100%{transform:rotate(5deg)}}
 .timer{font:800 15px var(--font-display)}.timer.end{color:var(--text-danger)}
+.timer .toff{width:40px;height:40px;border-radius:50%;border:var(--border-w) solid var(--border);background:var(--surface-2);color:var(--text-muted);font-size:18px;cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle;margin-left:8px}
 .lock{text-align:center;border:1px dashed var(--border);border-radius:16px;padding:22px}
 .song{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-bottom:4px;cursor:pointer}
 .song .t{flex:1;min-width:0}.song .t div{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.song .t small{color:var(--text-muted)}
@@ -60,6 +75,28 @@
 .ctlbar button.main.playing{background:var(--selected);color:var(--on-selected)}
 .ctlbar button.main.start{width:auto;border-radius:999px;padding:0 24px;font:800 18px var(--font-body);white-space:nowrap}
 .ctlbar.pre [data-ctl=prev],.ctlbar.pre [data-ctl=next]{display:none}
+/* the music answers a moment later: a ring confirms the tap at once */
+.song:active{scale:.98}
+.ctlbar button.tap{animation:ctltap .45s ease-out}
+@keyframes ctltap{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}to{box-shadow:0 0 0 16px transparent}}
+/* lyrics panel: over the game, under the music controls, the photo moment and the call verdict; big enough for a TV */
+.lyr{position:fixed;inset:0;z-index:18;display:none;flex-direction:column;background:var(--scrim);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:clamp(12px,3vh,32px) clamp(14px,4vw,64px) 0}
+.lyr.on{display:flex;animation:mFade .3s ease both}
+.lyrhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;max-width:1200px;margin:0 auto}
+.lyrhead h2{font-size:clamp(20px,2.4vw,34px)}.lyrhead p{flex:1;min-width:0}.lyrhead #lyrWarn{order:1;flex-basis:100%}
+#lyrClose{min-width:48px;min-height:48px;font-size:18px}
+/* sized by width and height, so a laptop and a 16:9 TV get the same few lines; edges fade instead of a hard cut */
+.lyrbody{position:relative;flex:1;overflow:auto;overscroll-behavior:contain;width:100%;max-width:1100px;margin:0 auto;padding:16vh 0 45vh;text-align:center;font:800 clamp(18px,min(2.1vw,3.8vh),38px)/1.3 var(--font-display);color:var(--text);overflow-wrap:break-word;
+  -webkit-mask-image:linear-gradient(transparent,#000 12%,#000 68%,transparent 90%);mask-image:linear-gradient(transparent,#000 12%,#000 68%,transparent 90%);
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 28%,transparent) transparent}
+.lyrbody::-webkit-scrollbar{width:8px}.lyrbody::-webkit-scrollbar-track{background:transparent}
+.lyrbody::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text) 28%,transparent);border-radius:8px}
+.lyrbody.timed{scrollbar-width:none}.lyrbody.timed::-webkit-scrollbar{display:none}
+.lyrbody p{margin:.45em 0;transition:opacity .35s,color .35s,transform .35s}
+.lyrbody.timed p{opacity:.5}.lyrbody.timed p.past{opacity:.28}
+.lyrbody.timed p.cur{opacity:1;color:var(--text-highlight);transform:scale(1.08)}
+.lyrbody .plain{white-space:pre-line;font-weight:700;line-height:1.5;font-size:clamp(16px,min(1.7vw,3.1vh),30px)}
+.lyrbody .lyrmsg{color:var(--text-muted);font-size:clamp(16px,min(1.8vw,3.2vh),30px)}
 /* photo moment after each song */
 .moment{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--moment-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;padding:20px}
 .moment.on{display:flex;animation:mFade .4s ease both}
@@ -68,6 +105,7 @@
 .moment .mpol{background:var(--paper);padding:14px 14px 18px;border-radius:4px;box-shadow:0 30px 80px #000d;max-width:min(86vw,900px);display:flex;flex-direction:column;align-items:center;animation:mIn 1s cubic-bezier(.2,1.4,.4,1) both}
 .moment .mimg{overflow:hidden;border-radius:2px;max-height:64vh}
 .moment .mimg img{display:block;max-width:100%;max-height:64vh;animation:kb var(--msecs,6s) ease-out both}
+.moment .mgame{max-width:min(86vw,900px);font:800 clamp(16px,2vw,24px)/1.2 var(--font-display);color:var(--text-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .moment p{margin-top:14px;max-width:min(80vw,820px);text-align:center;font:800 clamp(22px,3.6vw,40px)/1.15 var(--font-display);color:#2a2340;animation:mCapIn .6s .45s ease both}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
 @keyframes mIn{0%{transform:translateY(40vh) rotate(18deg) scale(.5);opacity:0}100%{transform:rotate(-2deg)}}
@@ -87,6 +125,7 @@
 @media (max-width:620px){.modes{grid-template-columns:1fr}}
 .extwarn{margin-top:10px;background:color-mix(in srgb,var(--highlight) 11%,transparent);border-radius:10px;padding:10px 12px;color:var(--text-highlight);font-size:14px}
 .extwarn a{color:var(--text-accent);font-weight:700}
+.extwarn .ffallow{display:block;margin-top:6px}
 .steps{margin-top:12px}.steps summary{cursor:pointer;font-weight:700;min-height:28px}
 .steps ol{margin:8px 0 0 20px;color:var(--text-muted);line-height:1.6;font-size:14.5px}
 .modebanner{text-align:center;font-weight:600;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--selected) 8%,transparent);border:1px solid color-mix(in srgb,var(--selected) 25%,transparent);margin-bottom:12px;font-size:clamp(14px,1.4vw,19px)}
@@ -108,17 +147,11 @@
 @media (max-width:560px){.pasterow{flex-direction:column}.pastebox{margin-top:2vh}}
 /* ---- setup step 2 ---- */
 .plbar b{font-size:18px}
-.fmtpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.fmtpick button{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;border:2px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;text-align:left;min-height:84px}
-.fmtpick button[aria-pressed=true]{border-color:var(--selected);background:color-mix(in srgb,var(--selected) 8%,transparent)}
-.fmtpick .cardpic{flex:none;height:48px;width:auto}.cardpic .poff{fill:var(--tint-strong)}.cardpic .pgap{fill:var(--tint)}
-.fmtpick b{display:block;font-size:17px}.fmtpick small{color:var(--text-muted)}
-@media (max-width:520px){.fmtpick{grid-template-columns:1fr}}
 .prizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pz{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 12px 14px;border-radius:16px;border:var(--border-w) solid var(--border);background:var(--surface-2);cursor:pointer;text-align:center;color:var(--text);min-height:180px}
 .pz:hover,.pz:focus-visible{border-color:var(--selected)}
 .pz .num{position:absolute;top:8px;left:10px;width:26px;height:26px;border-radius:50%;background:var(--accent-fill);display:grid;place-items:center;font:800 13px var(--font-display);color:var(--on-accent)}
-.pz .patpic svg{height:74px;width:auto;max-width:100%}.pz .patpic .es9{height:46px}
+.pz .patpic svg{height:74px;width:auto;max-width:100%}
 .pz b{font-size:17px}
 .pz .est{font-size:13px;color:var(--text-accent);font-weight:600}
 .pz .w{font-size:12.5px;color:var(--text-highlight);line-height:1.3;background:color-mix(in srgb,var(--highlight) 11%,transparent);border-radius:8px;padding:5px 8px}
@@ -129,8 +162,20 @@
 .fold summary{cursor:pointer;font-weight:700;min-height:28px}
 .fold[open] summary{margin-bottom:12px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.createbar{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--page) 40%);z-index:4}
-.createbar .btn{width:100%}
+.createbar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:10px;padding:12px max(16px,calc(50% - 414px)) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--page) 40%)}
+.createbar .btn.big{flex:1}
+/* setup steps: numbered dots, the current one with its name (all names on wider screens) */
+.stepper{display:flex;align-items:center;list-style:none;margin:0 0 14px}
+.stepper li{display:flex;align-items:center;flex:1 1 auto}.stepper li:last-child{flex:0 1 auto}.stepper li:has([aria-current]){min-width:0}   /* only the current name gives way */
+.stepper li:not(:last-child)::after{content:'';flex:1;min-width:6px;height:2px;margin:0 4px;background:var(--border);border-radius:2px}
+.stepper button{display:flex;align-items:center;gap:8px;min-width:44px;min-height:44px;padding:4px 10px 4px 6px;border:0;border-radius:999px;background:none;color:var(--text-muted);font:700 14px var(--font-body);cursor:pointer}
+.stepper button:disabled{cursor:default}
+.stepper .sn{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--border);background:var(--surface-2);font:800 14px var(--font-display);color:var(--text-muted)}
+.stepper .sl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stepper .done .sn{border-color:var(--selected);color:var(--text-accent)}
+.stepper [aria-current=step]{color:var(--text)}.stepper [aria-current=step] .sn{background:var(--selected);border-color:var(--selected);color:var(--on-selected)}
+@media (max-width:720px){.stepper button:not([aria-current]) .sl{display:none}.stepper button:not([aria-current]){padding:4px 6px}.stepper button{gap:6px;padding-left:4px;padding-right:4px}.stepper li:not(:last-child)::after{min-width:4px;margin:0 2px}
+  .stepper .sl{white-space:normal;line-height:1.15;font-size:13px}}   /* the one name shown may take two lines on a small phone */
 /* prize editor sheet */
 .sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:#000a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .sheet.on{display:flex}
@@ -138,21 +183,18 @@
 @media (min-width:760px){.sheet{align-items:center}.sheetin{border-radius:22px}}
 @keyframes shUp{from{transform:translateY(40px);opacity:0}}
 .shhead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
-.patbig .patsvg{height:64px;width:auto}.patbig .es9{height:40px}
+.patbig .patsvg{height:64px;width:auto}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;background:var(--surface);padding:4px;border-radius:12px}
 .tabs button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--text-muted);font-weight:700;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--selected);color:var(--on-selected)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .gal button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:14px;border:2px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;min-height:120px}
 .gal button[aria-pressed=true]{border-color:var(--selected);background:color-mix(in srgb,var(--selected) 8%,transparent)}
-.gal .patpic svg{height:50px;width:auto;max-width:100%}.gal .patpic .es9{height:32px}
+.gal .patpic svg{height:50px;width:auto;max-width:100%}
 .gal b{font-size:14px}.gal small{font-size:11.5px;color:var(--text-muted);line-height:1.25}
-.drawgrid{display:grid;gap:6px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.drawgrid.es{grid-template-columns:repeat(5,1fr);max-width:420px}
-.drawgrid.us{grid-template-columns:repeat(5,1fr);max-width:360px}
+.drawgrid{display:grid;grid-template-columns:repeat(5,1fr);max-width:360px;gap:6px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .drawgrid button{aspect-ratio:1;min-height:44px;border-radius:12px;border:var(--border-w) solid var(--border);background:var(--tint);cursor:pointer;font-size:20px;color:var(--on-highlight)}
 .drawgrid button[aria-pressed=true]{background:var(--accent);border-color:transparent}
-.drawgrid button.free{background:var(--highlight);cursor:default}
 .shfoot{justify-content:space-between;margin-top:16px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--surface);padding:12px 0;z-index:2}
 .shfoot #shDone{flex:1;max-width:320px;margin-left:auto}
 #shRemove{color:var(--text-danger)}
@@ -163,7 +205,7 @@
 .gal button{position:relative}.gal .tick{position:absolute;top:6px;right:8px;color:var(--text-accent);font-weight:800}
 /* pattern next to the prize on the game screen */
 .prize .patpic svg{height:1.3em;width:auto;vertical-align:-.25em;margin-left:.3em}
-@media (max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}.join{grid-template-columns:1fr;justify-items:center;text-align:center}}
+@media (max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}.join{grid-template-columns:1fr;justify-items:center;text-align:center}.kload{margin-inline:auto}}
 </style>
 </head>
 <body>
@@ -175,7 +217,15 @@
 
   <!-- ============ SETUP ============ -->
   <section id="setup">
-    <!-- step 1: only the playlist -->
+    <!-- after End game: thanks, rate the extension (only if installed), share; never saved -->
+    <div class="card thanks hidden" id="thanks"><h3 id="tThanks"></h3><div class="row"><a class="btn hidden" id="rateExt" target="_blank" rel="noopener"></a><button type="button" class="btn cy" id="shareApp"></button></div></div>
+    <nav id="stepNav"><ol class="stepper" id="stepper">
+      <li><button type="button" data-go="1"><span class="sn">1</span><span class="sl"></span></button></li>
+      <li><button type="button" data-go="2"><span class="sn">2</span><span class="sl"></span></button></li>
+      <li><button type="button" data-go="3"><span class="sn">3</span><span class="sl"></span></button></li>
+      <li><button type="button" data-go="4"><span class="sn">4</span><span class="sl"></span></button></li>
+    </ol></nav>
+    <!-- step 1 before a playlist: only the paste box -->
     <div id="step1" class="pastebox">
       <h2 id="tPasteTitle"></h2>
       <p class="mut" id="tPasteSub"></p>
@@ -188,77 +238,87 @@
       </details>
     </div>
 
-    <!-- step 2: the game settings -->
+    <!-- the game settings, one step at a time: 1 music and how to play, 2 photos and messages, 3 prizes, 4 extras and start -->
     <div id="step2" class="hidden">
-      <div class="card plbar">
-        <div class="row"><b id="plTitle"></b><span class="pill" id="plCount"></span><a class="pill hidden" id="plOpen" target="_blank" rel="noopener" style="color:var(--text-accent);text-decoration:none"></a><button class="btn" id="plChange" style="margin-left:auto"></button></div>
-        <p id="plCheck" class="mut" style="margin-top:8px"></p>
-        <details style="margin-top:6px"><summary class="mut" id="tSongList" style="cursor:pointer"></summary><div class="tracks" id="plTracks"></div></details>
-      </div>
-
-      <div class="card">
-        <label class="lbl" id="tModeTitle"></label>
-        <div class="modes" id="modePick">
-          <button type="button" data-mode="auto"><span class="mh"><b id="tModeAuto"></b><span class="pill" id="extState"></span></span><span class="md" id="tModeAutoDesc"></span><ul id="modeAutoFacts"></ul></button>
-          <button type="button" data-mode="manual"><span class="mh"><b id="tModeManual"></b></span><span class="md" id="tModeManualDesc"></span><ul id="modeManualFacts"></ul></button>
+      <div data-step="1">
+        <div class="card plbar">
+          <div class="row"><b id="plTitle"></b><span class="pill" id="plCount"></span><a class="pill hidden" id="plOpen" target="_blank" rel="noopener" style="color:var(--text-accent);text-decoration:none"></a><button class="btn" id="plChange" style="margin-left:auto"></button></div>
+          <p id="plCheck" class="mut" style="margin-top:8px"></p>
+          <details style="margin-top:6px"><summary class="mut" id="tSongList" style="cursor:pointer"></summary><div class="tracks" id="plTracks"></div></details>
         </div>
-        <p class="extwarn hidden" id="extWarn"><span id="tExtMissing"></span> <a href="extension.html" target="_blank" id="getExtBtn"></a></p>
-        <details class="steps" open><summary id="tSteps"></summary><ol id="stepsList"></ol></details>
-      </div>
-
-      <div class="card">
-        <label class="lbl" id="tCard"></label>
-        <div class="fmtpick" id="fmt"><button data-v="es" type="button"></button><button data-v="us" type="button"></button></div>
-        <label class="chk hidden" id="freeWrap" style="min-height:44px;margin-top:10px"><input type="checkbox" id="freeCenter"><span><b id="tFree"></b><span class="mut" id="tFreeHint" style="display:block;font-size:13px"></span></span></label>
-      </div>
-
-      <div class="card">
-        <label class="lbl" id="tPrizesTitle"></label>
-        <p class="mut" id="tPrizesHint" style="margin-bottom:12px"></p>
-        <div class="prizes" id="prizeList"></div>
-      </div>
-
-      <div class="card">
-        <label class="lbl" data-prefs-t="mood"></label>
-        <p class="mut" data-prefs-t="moodLead" style="margin-bottom:12px"></p>
-        <div class="moods" data-skin-cards></div>
-        <div id="eventWrap" class="hidden" style="margin-top:18px">
-          <label class="lbl" id="tSpecialEvent"></label>
-          <p class="mut" id="tSpecialEventLead" style="margin-bottom:12px"></p>
-          <details class="dd" id="eventMenu"><summary id="eventCur"></summary><div class="dd-pop" id="eventPick"></div></details>
+        <div class="card">
+          <label class="lbl" id="tGameName" for="gameName"></label>
+          <input type="text" id="gameName" maxlength="40" autocomplete="off">
+          <p class="mut" id="tGameNameHint" style="margin-top:6px"></p>
+        </div>
+        <div class="card">
+          <label class="lbl" id="tModeTitle"></label>
+          <div class="modes" id="modePick">
+            <button type="button" data-mode="auto"><span class="mh"><b id="tModeAuto"></b><span class="pill" id="extState"></span></span><span class="md" id="tModeAutoDesc"></span><ul id="modeAutoFacts"></ul></button>
+            <button type="button" data-mode="manual"><span class="mh"><b id="tModeManual"></b></span><span class="md" id="tModeManualDesc"></span><ul id="modeManualFacts"></ul></button>
+          </div>
+          <p class="extwarn hidden" id="extWarn"><span id="tExtMissing"></span> <a href="extension.html" target="_blank" id="getExtBtn"></a><span class="ffallow hidden" id="tExtFirefox"></span></p>
+          <details class="steps" open><summary id="tSteps"></summary><ol id="stepsList"></ol></details>
         </div>
       </div>
 
-      <details class="card fold"><summary id="tMore"></summary>
-        <div class="grid3">
-          <div><label class="lbl" id="tClip"></label><details class="dd" id="clip"><summary></summary><div class="dd-pop"></div></details></div>
-          <div><label class="lbl" id="tGap"></label><details class="dd" id="gap"><summary></summary><div class="dd-pop"></div></details></div>
-          <div><label class="lbl" id="tMax"></label><input type="number" id="maxPlayers" min="1" max="30"></div>
-          <div><label class="lbl" id="tMoment"></label><details class="dd" id="momentSecs"><summary></summary><div class="dd-pop"></div></details></div>
+      <div data-step="2">
+        <div class="card">
+          <label class="lbl" id="tPhotos"></label>
+          <p class="mut" id="tPhotosWhy" style="margin-bottom:8px"></p>
+          <p class="mut" id="tPhotosHint"></p>
+          <div class="thumbs" id="thumbs"></div>
+          <div class="row"><label class="btn" style="cursor:pointer"><span id="tAddPhotos"></span><input type="file" id="photoIn" accept="image/*" multiple hidden></label><button class="btn" id="clearPhotos"></button></div>
+          <div class="grid2" style="margin-top:14px">
+            <div><label class="lbl" id="tMsgWait"></label><textarea id="msgWait"></textarea></div>
+            <div><label class="lbl" id="tMsgWin"></label><textarea id="msgWin"></textarea></div>
+            <div><label class="lbl" id="tMsgLose"></label><textarea id="msgLose"></textarea></div>
+          </div>
+          <p class="mut" id="tOnePerLine" style="margin-top:6px"></p>
         </div>
-      </details>
+      </div>
 
-      <details class="card fold"><summary id="tPhotos"></summary>
-        <p class="mut" id="tPhotosHint"></p>
-        <div class="thumbs" id="thumbs"></div>
-        <div class="row"><label class="btn" style="cursor:pointer"><span id="tAddPhotos"></span><input type="file" id="photoIn" accept="image/*" multiple hidden></label><button class="btn" id="clearPhotos"></button></div>
-        <div class="grid2" style="margin-top:14px">
-          <div><label class="lbl" id="tMsgWait"></label><textarea id="msgWait"></textarea></div>
-          <div><label class="lbl" id="tMsgWin"></label><textarea id="msgWin"></textarea></div>
-          <div><label class="lbl" id="tMsgLose"></label><textarea id="msgLose"></textarea></div>
+      <div data-step="3">
+        <div class="card">
+          <label class="lbl" id="tPrizesTitle"></label>
+          <p class="mut" id="tPrizesHint" style="margin-bottom:12px"></p>
+          <div class="prizes" id="prizeList"></div>
         </div>
-        <p class="mut" id="tOnePerLine" style="margin-top:6px"></p>
-      </details>
-      <div class="createbar"><button class="btn big" id="create" disabled></button></div>
+      </div>
+
+      <div data-step="4">
+        <div class="card">
+          <label class="lbl" data-prefs-t="mood"></label>
+          <p class="mut" data-prefs-t="moodLead" style="margin-bottom:12px"></p>
+          <div class="moods" data-skin-cards></div>
+          <div id="eventWrap" class="hidden" style="margin-top:18px">
+            <label class="lbl" id="tSpecialEvent"></label>
+            <p class="mut" id="tSpecialEventLead" style="margin-bottom:12px"></p>
+            <details class="dd" id="eventMenu"><summary id="eventCur"></summary><div class="dd-pop" id="eventPick"></div></details>
+          </div>
+        </div>
+
+        <details class="card fold"><summary id="tMore"></summary>
+          <div class="grid3">
+            <div><label class="lbl" id="tClip"></label><details class="dd" id="clip"><summary></summary><div class="dd-pop"></div></details></div>
+            <div><label class="lbl" id="tGap"></label><details class="dd" id="gap"><summary></summary><div class="dd-pop"></div></details></div>
+            <div><label class="lbl" id="tMax"></label><input type="number" id="maxPlayers" min="1" max="30"></div>
+            <div><label class="lbl" id="tMoment"></label><details class="dd" id="momentSecs"><summary></summary><div class="dd-pop"></div></details></div>
+          </div>
+        </details>
+      </div>
+      <div class="createbar"><button class="btn" id="stepBack" type="button"></button><button class="btn big" id="stepNext" type="button"></button><button class="btn big" id="create" disabled></button></div>
     </div>
   </section>
 
   <!-- ============ GAME ============ -->
   <section id="game" class="hidden">
+    <h2 class="gtitle hidden" id="gameTitle"></h2>
     <div class="reel" aria-hidden="true"><div class="track" id="reel"></div></div>
     <div class="card join">
       <div class="qr" id="qr"></div>
       <div><div class="mut" id="tScan"></div><div class="code" id="codeBig"></div><div class="mut"><span id="tGoTo"></span> <a id="joinUrl" target="_blank" rel="noopener"></a></div>
+        <div class="kload hidden" id="roomLoading" role="status" aria-live="polite"><span class="kmic" aria-hidden="true"><svg class="kmi" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><svg class="icon kn"><use href="/img/icons.svg#eighth-notes"/></svg><svg class="icon kn"><use href="/img/icons.svg#eighth-notes"/></svg></span><span class="klines" id="roomLoadingLines" aria-hidden="true"></span><span class="sr" id="roomLoadingLabel"></span></div><p class="mut" id="tTvTip" style="margin-top:8px"></p>
         <label class="lbl" style="margin-top:12px"><span id="tPlayers"></span> · <span id="pCount"></span></label><div class="chips" id="chips"></div></div>
     </div>
     <div class="card prize" id="prizeNow"></div>
@@ -268,7 +328,7 @@
         <div class="card now">
           <div><div class="lbl2" id="nowLbl"></div><h2 class="title" id="nowTitle"></h2><div class="mut" id="nowSub"></div>
             <div class="bar"><i id="prog"></i></div>
-            <div class="row"><button class="btn" id="undo"></button><span class="timer" id="timer"></span></div></div>
+            <div class="row"><button class="btn" id="undo"></button><button class="btn hidden" id="lyricsBtn" type="button"></button><span class="timer" id="timer"></span></div></div>
           <div class="pol snap" id="snap"><img id="snapImg" alt=""><p id="snapCap"></p></div>
         </div>
         <div class="card">
@@ -291,8 +351,9 @@
 </div>
 
 <div class="ctlbar hidden" id="ctlbar"><button data-ctl="prev"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-back"/></svg></button><button data-ctl="toggle" id="ctlToggle" class="main"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#play"/></svg></button><button data-ctl="next"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-forward"/></svg></button></div>
-<div class="moment" id="moment"><div class="mlbl" id="mLbl"></div><div class="mpol"><div class="mimg"><img id="mImg" alt=""></div><p id="mCap"></p></div></div>
-<div class="stage" id="stage"><div class="who" id="stWho"></div><div class="sbody"><div class="scw"><div class="scard" id="stCard"></div></div><div class="big"><img alt=""><p></p><div class="stamp"></div></div></div></div>
+<div class="lyr" id="lyrics" role="dialog" aria-modal="true" aria-labelledby="lyrTitle" aria-hidden="true"><div class="lyrhead"><h2 id="lyrTitle"></h2><p class="mut" id="lyrNote"></p><button class="btn" id="lyrClose" type="button">✕</button><p class="mut hidden" id="lyrWarn"></p></div><div class="lyrbody" id="lyrBody"></div></div>
+<div class="moment" id="moment"><div class="mlbl" id="mLbl"></div><div class="mpol"><div class="mimg"><img id="mImg" alt=""></div><p id="mCap"></p></div><div class="mgame hidden" id="mGame"></div></div>
+<div class="stage" id="stage"><div class="sgame hidden" id="stGame"></div><div class="who" id="stWho"></div><div class="sbody"><div class="scw"><div class="scard" id="stCard"></div></div><div class="big"><img alt=""><p></p><div class="stamp"></div></div></div></div>
 <canvas id="fx"></canvas>
 <dialog id="modal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mText"><div><h3 id="mTitle"></h3><p id="mText"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="mNo" type="button"></button><button class="btn big" id="mYes" type="button"></button></div></div></dialog>
 <div class="sheet" id="sheet" aria-hidden="true"><div class="sheetin" role="dialog" aria-modal="true" aria-labelledby="shTitle">
@@ -316,6 +377,8 @@
 <script src="js/vendor/canvas-confetti.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/stores.js"></script>
+<script src="js/lyrics.js"></script>
 <script src="js/host.js"></script>
 </body>
 </html>

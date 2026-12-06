@@ -12,16 +12,24 @@ Exit code 1 if a check fails, so CI marks the commit.
     EVENT=test python3 tools/ux/ux_check.py   # with a special event on; meant for hidden or out-of-season events
                                               # (the saved choice only holds while no shown event is in season)
     UX_PORT=8098 python3 tools/ux/ux_check.py # another port, e.g. to run two checks at once
+    UX_OUT=/tmp/ux2 UX_PORT=8098 python3 tools/ux/ux_check.py  # and its own report folder, so the
+                                              # two runs don't delete each other's screenshots
+    UX_ONLY=player python3 tools/ux/ux_check.py  # only one area: host, player or landing (default: all);
+                                              # the host is still driven to make the player's game
 """
 import datetime, functools, http.server, json, os, sys, threading, time
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, 'ux-report')
+OUT = os.path.abspath(os.environ['UX_OUT']) if os.environ.get('UX_OUT') else os.path.join(ROOT, 'ux-report')
 SONGS = open(os.path.join(os.path.dirname(__file__), 'songs.txt'), encoding='utf-8').read()
+SONG_LIST = SONGS.rstrip('\n') + '\n' + '\n'.join(f'Extra Song {i} - Extra Artist' for i in range(20))  # enough songs for 30 players
 PORT = int(os.environ.get('UX_PORT', 8099))
 EVENT = os.environ.get('EVENT')
+SECTIONS = ('host', 'player', 'landing')
+ONLY = os.environ.get('UX_ONLY', '')
+if ONLY and ONLY not in SECTIONS: sys.exit(f"UX_ONLY={ONLY}: use one of {', '.join(SECTIONS)} (or leave it unset for all)")
 # pages see this date, outside every event's season, so the result is the same on any day of the
 # year: no event unless EVENT= picks one (an event in season would override it)
 OFF_SEASON = datetime.datetime(2026, 6, 15, 12)
@@ -31,9 +39,16 @@ DEVICES = {  # name: (width, height)
 }
 MIN_TAP = 40  # px, smallest acceptable tap target
 results = []
+section = 'host'  # the area the next checks and screenshots belong to; under UX_ONLY the others record nothing
+
+def on(s):
+    return not ONLY or ONLY == s
+
+def part(s):
+    global section; section = s
 
 def check(name, ok, detail=''):
-    results.append((name, bool(ok), detail))
+    if on(section): results.append((name, bool(ok), detail))
 
 # Layout checks run inside the page
 JS_CHECKS = r"""
@@ -94,16 +109,41 @@ MENU_ROT = "getComputedStyle(document.querySelector('%SEL% > summary'), '::after
 # the arrow's turn has ended (by then the list has been moved off the screen edges too)
 MENU_IDLE = "!document.querySelector('.prefs > summary').getAnimations({subtree: true}).length"
 
+# the event list is open, its arrow has turned and the list has been moved inside the screen
+EVENT_OPEN = """(() => { const m = document.getElementById('eventMenu'), p = document.getElementById('eventPick').getBoundingClientRect(), r = getComputedStyle(document.getElementById('eventCur'), '::after').rotate;
+  return m.open && !['none', '0deg', ''].includes(r) && !m.getAnimations({subtree: true}).length && p.left >= 0 && p.right <= innerWidth; })()"""
+
+VISIBLE = "!!document.getElementById('%s')?.getClientRects().length"
+# the host setup step: current one in the indicator, step blocks on screen, Next (hidden/disabled/enabled), the saved step
+STEP_JS = """(() => { const c = document.querySelector('#stepper [aria-current=step]'), n = document.getElementById('stepNext');
+  return { cur: c ? +c.dataset.go : 0, shown: [...document.querySelectorAll('#step2 [data-step]')].filter(e => e.getClientRects().length).map(e => +e.dataset.step),
+    next: !n.getClientRects().length ? 'hidden' : n.disabled ? 'disabled' : 'enabled', label: document.getElementById('stepNav').getAttribute('aria-label'),
+    saved: JSON.parse(localStorage.getItem('meca-host') || '{}').setupStep }; })()"""
+
+def step_is(page, k, label):
+    r = page.evaluate(STEP_JS)
+    check(f'{label}: on step {k} of 4, only its cards shown', r['cur'] == k and r['shown'] == [k] and r['label'] == f'Step {k} of 4', str(r))
+    return r
+
+def next_step(page):
+    page.click('#stepNext'); time.sleep(0.2)
+
+def step_shot(page, k):
+    vp = page.viewport_size; w, h = DEVICES['phone-portrait']; page.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+    shot(page, f'host-step-{k}-phone'); page_checks(page, f'host step {k} (phone-portrait)')
+    page.set_viewport_size(vp); time.sleep(0.2)
+# photo moment shown, not fading, entry animations done (the photo's slow zoom `kb` runs for the whole moment)
+MOMENT_UP = """(() => { const m = document.getElementById('moment');
+  return m.classList.contains('on') && !m.classList.contains('out') && m.getAnimations({subtree: true}).every(a => a.animationName === 'kb' || a.playState === 'finished'); })()"""
+
 def settle(page, cond, timeout=3000):
     """Wait until a JS condition holds (an animation ended, a menu closed); the check reports it if not."""
     try: page.wait_for_function(cond, timeout=timeout)
     except PWTimeout: pass
 
 def page_checks(page, label, card=False):
+    if not on(section): return
     r = page.evaluate(JS_CHECKS)
-    if card and page.evaluate("!!document.getElementById('rotate') && !document.getElementById('rotate').classList.contains('hidden')"):
-        check(f'{label}: asks to turn the phone (card too wide for portrait)', True); check(f'{label}: no sideways scroll', r['hscroll'] <= 1, f"{r['hscroll']}px")
-        return
     check(f'{label}: no sideways scroll', r['hscroll'] <= 1, f"{r['hscroll']}px wider than the screen")
     if card:
         check(f'{label}: song names fit their cell', not r['overflowCells'], ', '.join(r['overflowCells']))
@@ -122,7 +162,7 @@ MODAL_JS = r"""
 
 def confirm_checks(page, label, screen, shot_name, small=False):
     url = page.url
-    page.click('#homeLink'); time.sleep(0.2)
+    page.click('#homeLink'); settle(page, "document.getElementById('modal').open")
     m = page.evaluate(MODAL_JS)
     check(f'{label}: leave confirmation opens as a modal dialog', m['open'] and m['modal'], str(m))
     check(f'{label}: confirmation is an alertdialog labelled by its title and text', m['aria'] == 'alertdialog true mTitle mText', m['aria'])
@@ -147,8 +187,8 @@ STAGE_JS = r"""
 (() => {
   const st = document.getElementById('stage'), card = st.querySelector('.scard'), stamp = st.querySelector('.stamp');
   const inV = e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; };
-  const cells = [...card.querySelectorAll('.sc')], songs = cells.filter(c => !c.matches('.gap, .free')), s = st.getBoundingClientRect(), k = stamp.getBoundingClientRect();
-  return { on: st.classList.contains('on') && getComputedStyle(st).display !== 'none', fmt: card.className, songs: songs.length, gaps: cells.filter(c => c.matches('.gap')).length,
+  const cells = [...card.querySelectorAll('.sc')], songs = cells.filter(c => c.querySelector('.tt')), s = st.getBoundingClientRect(), k = stamp.getBoundingClientRect();
+  return { on: st.classList.contains('on') && getComputedStyle(st).display !== 'none', fmt: card.className, songs: songs.length, cells: cells.length,
     marked: card.querySelectorAll('.sc.on').length, wrong: card.querySelectorAll('.sc.wrong').length, cardIn: inV(card), stampIn: inV(stamp),
     stampOff: !cells.some(e => { const r = e.getBoundingClientRect(); return k.left < r.right && k.right > r.left && k.top < r.bottom && k.bottom > r.top; }), stamp: stamp.textContent, nope: I18N.get(document.documentElement.lang).nope,
     scroll: Math.max(document.documentElement.scrollWidth - innerWidth, st.scrollWidth - st.clientWidth, st.scrollHeight - st.clientHeight),
@@ -164,18 +204,136 @@ STAGE_JS = r"""
 
 def stage_checks(page, label, min_font):
     r = page.evaluate(STAGE_JS)
-    check(f'{label}: stage shown with the claimed 3x9 card', r['on'] and 'es' in r['fmt'].split() and r['songs'] == 15 and r['gaps'] == 12, f"on={r['on']} {r['fmt']} songs={r['songs']} gaps={r['gaps']}")
+    check(f'{label}: stage shown with the claimed 5x5 card', r['on'] and 'us' in r['fmt'].split() and r['cells'] == 25 and r['songs'] == 25, f"on={r['on']} {r['fmt']} cells={r['cells']} songs={r['songs']}")
     check(f'{label}: both marks of the player shown, at least one crossed as wrong', r['marked'] == 2 and r['wrong'] >= 1, f"marked={r['marked']} wrong={r['wrong']}")
     check(f'{label}: NOPE stamp shown, covering no card cell', r['stamp'] == r['nope'] and r['stampOff'], f"{r['stamp']!r} off the cells={r['stampOff']}")
     check(f'{label}: card and stamp inside the viewport, no scroll', r['cardIn'] and r['stampIn'] and r['scroll'] <= 1, f"card={r['cardIn']} stamp={r['stampIn']} scroll={r['scroll']}px")
     check(f'{label}: song titles ≥ {min_font}px and fit their cell', r['minFont'] >= min_font and not r['over'], f"smallest {r['minFont']}px; over: {', '.join(r['over'])}")
     check(f'{label}: titles break between words only, wrong titles readable', not r['split'] and r['wrongTitle'], f"split: {', '.join(r['split'])}; wrong title readable={r['wrongTitle']}")
 
+# The lyrics panel, with the extension faked on its own page and /api/lyrics mocked: no button and no request before a
+# song; the line being sung follows the position messages, holds on pause, jumps on a seek; the words are shown as text;
+# a spoiler line on the first open; a failed request can be retried; no jump back to the start before the next song;
+# the song the extension hears wins over one marked by hand; Escape closes only the topmost layer
+LYRICS_ANSWER = {'synced': [{'t': 0, 'text': 'First line of the song'}, {'t': 4, 'text': 'Second line of the song'}, {'t': 8, 'text': '<img src=x onerror="window.__xss=1">'},
+                            {'t': 12, 'text': 'Fourth line after the seek'}, {'t': 16, 'text': ''}] + [{'t': 20 + 4 * i, 'text': f'Line number {i + 6} goes on and on'} for i in range(10)],
+                 'plain': 'Plain words', 'instrumental': False}
+LYRICS_JS = """(() => { const b = document.getElementById('lyrBody'), c = b.querySelector('p.cur'), r = c && c.getBoundingClientRect(), T = I18N.get(document.documentElement.lang);
+  return { on: document.getElementById('lyrics').classList.contains('on'), btn: !!document.getElementById('lyricsBtn').getClientRects().length, timed: b.classList.contains('timed'),
+    cur: [...b.children].indexOf(c), past: b.querySelectorAll('p.past').length, size: c ? parseFloat(getComputedStyle(c).fontSize) : 0, inView: !!r && r.top >= 0 && r.bottom <= innerHeight,
+    note: document.getElementById('lyrNote').textContent, text: b.innerText.trim().slice(0, 60), focus: document.activeElement.id,
+    warn: (e => e.getClientRects().length ? e.textContent : null)(document.getElementById('lyrWarn')),
+    retry: (e => e ? Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height) : 0)(document.getElementById('lyrRetry')),
+    T: [T.lyricsUnsynced, T.lyricsNone, T.lyricsInstrumental, T.lyricsSpoiler, T.lyricsError] }; })()"""
+
+def lyrics_checks(browser, base):
+    asked, fail = [], [True]
+    def answer(route):
+        u = route.request.url; asked.append(u)
+        if 'Broken+Song' in u and fail[0]: return route.fulfill(status=502, content_type='application/json', body=json.dumps({'error': 'upstream'}))
+        body = {'notFound': True} if 'Nothing+Here' in u else {'synced': [], 'plain': '', 'instrumental': True} if 'Instrumental+Song' in u else LYRICS_ANSWER
+        route.fulfill(status=200, content_type='application/json', body=json.dumps(body))
+    lc = skinned(off_season(browser.new_context(viewport={'width': 1366, 'height': 850})))
+    ly = watch(lc.new_page()); ly.route('**/api/lyrics*', answer)
+    ly.goto(base + '/host.html?net=local'); ready(ly)
+    look = ly.evaluate("[document.documentElement.dataset.skin, document.documentElement.dataset.event || null]")
+    check('host lyrics: page in the skin and event of this run', look == [os.environ.get('SKIN', 'dance-floor'), EVENT], str(look))
+    ly.click('#tOrPaste'); ly.fill('#paste', SONG_LIST); ly.click('#useList')
+    ly.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = 4; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); ly.reload(); ready(ly)
+    ly.click('#create'); settle(ly, "document.body.classList.contains('ingame')")
+    check('host lyrics: no lyrics button before a song', not ly.evaluate(LYRICS_JS)['btn'])
+    say = "(m => postMessage({ __mbExt: true, ts: Date.now(), ...m }, '*'))"
+    ly.evaluate(say + "({ type: 'ready', version: 'test', open: true })")
+    ly.evaluate(say + "({ type: 'track', title: 'Lyric Song', artist: 'Tester', pos: 5, dur: 200.4 })"); time.sleep(0.3)
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: the button shows with a song, the panel stays closed and nothing is asked until the host opens it', r['btn'] and not r['on'] and not asked, f"{r} asked={asked}")
+    ly.click('#lyricsBtn'); settle(ly, "!!document.querySelector('#lyrBody p.cur')")
+    ly.evaluate(say + "({ type: 'pos', pos: 5, dur: 200, playing: true })"); r = ly.evaluate(LYRICS_JS)   # the clock from here, however long the page took
+    check('host lyrics: opens on the line being sung (5 s in: line 2), focus on its close button', r['on'] and r['timed'] and r['cur'] == 1 and r['past'] == 1 and r['focus'] == 'lyrClose', str(r))
+    check('host lyrics: the first open says everyone watching sees the lyrics (touch screens never see the tooltip)', r['warn'] == r['T'][3], str(r))
+    check('host lyrics: asks for the song with its title, artist and rounded length', len(asked) == 1 and all(x in asked[0] for x in ('title=Lyric+Song', 'artist=Tester', 'duration=200')), str(asked))
+    xss = ly.evaluate("[window.__xss === undefined, !document.querySelector('#lyrBody img'), document.querySelectorAll('#lyrBody p')[2].textContent]")
+    check('host lyrics: words with HTML are shown as text', xss[0] and xss[1] and xss[2] == LYRICS_ANSWER['synced'][2]['text'], str(xss))
+    time.sleep(3.4); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: the highlight moves on as the song plays (8 s: line 3)', r['cur'] == 2, str(r))
+    ly.evaluate(say + "({ type: 'pos', pos: 9, dur: 200, playing: false })"); time.sleep(3.6); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: paused, the highlight holds', r['cur'] == 2, str(r))
+    ly.evaluate(say + "({ type: 'pos', pos: 40.5, dur: 200, playing: true })"); time.sleep(1)   # the smooth scroll
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: a seek jumps to its line, scrolled into view, readable on a TV', r['cur'] == 10 and r['inView'] and r['size'] >= 24, str(r))
+    shot(ly, 'host-lyrics-desktop'); page_checks(ly, 'host lyrics (desktop)')
+    low = ly.evaluate(CHIP_CONTRAST_JS.replace("'.svc, .pill'", "'#lyrBody p:not(.past), #lyrTitle, #lyrWarn'"))
+    check('host lyrics: text contrast ≥ 4.5:1', not low, ', '.join(f"{c['text']} {c['ratio']}:1" for c in low))
+    w, h = DEVICES['phone-portrait']; ly.set_viewport_size({'width': w, 'height': h}); time.sleep(0.4)
+    shot(ly, 'host-lyrics-phone'); page_checks(ly, 'host lyrics (phone-portrait)')
+    ly.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2)
+    moment = "document.getElementById('moment').classList"
+    ly.evaluate(moment + ".add('on')"); ly.keyboard.press('Escape'); time.sleep(0.2); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: Escape under the photo moment closes nothing (only the topmost layer)', r['on'] and ly.evaluate(moment + ".contains('on')"), str(r))
+    ly.evaluate(moment + ".remove('on')")
+    ly.keyboard.press('Escape'); time.sleep(0.2); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: Escape closes the panel, back on the lyrics button', not r['on'] and r['focus'] == 'lyricsBtn', str(r))
+    # music the extension can't follow: the host marks the song, the lyrics show whole, without a highlight
+    ly.click('#unlock'); ly.click('#todo .song >> nth=0'); ly.click('#lyricsBtn'); settle(ly, "document.getElementById('lyrBody').children.length > 3")
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: without timing (song marked by the host) the whole lyrics show, no highlight, with a note', r['on'] and not r['timed'] and r['cur'] == -1 and r['note'] == r['T'][0], str(r))
+    check('host lyrics: the spoiler line shows only on the first open', r['warn'] is None, str(r))
+    settle(ly, "!document.getElementById('lyrics').getAnimations().length"); shot(ly, 'host-lyrics-unsynced-desktop')
+    ly.evaluate(say + "({ type: 'track', title: 'Nothing Here', artist: 'Nobody', pos: 1, dur: 100 })"); time.sleep(0.2); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: the music moves on to another song by itself: the panel closes, focus back on the lyrics button', not r['on'] and r['focus'] == 'lyricsBtn', str(r))
+    ly.click('#lyricsBtn'); settle(ly, "!!document.querySelector('#lyrBody .lyrmsg') && !document.querySelector('#lyrBody').innerText.includes('…')")
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: no lyrics found says so', r['text'] == r['T'][1], str(r))
+    ly.evaluate(say + "({ type: 'track', title: 'Broken Song', artist: 'Band', pos: 1, dur: 100 })"); time.sleep(0.2)
+    ly.click('#lyricsBtn'); settle(ly, "!!document.getElementById('lyrRetry')"); r = ly.evaluate(LYRICS_JS)
+    check(f'host lyrics: a failed request says so (not "no lyrics"), no note, with a retry button ≥ {MIN_TAP}px', r['text'].startswith(r['T'][4]) and r['T'][1] not in r['text'] and not r['note'] and r['retry'] >= MIN_TAP, str(r))
+    settle(ly, "!document.getElementById('lyrics').getAnimations().length"); shot(ly, 'host-lyrics-error-desktop'); page_checks(ly, 'host lyrics error (desktop)')
+    low = ly.evaluate(CHIP_CONTRAST_JS.replace("'.svc, .pill'", "'#lyrBody .lyrmsg, #lyrRetry'"))
+    check('host lyrics: error text contrast ≥ 4.5:1', not low, ', '.join(f"{c['text']} {c['ratio']}:1" for c in low))
+    w, h = DEVICES['phone-portrait']; ly.set_viewport_size({'width': w, 'height': h}); time.sleep(0.4)
+    shot(ly, 'host-lyrics-error-phone'); page_checks(ly, 'host lyrics error (phone-portrait)')
+    ly.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2)
+    fail[0] = False; ly.click('#lyrRetry'); settle(ly, "document.getElementById('lyrBody').children.length > 3"); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: the retry button asks again and shows the lyrics', r['timed'] and r['cur'] >= 0 and sum('Broken+Song' in u for u in asked) == 2, f"{r} asked={asked}")
+    ly.evaluate(say + "({ type: 'track', title: 'Instrumental Song', artist: 'Band', pos: 1, dur: 100 })"); time.sleep(0.2)
+    ly.click('#lyricsBtn'); settle(ly, f"document.getElementById('lyrBody').innerText.trim() === I18N.get(document.documentElement.lang).lyricsInstrumental")
+    r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: an instrumental song says so, no note', r['text'] == r['T'][2] and not r['note'], str(r))
+    ly.click('#lyrClose'); time.sleep(0.2)
+    check('host lyrics: the close button closes the panel', not ly.evaluate(LYRICS_JS)['on'])
+    ly.click('#lyricsBtn'); time.sleep(0.2); ly.click('[data-ctl=next]'); time.sleep(0.2); r = ly.evaluate(LYRICS_JS)
+    check('host lyrics: the next-song control closes the panel, focus stays on it', not r['on'] and ly.evaluate("document.activeElement.dataset.ctl") == 'next', str(r))
+    # on a song change the player's position (~0 s) comes before the song itself (held 1.5 s by the extension)
+    ly.evaluate(say + "({ type: 'track', title: 'Lyric Song', artist: 'Tester', pos: 20, dur: 200.4 })"); time.sleep(0.2)
+    ly.click('#lyricsBtn'); settle(ly, "!!document.querySelector('#lyrBody p.cur')")
+    ly.evaluate(say + "({ type: 'pos', pos: 0.3, dur: 200, playing: true })"); time.sleep(0.3); r1 = ly.evaluate(LYRICS_JS); time.sleep(1); r2 = ly.evaluate(LYRICS_JS)
+    check('host lyrics: timed at ~20 s, a jump to 0 s waits for the next song (line 6 held, also 1 s later)', r1['cur'] == 5 and r2['cur'] == 5, f"{r1['cur']} {r2['cur']}")
+    ly.evaluate(say + "({ type: 'track', title: 'Next Song', artist: 'Tester', pos: 12.5, dur: 180 })"); time.sleep(0.2)
+    ly.click('#lyricsBtn'); settle(ly, "!!document.querySelector('#lyrBody p.cur')"); r1 = ly.evaluate(LYRICS_JS); time.sleep(2.6); r2 = ly.evaluate(LYRICS_JS)
+    check('host lyrics: the next song applies at once (12.5 s: line 4), and the held jump is dropped', r1['cur'] == 3 and r2['cur'] >= 3, f"{r1['cur']} {r2['cur']}")
+    ly.evaluate(say + "({ type: 'pos', pos: 0, dur: 180, playing: true })"); time.sleep(1); r1 = ly.evaluate(LYRICS_JS); time.sleep(1.8); r2 = ly.evaluate(LYRICS_JS)
+    check('host lyrics: with no song after it, the jump to 0 s applies ~2.5 s later (the song started again)', r1['cur'] >= 3 and r2['cur'] == 0, f"{r1['cur']} {r2['cur']}")
+    # the extension hears a song: marking another one by hand doesn't take the lyrics from it (syncExt re-reports it every 2 s)
+    ly.click('#lyrClose'); n = len(asked); again = say + "({ type: 'track', title: 'Next Song', artist: 'Tester', pos: 30, dur: 180 })"
+    ly.evaluate(again); ly.click('#unlock'); ly.click('#todo .song >> nth=0'); ly.click('#lyricsBtn'); time.sleep(0.3); r1 = ly.evaluate(LYRICS_JS)
+    ly.evaluate(again); time.sleep(2.2); r2 = ly.evaluate(LYRICS_JS)
+    check('host lyrics: a song marked by hand while the extension plays another leaves the lyrics on the heard one (2+ s)', all(r['on'] and r['timed'] and r['cur'] >= 0 for r in (r1, r2)) and len(asked) == n, f"{r1} {r2} asked={asked[n:]}")
+    lc.close()
+
 def shot(page, name, full=False):
-    page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
+    if on(section): page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
 
 READY = "document.readyState === 'complete' && !!window.Events && !!window.FX"
+# the host's language picker is not displayed and none of its options can be reached
+LANG_HIDDEN = "getComputedStyle(document.getElementById('lang')).display === 'none' && ![...document.querySelectorAll('#lang summary, #lang [data-v]')].some(e => e.getClientRects().length)"
+# Share without the Web Share API: the copy fallback, with the clipboard caught in window.__copied
+NO_SHARE = "Object.defineProperty(navigator, 'share', { value: undefined }); navigator.clipboard.writeText = s => { window.__copied = s; return Promise.resolve(); }"
 FAILED = {}  # page -> its failed requests, to say why it never got ready
+
+def skinned(ctx):  # the skin and event this run checks (SKIN=, EVENT=), on a new context
+    if os.environ.get('SKIN'): ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(os.environ['SKIN'])})")
+    if EVENT: ctx.add_init_script(f"localStorage.setItem('meca-event', JSON.stringify({{pick: {json.dumps(EVENT)}, sug: null}}))")
+    return ctx
 
 def off_season(x):  # a page or a context, before its first navigation
     x.clock.set_system_time(OFF_SEASON)
@@ -194,7 +352,9 @@ def ready(page, cond=READY):
 def run():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
-        if f.endswith('.png'): os.remove(os.path.join(OUT, f))
+        if f.endswith('.png'):
+            try: os.remove(os.path.join(OUT, f))
+            except FileNotFoundError: pass  # another run sharing the folder removed it first
     class Quiet(http.server.SimpleHTTPRequestHandler):
         protocol_version = 'HTTP/1.1'  # keep-alive: a new connection per file times out under load
         def log_message(self, *a): pass
@@ -205,23 +365,21 @@ def run():
     with sync_playwright() as p:
         kw = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
         browser = p.chromium.launch(**kw)
-        for fmt, vertical in (('es', False), ('es', True), ('us', False)):
-            tag = f"{fmt}{'-vertical' if vertical else ''}"
-            ctx = off_season(browser.new_context())
-            if os.environ.get('SKIN'): ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(os.environ['SKIN'])})")
-            if EVENT: ctx.add_init_script(f"localStorage.setItem('meca-event', JSON.stringify({{pick: {json.dumps(EVENT)}, sug: null}}))")
+        if ONLY != 'landing':
+            part('host')
+            ctx = skinned(off_season(browser.new_context()))
             logs = {'host': [], 'player': []}  # [mb-net] console lines per page
             host = watch(ctx.new_page()); host.set_viewport_size({'width': 1366, 'height': 850})
             host.on('console', lambda m: '[mb-net]' in m.text and logs['host'].append(m.text))
             host.goto(base + '/host.html?net=local'); host.evaluate('localStorage.clear()'); host.reload(); ready(host)
-            if tag == 'es':
-                dates = host.evaluate("[[2026,0,3],[2026,6,1],[2026,11,1]].map(([y,m,d]) => Events.inDates([{from:'12-01',to:'01-06'}], new Date(y,m,d)))")
-                check('event dates: 12-01→01-06 has Jan 3 and Dec 1, not Jul 1 (wraps over New Year)', dates == [True, False, True], str(dates))
-                if EVENT:
-                    check(f'host: special event "{EVENT}" on', host.evaluate('document.documentElement.dataset.event') == EVENT, str(host.evaluate('document.documentElement.dataset.event')))
-                    check('host: event picker shows it pressed', host.evaluate(f"!!document.querySelector('#eventPick [data-v={json.dumps(EVENT)}][aria-pressed=true]') && !document.getElementById('eventWrap').classList.contains('hidden')"))
-                else:
-                    check('host: no special event', host.evaluate("!('event' in document.documentElement.dataset)"))
+            dates = host.evaluate("[[2026,0,3],[2026,6,1],[2026,11,1]].map(([y,m,d]) => Events.inDates([{from:'12-01',to:'01-06'}], new Date(y,m,d)))")
+            check('event dates: 12-01→01-06 has Jan 3 and Dec 1, not Jul 1 (wraps over New Year)', dates == [True, False, True], str(dates))
+            if EVENT:
+                check(f'host: special event "{EVENT}" on', host.evaluate('document.documentElement.dataset.event') == EVENT, str(host.evaluate('document.documentElement.dataset.event')))
+                check('host: event picker shows it pressed', host.evaluate(f"!!document.querySelector('#eventPick [data-v={json.dumps(EVENT)}][aria-pressed=true]') && !document.getElementById('eventWrap').classList.contains('hidden')"))
+            else:
+                check('host: no special event', host.evaluate("!('event' in document.documentElement.dataset)"))
+            if on('host'):
                 # skins renamed to English ids: an old id saved on a device, or sent by an older host, maps to the new one
                 old = watch(off_season(browser.new_page())); old.add_init_script("localStorage.setItem('meca-skin', 'pista')")
                 old.goto(base + '/host.html?net=local'); ready(old)
@@ -230,11 +388,14 @@ def run():
                 got = old.evaluate("['pista', 'verbena', 'feria', 'mesa', 'clasico'].map(Skin.id)")
                 check('skin: Skin.id maps the old ids to the new ones', got == ['dance-floor', 'street-party', 'flamenco-fair', 'board-game', 'classic'], str(got))
                 old.close()
-                # first screen: only "paste your playlist"
+                # first screen: only "paste your playlist", the indicator on step 1 of 4, no Next
                 for dev in ('desktop', 'phone-small'):
                     w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
                     shot(host, f'host-paste-{dev}'); page_checks(host, f'host paste ({dev})')
                     check(f'host paste ({dev}): playlist box visible without scrolling', host.evaluate("document.getElementById('plUrl').getBoundingClientRect().bottom < innerHeight"))
+                r = host.evaluate(STEP_JS)
+                check('host paste: indicator on step 1 of 4, no step cards, no Next, steps 2-4 not tappable', r['cur'] == 1 and r['shown'] == [] and r['next'] == 'hidden' and r['label'] == 'Step 1 of 4'
+                      and host.evaluate("[...document.querySelectorAll('#stepper [data-go]')].slice(1).every(b => b.disabled)"), str(r))
                 # header language dropdown: the arrow flips while open and the list keeps 24px off both edges
                 w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
                 host.click('#lang>summary'); time.sleep(0.4); shot(host, 'host-lang-open-phone')
@@ -244,36 +405,106 @@ def run():
                 host.keyboard.press('Escape'); time.sleep(0.2)
                 check('host lang dropdown (phone-portrait): Escape closes it', host.evaluate("!document.getElementById('lang').open && document.activeElement === document.querySelector('#lang>summary')"))
                 host.set_viewport_size({'width': 1366, 'height': 850})
-            host.click('#tOrPaste'); host.fill('#paste', SONGS + ('\n' + '\n'.join(f'Extra Song {i} - Extra Artist' for i in range(20)) if fmt == 'us' else '')); host.click('#useList')
-            host.click(f'#fmt [data-v="{fmt}"]')
-            if tag == 'es': host.set_input_files('#photoIn', os.path.join(os.path.dirname(__file__), 'test-photo.jpg')); time.sleep(0.8)
-            if vertical:
-                # prize 1 → "line (also columns)" from the shapes gallery
-                host.click('.pz[data-k="0"]'); time.sleep(0.3); host.click('#gal [data-preset="lineHV"]'); host.click('#shDone'); time.sleep(0.2)
-            if fmt == 'us':
-                host.click('#freeCenter')
-                # add a drawn prize: three squares of the top row
-                host.click('#addPrize'); time.sleep(0.3); host.click('#tabDraw')
-                for dev in ('phone-portrait', 'desktop'):
-                    w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
-                    shot(host, f'host-draw-{dev}'); page_checks(host, f'prize editor draw ({dev})')
-                host.click('#drawGrid [data-cell="0"]'); host.click('#drawGrid [data-cell="2"]'); host.click('#drawGrid [data-cell="4"]')
-                host.click('#tabGal'); time.sleep(0.2)
-                w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
-                shot(host, 'host-gallery-phone'); page_checks(host, 'prize editor gallery (phone-portrait)')
-                host.click('#tabDraw'); host.click('#shDone'); time.sleep(1.2)
-                check('drawn prize added', host.evaluate("document.querySelectorAll('.pz[data-k]').length") == 3)
-                check('prize estimates shown', 'canci' in host.inner_text('#prizeList').lower() or 'song' in host.inner_text('#prizeList').lower())
-                shot(host, 'host-prizes-us-phone', full=True); page_checks(host, 'host setup us (phone-portrait)')
+                # too few songs: step 1 shows the failing check and Next stays disabled
+                host.click('#tOrPaste'); host.fill('#paste', '\n'.join(SONGS.splitlines()[:10])); host.click('#useList'); time.sleep(0.2)
+                r = step_is(host, 1, 'host setup with 10 songs')
+                check('host setup with 10 songs: the songs check fails, Next disabled', r['next'] == 'disabled' and host.is_visible('#plCheck .bad'), str(r))
+                host.click('#plChange'); time.sleep(0.2)
+                # a cleared playlist comes back on step 1 after a reload, even with step 3 saved before (its own storage)
+                pg = watch(off_season(browser.new_page())); pg.goto(base + '/host.html?net=local'); ready(pg)
+                pg.click('#tOrPaste'); pg.fill('#paste', SONG_LIST); pg.click('#useList'); pg.click('#stepNext'); pg.click('#stepNext')
+                pg.reload(); ready(pg); r3 = pg.evaluate(STEP_JS)
+                pg.click('#stepper [data-go="1"]'); pg.click('#plChange'); pg.reload(); ready(pg); r1 = pg.evaluate(STEP_JS)
+                check('host setup: reload on step 3 stays there; clearing the playlist and reloading shows step 1', r3['cur'] == 3 and r3['shown'] == [3] and r1['cur'] == 1 and r1['shown'] == [] and r1['saved'] == 1 and pg.is_visible('#plUrl'), f'{r3} / {r1}')
+                # a step saved by the old layout (1 music, 2 how to play, 3 prizes, 4 extras) keeps its number and shows the new content
+                pg.click('#tOrPaste'); pg.fill('#paste', SONG_LIST); pg.click('#useList')
+                for k, sel in ((2, '#msgWait'), (4, '#create')):
+                    pg.evaluate(f"(() => {{ const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = {k}; localStorage.setItem('meca-host', JSON.stringify(s)); }})()"); pg.reload(); ready(pg)
+                    r = pg.evaluate(STEP_JS)
+                    check(f'host setup: an old saved step {k} reloads on step {k} with its new content', r['cur'] == k and r['shown'] == [k] and pg.is_visible(sel) and pg.is_visible('#tPhotos') == (k == 2), str(r))
+                pg.close()
+            if not host.evaluate("document.getElementById('tOrPaste').parentElement.open"): host.click('#tOrPaste')
+            host.fill('#paste', SONG_LIST); host.click('#useList')
+            host.set_input_files('#photoIn', os.path.join(os.path.dirname(__file__), 'test-photo.jpg')); time.sleep(0.8)
+            # step 1, music: the list is checked, the host goes on with Next
+            r = step_is(host, 1, 'host setup')
+            check('host setup: enough songs, Next enabled, no Back, no Start', r['next'] == 'enabled' and not host.is_visible('#stepBack') and not host.is_visible('#create'), str(r))
+            # step 1 also holds how to play: the mode picker under the playlist, the song list folded so it stays close
+            m = host.evaluate("[!document.getElementById('plTracks').parentElement.open, document.getElementById('modePick').getBoundingClientRect().top > document.querySelector('.plbar').getBoundingClientRect().bottom]")
+            check('host setup step 1: mode picker shown under the playlist, song list folded', host.is_visible('#modePick') and m == [True, True], str(m))
+            host.click('#modePick [data-mode="auto"]'); settle(host, VISIBLE % 'extWarn')
+            check('auto mode without extension shows how to get it', host.is_visible('#extWarn'))
+            w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+            shot(host, 'host-modes-phone', full=True); page_checks(host, 'host modes (phone-portrait)')
+            host.set_viewport_size({'width': 1366, 'height': 850})
+            host.click('#modePick [data-mode="manual"]')
+            if on('host'): step_shot(host, 1)
+            # step 2, photos and messages: an open card, not a fold
+            next_step(host); step_is(host, 2, 'host setup after Next')
+            p = host.evaluate("""(() => { const w = document.getElementById('tPhotosWhy');
+              return [!!w.textContent.trim() && !!w.getClientRects().length, !!document.getElementById('photoIn').closest('label').getClientRects().length, !document.getElementById('msgWait').closest('details'), document.querySelectorAll('#thumbs img').length]; })()""")
+            check('host setup step 2: photos and messages open with the "why" line, the added photo and the messages', p[:3] == [True, True, True] and p[3] >= 1 and host.is_visible('#msgWait') and host.is_visible('#msgLose'), str(p))
+            if on('host'):
+                step_shot(host, 2)
+                # the smallest phone: Back and Next side by side, inside the screen
+                w, h = DEVICES['phone-small']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+                b = host.evaluate("(() => { const a = document.getElementById('stepBack').getBoundingClientRect(), n = document.getElementById('stepNext').getBoundingClientRect(); return [Math.abs(a.top - n.top) < 1, a.left >= 0, n.right <= innerWidth, Math.round(Math.min(a.height, n.height))]; })()")
+                check('host step 2 (phone-small): Back and Next side by side inside the screen', b[0] and b[1] and b[2] and b[3] >= MIN_TAP, str(b))
+                shot(host, 'host-step-2-phone-small'); page_checks(host, 'host step 2 (phone-small)')
+                f = host.evaluate("""(() => { const sl = document.querySelector('#stepper [aria-current=step] .sl'), keep = sl.textContent, lh = parseFloat(getComputedStyle(sl).lineHeight), bad = [];
+                  for (const l of Object.keys(I18N.T)) for (const n of I18N.get(l).stepNames) { sl.textContent = n; if (sl.scrollWidth > sl.clientWidth || sl.getBoundingClientRect().height > 2 * lh + 1) bad.push(l + ': ' + n); }
+                  sl.textContent = keep; return bad; })()""")
+                check('host stepper (phone-small): every step name fits, at most two lines, in every language', not f, ', '.join(f))
                 host.set_viewport_size({'width': 1366, 'height': 850})
-            if tag == 'es':
+                host.click('#stepBack'); time.sleep(0.2); step_is(host, 1, 'host setup after Back')
+                next_step(host)
+                # a language change translates the indicator and Back/Next and keeps the step
+                host.click('#lang>summary'); host.click('#lang [data-v="es"]'); time.sleep(0.2)
+                es = host.evaluate("""(() => { const T = I18N.get('es'), c = document.querySelector('#stepper [aria-current=step]');
+                  return [c && +c.dataset.go, c && c.querySelector('.sl').textContent === T.stepNames[1], document.getElementById('stepNext').textContent.includes(T.next),
+                    document.getElementById('stepBack').textContent.includes(T.back), document.getElementById('stepNav').getAttribute('aria-label') === T.stepOf(2, 4)]; })()""")
+                check('host setup: switching to Spanish translates the indicator and Back/Next, keeps step 2', es == [2, True, True, True, True], str(es))
+                host.click('#lang>summary'); host.click('#lang [data-v="en"]'); time.sleep(0.2)
+            # step 3, prizes
+            next_step(host); step_is(host, 3, 'host setup after Next')
+            check('host setup: no card-type picker', host.evaluate("!document.getElementById('fmt')"))
+            # add a drawn prize: three squares of the top row
+            host.click('#addPrize'); time.sleep(0.3); host.click('#tabDraw')
+            for dev in ('phone-portrait', 'desktop'):
+                w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+                shot(host, f'host-draw-{dev}'); page_checks(host, f'prize editor draw ({dev})')
+            host.click('#drawGrid [data-cell="0"]'); host.click('#drawGrid [data-cell="2"]'); host.click('#drawGrid [data-cell="4"]')
+            host.click('#tabGal'); time.sleep(0.2)
+            w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+            shot(host, 'host-gallery-phone'); page_checks(host, 'prize editor gallery (phone-portrait)')
+            host.click('#tabDraw'); host.click('#shDone'); time.sleep(1.2)
+            check('drawn prize added', host.evaluate("document.querySelectorAll('.pz[data-k]').length") == 3)
+            check('prize estimates shown', 'canci' in host.inner_text('#prizeList').lower() or 'song' in host.inner_text('#prizeList').lower())
+            shot(host, 'host-prizes-us-phone', full=True); page_checks(host, 'host setup us (phone-portrait)')
+            host.set_viewport_size({'width': 1366, 'height': 850})
+            if on('host'): step_shot(host, 3)
+            # reload mid-setup: back on step 3 with the prizes and the playlist
+            kept = "[document.querySelectorAll('.pz[data-k]').length, document.getElementById('plCount').textContent]"
+            before = host.evaluate(kept); host.reload(); ready(host)
+            step_is(host, 3, 'host setup after reload')
+            check('host setup after reload: prizes and playlist kept', host.evaluate(kept) == before and before[0] == 3, f'{host.evaluate(kept)} vs {before}')
+            # step 4, extras and start
+            next_step(host); r = step_is(host, 4, 'host setup after Next')
+            check('host setup step 4: Start instead of Next, Back shown, no photos fold', r['next'] == 'hidden' and host.is_visible('#create') and host.is_visible('#stepBack') and not host.is_visible('#tPhotos'), str(r))
+            if on('host'):
+                step_shot(host, 4)
+                # a done step in the indicator goes back to it; later steps can't be tapped
+                host.click('#stepper [data-go="2"]'); time.sleep(0.2); step_is(host, 2, 'host setup after tapping step 2')
+                check('host setup: steps after the current one are not tappable', host.evaluate("[...document.querySelectorAll('#stepper [data-go]')].map(b => b.disabled).join()") == 'false,false,true,true')
+                next_step(host); next_step(host); step_is(host, 4, 'host setup back to step 4')
                 for dev in ('desktop', 'phone-portrait'):
                     w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
                     shot(host, f'host-setup-{dev}', full=True); page_checks(host, f'host setup ({dev})')
                 # special event dropdown: same icon slot in every option ("None" empty), event icons loaded, list on screen
                 for dev in ('phone-small', 'desktop'):
                     w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
-                    host.evaluate("document.getElementById('eventMenu').scrollIntoView({block: 'start'})"); host.click('#eventCur'); time.sleep(0.3)
+                    host.evaluate("document.getElementById('eventMenu').scrollIntoView({block: 'start'})"); host.click('#eventCur')
+                    settle(host, EVENT_OPEN)
                     ev = host.evaluate("""(() => { const o = [...document.querySelectorAll('#eventPick [data-v]')], s = o.map(b => b.querySelector('.evico')), p = document.getElementById('eventPick').getBoundingClientRect();
                       return {n: o.length, slots: s.map(e => e ? Math.round(e.getBoundingClientRect().width) : 0), imgs: o.filter(b => b.dataset.v).map(b => { const i = b.querySelector('.evico img'); return !!i && i.complete && i.naturalWidth > 0; }),
                         none: !s[0] || !s[0].children.length, inside: p.left >= 0 && p.right <= innerWidth, arrow: getComputedStyle(document.querySelector('#eventCur'), '::after').rotate }; })()""")
@@ -281,29 +512,49 @@ def run():
                     check(f'host ({dev}): every event option shows its icon (loaded)', ev['imgs'] and all(ev['imgs']), str(ev['imgs']))
                     check(f'host ({dev}): open event list inside the screen, arrow turned', ev['inside'] and ev['arrow'] not in ('none', '0deg', ''), str(ev))
                     shot(host, f'host-event-menu-{dev}'); page_checks(host, f'host event menu open ({dev})')
-                    host.keyboard.press('Escape'); time.sleep(0.1)
+                    host.keyboard.press('Escape'); settle(host, "!document.getElementById('eventMenu').open")
                     check(f'host ({dev}): Escape closes the event list', host.evaluate("!document.getElementById('eventMenu').open && document.activeElement.id === 'eventCur'"))
                 host.set_viewport_size({'width': 1366, 'height': 850})
                 # "More options": with the full song the gap dropdown stays shut; picking a song length updates the summary and closes the list
                 host.click('#tMore'); time.sleep(0.2)
                 host.click('#gap>summary'); time.sleep(0.2)
                 check('host: with the full song the gap dropdown does not open', not host.evaluate("document.getElementById('gap').open"))
-                host.click('#clip>summary'); time.sleep(0.2); want = host.inner_text('#clip [data-v="30"]'); host.click('#clip [data-v="30"]'); time.sleep(0.2)
+                host.click('#clip>summary'); settle(host, "document.getElementById('clip').open"); want = host.inner_text('#clip [data-v="30"]'); host.click('#clip [data-v="30"]'); settle(host, "!document.getElementById('clip').open")
                 got = host.evaluate("[document.getElementById('clip').open, document.querySelector('#clip>summary').innerText, document.querySelector('#clip [data-v=\"30\"]').getAttribute('aria-pressed'), JSON.parse(localStorage.getItem('meca-host')).cfg.clip, document.querySelector('#gap>summary').getAttribute('aria-disabled')]")
                 check('host: picking a song length closes the list, shows it, saves it and enables the gap', got == [False, want, 'true', 30, 'false'], str(got))
-                host.click('#gap>summary'); time.sleep(0.2); check('host: with a song length the gap dropdown opens', host.evaluate("document.getElementById('gap').open"))
+                host.click('#gap>summary'); settle(host, "document.getElementById('gap').open"); check('host: with a song length the gap dropdown opens', host.evaluate("document.getElementById('gap').open"))
                 host.click('#gap [data-v="next"]'); host.click('#clip>summary'); host.click('#clip [data-v="0"]'); host.click('#tMore'); time.sleep(0.2)
-            if tag == 'es':
-                host.click('#modePick [data-mode="auto"]'); time.sleep(0.2)
-                check('auto mode without extension shows how to get it', host.is_visible('#extWarn'))
-                w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
-                shot(host, 'host-modes-phone', full=True); page_checks(host, 'host modes (phone-portrait)')
-                host.set_viewport_size({'width': 1366, 'height': 850})
-                host.click('#modePick [data-mode="manual"]')
+                # the clip timer holds while the music is paused (extension faked on its own page) and goes on from there on play
+                pg = watch(off_season(browser.new_page())); pg.goto(base + '/host.html?net=local'); ready(pg)
+                pg.click('#tOrPaste'); pg.fill('#paste', SONG_LIST); pg.click('#useList')
+                pg.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.cfg.clip = 30; s.setupStep = 4; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); pg.reload(); ready(pg)
+                pg.click('#create'); settle(pg, "document.body.classList.contains('ingame')")
+                pg.evaluate("""(() => { window.__play = false; const say = m => postMessage({ __mbExt: true, ...m }, '*');
+                  addEventListener('message', e => { const m = e.data; if (!m || !m.__mbPage) return;
+                    if (m.type === 'getState') say({ id: m.id, type: 'state', playing: __play }); else if (m.type === 'control') say({ id: m.id, ok: true }); });
+                  say({ type: 'ready', version: 'test', open: true }); })()""")
+                tm = "+(document.getElementById('timer').textContent.match(/\\d+/) || [-1])[0]"
+                pause = "(p => { window.__play = p; postMessage({ __mbExt: true, type: 'state', playing: p }, '*'); })"
+                pg.click('#unlock'); pg.click('#todo .song >> nth=0'); time.sleep(2.3); n = pg.evaluate(tm)
+                check('host: with the extension on but no music seen for the song, the clip timer still counts down', 0 < n < 29, str(n))
+                pg.evaluate(pause + '(true)'); pg.click('#todo .song >> nth=0'); time.sleep(1.3)
+                n0 = pg.evaluate(tm); pg.evaluate(pause + '(false)'); time.sleep(0.3); n1 = pg.evaluate(tm); time.sleep(2.7); n2 = pg.evaluate(tm)
+                pg.evaluate(pause + '(true)'); time.sleep(1.6); n3 = pg.evaluate(tm)
+                check('host: the clip timer holds while the music is paused and goes on from the same second on play', 0 < n0 < 30 and n1 == n2 and 0 < n3 < n2, f'{n0} → paused {n1}…{n2} → play {n3}')
+                # the host can turn the clip timer off for this song only; the next song counts again
+                pg.click('#timer .toff'); time.sleep(1.3); off = pg.evaluate("[document.getElementById('timer').innerHTML, document.getElementById('timer').className]")
+                check('host: turning the clip timer off clears it for the song', off == ['', 'timer'], str(off))
+                if pg.is_visible('#unlock'): pg.click('#unlock')   # the song list hides itself 4 s after a song is marked
+                pg.click('#todo .song >> nth=0'); time.sleep(0.3); back = pg.evaluate("[" + tm + ", !!document.querySelector('#timer .toff')]")
+                check('host: the next song starts the clip timer again, with its off button', back == [30, True], str(back))
+                pg.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.3); shot(pg, 'host-game-clip-phone'); page_checks(pg, 'host game with clip timer (phone-portrait)')
+                pg.close()
+                lyrics_checks(browser, base)
             host.click('#create'); time.sleep(0.6)
-            if tag == 'es':
+            if on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")
                 check('game screen says the mode', 'manual' in host.inner_text('#modeBanner').lower())
+                check('host game: the language picker is hidden (a game keeps its language)', host.evaluate(LANG_HIDDEN))
                 ctx.set_offline(True); time.sleep(0.3)
                 b = host.evaluate("[document.getElementById('modeBanner').className, document.getElementById('modeBanner').innerText, I18N.get(document.documentElement.lang).roomOffline]")
                 check('offline: the game banner warns players cannot join', 'warn' in b[0].split() and b[1].strip() == b[2], str(b[:2]))
@@ -313,87 +564,88 @@ def run():
                 j = host.evaluate("(() => { const a = document.querySelector('#joinUrl'); return [a.tagName, a.target, a.rel, a.href]; })()")
                 check('host: join URL is a link that opens in a new tab', j[0] == 'A' and j[1] == '_blank' and 'noopener' in j[2].split(), str(j[:3]))
                 check('host: join link goes to the player page of this game', j[3].endswith(f"play.html?r={host.inner_text('#codeBig')}&net=local"), j[3])
-                host.click('#helpBtn'); time.sleep(0.2); shot(host, 'host-help-desktop'); check('host rules help opens', host.is_visible('#help')); host.click('#helpOk')
+                host.click('#helpBtn'); settle(host, VISIBLE % 'help'); shot(host, 'host-help-desktop'); check('host rules help opens', host.is_visible('#help')); host.click('#helpOk')
                 w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
                 confirm_checks(host, 'host game (phone-portrait)', '#game', 'host-confirm-phone', small=True)
                 host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2)
-            code = host.inner_text('#codeBig')
+            code = host.inner_text('#codeBig'); part('player')
             player = watch(ctx.new_page())
             player.on('console', lambda m: '[mb-net]' in m.text and logs['player'].append(m.text))
             player.goto(f'{base}/play.html?r={code}&net=local')
-            player.evaluate("localStorage.removeItem('meca-dev'); localStorage.setItem('meca-name', JSON.stringify('Ana'))" + ("" if tag == 'es' else "; localStorage.setItem('meca-help-seen', '1')")); player.reload()
+            player.evaluate("localStorage.removeItem('meca-dev'); localStorage.setItem('meca-name', JSON.stringify('Ana'))"); player.reload()
             ready(player, READY + " && !document.getElementById('play').classList.contains('hidden') && !!document.querySelector('.cell[data-i]')")
-            if tag == 'es':
-                check('player: rules shown the first time', player.is_visible('#help'))
-                player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.5); shot(player, 'player-help-phone'); page_checks(player, 'player help (phone)', card=True)
-                player.click('#helpOk'); time.sleep(0.2)
-                check('player: a tap in portrait does not go full screen', player.evaluate('document.fullscreenElement === null'))
-                w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)  # an upright 3x9 card asks to turn the phone
+            check('player: rules shown the first time', player.is_visible('#help'))
+            player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.5); shot(player, 'player-help-phone'); page_checks(player, 'player help (phone)', card=True)
+            player.click('#helpOk'); time.sleep(0.2)
+            check('player: a tap in portrait does not go full screen', player.evaluate('document.fullscreenElement === null'))
+            w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
             player.click('.cell[data-i] >> nth=0'); player.click('.cell[data-i] >> nth=2')
-            if tag == 'es':
-                time.sleep(0.3); check('player (phone-landscape): first tap goes full screen', player.evaluate('!!document.fullscreenElement'))
-                player.evaluate('document.exitFullscreen()'); time.sleep(0.3)  # Playwright can't resize a full-screen window
-                lg = player.evaluate("[!document.querySelector('#play').classList.contains('hidden'), !!document.querySelector('.head h1 a'), !!document.getElementById('homeLink'), getComputedStyle(document.querySelector('.head h1')).cursor]")
-                check('player card: logo is not a link', lg[0] and not lg[1] and not lg[2] and lg[3] != 'pointer', str(lg))
-                pev = player.evaluate("[document.documentElement.dataset.event || null, document.querySelectorAll('.evfx').length, !!document.querySelector('.evfx[data-fx=mark]')]")
-                if EVENT:
-                    check(f'player card: follows the host\'s event "{EVENT}" (state)', pev[0] == EVENT, str(pev[0]))
-                    check('player: marking a cell shows the event\'s mark effect', pev[2])
-                    bg = player.evaluate("(() => { const e = document.querySelector('.evbg'), s = e && getComputedStyle(e); return s ? [s.display, s.pointerEvents] : null; })()")
-                    check('player: event background shown and lets taps through', bg and bg[0] != 'none' and bg[1] == 'none', str(bg))
-                else:
-                    check('player: no special event', pev[0] is None, str(pev[0]))
-                    check('player: marking a cell adds no effect', pev[1] == 0, f'{pev[1]} .evfx')
-            for dev, (w, h) in DEVICES.items():
-                if tag != 'es' and dev in ('tablet', 'desktop'): continue
+            time.sleep(0.3); check('player (phone-landscape): first tap goes full screen', player.evaluate('!!document.fullscreenElement'))
+            player.evaluate('document.exitFullscreen()'); time.sleep(0.3)  # Playwright can't resize a full-screen window
+            lg = player.evaluate("[!document.querySelector('#play').classList.contains('hidden'), !!document.querySelector('.head h1 a'), !!document.getElementById('homeLink'), getComputedStyle(document.querySelector('.head h1')).cursor]")
+            check('player card: logo is not a link', lg[0] and not lg[1] and not lg[2] and lg[3] != 'pointer', str(lg))
+            pev = player.evaluate("[document.documentElement.dataset.event || null, document.querySelectorAll('.evfx').length, !!document.querySelector('.evfx[data-fx=mark]')]")
+            if EVENT:
+                check(f'player card: follows the host\'s event "{EVENT}" (state)', pev[0] == EVENT, str(pev[0]))
+                check('player: marking a cell shows the event\'s mark effect', pev[2])
+                bg = player.evaluate("(() => { const e = document.querySelector('.evbg'), s = e && getComputedStyle(e); return s ? [s.display, s.pointerEvents] : null; })()")
+                check('player: event background shown and lets taps through', bg and bg[0] != 'none' and bg[1] == 'none', str(bg))
+            else:
+                check('player: no special event', pev[0] is None, str(pev[0]))
+                check('player: marking a cell adds no effect', pev[1] == 0, f'{pev[1]} .evfx')
+            for dev, (w, h) in (DEVICES.items() if on('player') else ()):
                 player.set_viewport_size({'width': w, 'height': h}); time.sleep(0.4)
-                shot(player, f'player-{tag}-{dev}'); page_checks(player, f'player card {tag} ({dev})', card=True)
+                shot(player, f'player-us-{dev}'); page_checks(player, f'player card us ({dev})', card=True)
                 if dev == 'phone-landscape':
                     # landscape: prize and card number move up into the header row, CALL is a narrow column
                     r = player.evaluate("""(() => { const q = s => document.querySelector(s).getBoundingClientRect(), h = q('.head h1'), s = q('.head > .row'), b = q('#board');
                       const top = Math.min(h.top, s.top), bot = Math.max(h.bottom, s.bottom), off = ['#prize', '#cardNo'].filter(k => { const r = q(k), m = (r.top + r.bottom) / 2; return m < top || m > bot || m > b.top; });
                       return { off, w: Math.round(q('#callBtn').width) }; })()""")
-                    check(f'player card {tag} ({dev}): prize and card number in the header row', not r['off'], ', '.join(r['off']) + ' outside it')
-                    check(f'player card {tag} ({dev}): call button 56–64px wide', 56 <= r['w'] <= 64, f"{r['w']}px")
-            if tag == 'us':
-                # the browser or network blocks the connection (faked): tips on the card, a toast on the host
-                # (in the us pass: its 5x5 card shows in phone portrait, the 3x9 one asks to turn the phone)
-                player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.4)
-                player.evaluate("NET.fake('blocked')"); time.sleep(0.4)
-                check('player blocked: tips box shown with 4 tips', player.is_visible('#blocked') and player.locator('#blocked li').count() == 4, f"visible={player.is_visible('#blocked')} tips={player.locator('#blocked li').count()}")
-                shot(player, 'player-blocked-phone'); page_checks(player, 'player blocked (phone)', card=True)
-                r = player.evaluate("(() => { const r = document.getElementById('blocked').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
-                check('player blocked (phone): tips box inside the screen width', r[0] >= 0 and r[1] <= r[2] + 0.5, str(r))
-                tb = host.evaluate("[document.getElementById('toast').classList.contains('on'), document.getElementById('toast').innerText.trim(), I18N.get(document.documentElement.lang).playerBlocked]")
-                check('host: toast says a player could not connect', tb[0] and tb[1] == tb[2], str(tb[:2]))
-                shot(host, 'host-player-blocked')
-                player.evaluate("NET.fake('open')"); time.sleep(0.4)
-                check('player: tips box hidden once the connection opens', not player.is_visible('#blocked'))
+                    check(f'player card us ({dev}): prize and card number in the header row', not r['off'], ', '.join(r['off']) + ' outside it')
+                    check(f'player card us ({dev}): call button 56–64px wide', 56 <= r['w'] <= 64, f"{r['w']}px")
+            # the browser or network blocks the connection (faked): tips on the card, a toast on the host
+            player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.4)
+            player.evaluate("NET.fake('blocked')"); time.sleep(0.4)
+            check('player blocked: tips box shown with 4 tips', player.is_visible('#blocked') and player.locator('#blocked li').count() == 4, f"visible={player.is_visible('#blocked')} tips={player.locator('#blocked li').count()}")
+            shot(player, 'player-blocked-phone'); page_checks(player, 'player blocked (phone)', card=True)
+            r = player.evaluate("(() => { const r = document.getElementById('blocked').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
+            check('player blocked (phone): tips box inside the screen width', r[0] >= 0 and r[1] <= r[2] + 0.5, str(r))
+            part('host'); tb = host.evaluate("[document.getElementById('toast').classList.contains('on'), document.getElementById('toast').innerText.trim(), I18N.get(document.documentElement.lang).playerBlocked]")
+            check('host: toast says a player could not connect', tb[0] and tb[1] == tb[2], str(tb[:2]))
+            shot(host, 'host-player-blocked'); part('player')
+            player.evaluate("NET.fake('open')"); time.sleep(0.4)
+            check('player: tips box hidden once the connection opens', not player.is_visible('#blocked'))
+            if on('player'):
                 # no card yet (still connecting): a game nobody hosts keeps the player on the message screen
                 joinp = watch(ctx.new_page()); joinp.set_viewport_size({'width': 375, 'height': 740})
                 joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); ready(joinp, READY + " && !!document.querySelector('#status.ok')")
                 joinp.evaluate("NET.fake('blocked')"); time.sleep(0.3)
                 check('player blocked (connecting): tips box shown on the message screen', joinp.is_visible('#msg') and joinp.is_visible('#blocked'))
                 shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
-            if tag == 'es':
-                # host game screen with a played song and a valid call shown
-                host.click('#unlock'); host.click('#todo .song >> nth=0'); time.sleep(1.4)
-                shot(host, 'host-photo-moment-desktop'); check('host: photo moment shows after a new song', host.is_visible('#moment'))
-                host.click('#moment'); time.sleep(0.9)
-                for dev in ('desktop', 'tablet', 'phone-portrait'):
-                    w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
-                    shot(host, f'host-game-{dev}', full=True); page_checks(host, f'host game ({dev})')
-                    r = host.evaluate("(() => { const r = document.querySelector('#joinUrl').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()")
-                    check(f'host game ({dev}): join link tap target ≥ 40px', min(r) >= 40, f'{r[0]}x{r[1]}px')
-                w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h})
-                player.click('#callBtn'); time.sleep(0.8)
-                shot(player, 'player-result-phone')
-                if EVENT: check('player: the call shows the event\'s win/nope effect', player.evaluate("!!document.querySelector('.evfx[data-fx=win], .evfx[data-fx=nope]')"))
-                host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2); shot(host, 'host-call-desktop')
-                stage_checks(host, 'host call stage (desktop)', 16)
-                w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
-                shot(host, 'host-call-phone'); stage_checks(host, 'host call stage (phone-portrait)', 9)
-                check('host call stage: still on within the 6 s Nope hold', host.evaluate("document.getElementById('stage').classList.contains('on')"))
+            # host game screen with a played song and a valid call shown
+            part('host')
+            host.click('#unlock'); host.click('#todo .song >> nth=0'); settle(host, MOMENT_UP)
+            shot(host, 'host-photo-moment-desktop'); check('host: photo moment shows after a new song', host.is_visible('#moment'))
+            # click while it is still up: on a slow machine its own timer may already be fading it
+            try: host.click('#moment', timeout=3000)
+            except PWTimeout: pass
+            settle(host, "!document.getElementById('moment').classList.contains('on')")
+            for dev in ('desktop', 'tablet', 'phone-portrait'):
+                w, h = DEVICES[dev]; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+                shot(host, f'host-game-{dev}', full=True); page_checks(host, f'host game ({dev})')
+                r = host.evaluate("(() => { const r = document.querySelector('#joinUrl').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()")
+                check(f'host game ({dev}): join link tap target ≥ 40px', min(r) >= 40, f'{r[0]}x{r[1]}px')
+            w, h = DEVICES['phone-landscape']; player.set_viewport_size({'width': w, 'height': h}); part('player')
+            player.click('#callBtn'); time.sleep(0.8)
+            shot(player, 'player-result-phone')
+            if EVENT: check('player: the call shows the event\'s win/nope effect', player.evaluate("!!document.querySelector('.evfx[data-fx=win], .evfx[data-fx=nope]')"))
+            part('host'); host.set_viewport_size({'width': 1366, 'height': 850}); time.sleep(0.2); shot(host, 'host-call-desktop')
+            stage_checks(host, 'host call stage (desktop)', 16)
+            w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+            shot(host, 'host-call-phone'); stage_checks(host, 'host call stage (phone-portrait)', 9)
+            check('host call stage: still on within the 6 s Nope hold', host.evaluate("document.getElementById('stage').classList.contains('on')"))
+            part('player')
+            if on('player'):
                 # a new phone (no name yet, its own other skin): the name screen follows the host's skin
                 hs = host.evaluate('document.documentElement.dataset.skin')
                 own = next(k for k in ('street-party', 'dance-floor') if k != hs)
@@ -404,13 +656,38 @@ def run():
                 if EVENT: check(f'player name screen follows the host\'s event "{EVENT}" (peek)', fresh.evaluate('document.documentElement.dataset.event') == EVENT, str(fresh.evaluate('document.documentElement.dataset.event')))
                 check('player name screen keeps the phone\'s own saved skin', fresh.evaluate("localStorage.getItem('meca-skin')") == own)
                 shot(fresh, 'player-name-phone'); page_checks(fresh, 'player name (phone)'); fresh.close()
-                check('host console: [mb-net] line for the BroadcastChannel', any('BroadcastChannel' in l for l in logs['host']), str(logs['host'][:3]))
-                check('player console: [mb-net] lines', bool(logs['player']), str(logs['player'][:3]))
-                private = ['Ana'] + [x.strip() for l in SONGS.splitlines() if ' - ' in l for x in l.split(' - ', 1)]
-                leak = [l for l in logs['host'] + logs['player'] if any(x and x in l for x in private)]
-                check('console: no [mb-net] line has the player name or a song', not leak, str(leak[:3]))
+            check('player console: [mb-net] lines', bool(logs['player']), str(logs['player'][:3])); part('host')
+            check('host console: [mb-net] line for the BroadcastChannel', any('BroadcastChannel' in l for l in logs['host']), str(logs['host'][:3]))
+            private = ['Ana'] + [x.strip() for l in SONGS.splitlines() if ' - ' in l for x in l.split(' - ', 1)]
+            leak = [l for l in logs['host'] + logs['player'] if any(x and x in l for x in private)]
+            check('console: no [mb-net] line has the player name or a song', not leak, str(leak[:3]))
+            if on('host'):
+                # reloading mid-game keeps the language picker hidden; End game brings it back and it works
+                host.set_viewport_size({'width': 1366, 'height': 850}); host.reload(); ready(host, READY + " && document.body.classList.contains('ingame')")
+                check('host game after reload: the language picker stays hidden', host.evaluate(LANG_HIDDEN))
+                host.click('#endBtn'); settle(host, "document.getElementById('modal').open"); host.click('#mYes'); settle(host, "!document.body.classList.contains('ingame')")
+                host.click('#lang>summary'); host.click('#lang [data-v="es"]'); time.sleep(0.2)
+                r = host.evaluate("[getComputedStyle(document.getElementById('lang')).display, document.documentElement.lang, document.getElementById('create').textContent.trim() === I18N.get('es').create]")
+                check('host after End game: the language picker is back and switches the language', r[0] != 'none' and r[1] == 'es' and r[2], str(r))
+                host.click('#lang>summary'); host.click('#lang [data-v="en"]'); time.sleep(0.2)
+                # the thanks card after End game: Share always, Rate only with the extension on (HeadlessChrome has a store)
+                vis = "(id => !!document.getElementById(id).getClientRects().length)"
+                r = host.evaluate(f"['thanks', 'shareApp', 'rateExt'].map({vis})")
+                check('host after End game: thanks card with Share, no Rate without the extension', r == [True, True, False], str(r))
+                host.evaluate("postMessage({ __mbExt: true, type: 'ready', version: 'test', open: false }, '*')"); time.sleep(0.3)
+                r = host.evaluate(f"[{vis}('rateExt'), document.getElementById('rateExt').href]")
+                check('host after End game: Rate links to the Chrome store once the extension is on', r[0] and 'chromewebstore.google.com' in r[1], str(r))
+                shot(host, 'host-thanks-desktop')
+                w, h = DEVICES['phone-portrait']; host.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+                shot(host, 'host-thanks-phone'); page_checks(host, 'host thanks card (phone-portrait)')
+                host.evaluate(NO_SHARE); host.click('#shareApp'); time.sleep(0.3)
+                r = host.evaluate("[window.__copied, document.getElementById('toast').textContent.trim()]")
+                check('host Share without navigator.share: copies the landing link and toasts', r == ['https://mecabingo.es/en/', 'Link copied'], str(r))
+                host.reload(); ready(host)
+                check('host after reload: the thanks card is gone', not host.evaluate(f"{vis}('thanks')"))
             ctx.close()
-        for lang in ('es', 'en'):
+        part('landing')
+        for lang in (('es', 'en') if on('landing') else ()):
             for dev in (('phone-portrait', 'phone-small', 'tablet', 'desktop') if lang == 'es' else ('phone-small', 'desktop')):
                 w, h = DEVICES[dev]; land = off_season(browser.new_page(viewport={'width': w, 'height': h})); land.goto(f'{base}/{lang}/'); time.sleep(0.5)
                 shot(land, f'landing-{lang}-{dev}', full=True); page_checks(land, f'landing /{lang}/ ({dev})')
@@ -423,25 +700,43 @@ def run():
                 check(f'landing /{lang}/ ({dev}): language menu ≥ 24px from both edges, no sideways scroll', min(r['left'], r['right']) >= 24 and r['hscroll'] <= 1, f"left {r['left']}px, right {r['right']}px, scroll {r['hscroll']}px")
                 land.click('.prefs>summary'); settle(land, f"{rot} === {json.dumps(closed)} && !document.querySelector('.prefs').open && {MENU_IDLE}")
                 check(f'landing /{lang}/ ({dev}): language menu closes, arrow back', land.evaluate(rot) == closed and not land.evaluate("document.querySelector('.prefs').open"))
+                if lang == 'es':
+                    r = land.evaluate("[...document.querySelectorAll('footer a, footer button')].filter(e => e.getClientRects().length).map(e => [e.textContent, Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] < 40)")
+                    check(f'landing /es/ ({dev}): footer links and Share ≥ 40px tall', not r, str(r))
                 land.close()
+            if lang == 'es':
+                # footer Rate: shown where the browser has a store page, hidden on phones and Safari; Share copies without the Web Share API
+                for name, ua, want in (('iPhone Safari', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', False),
+                                      ('Mac Safari', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', False), ('desktop Chrome', None, True)):
+                    land = off_season(browser.new_page(viewport={'width': 375, 'height': 740}, **({'user_agent': ua} if ua else {}))); land.goto(f'{base}/es/'); time.sleep(0.3)
+                    r = land.evaluate("!document.getElementById('rateWrap').hidden && !!document.getElementById('rateLink').getClientRects().length")
+                    check(f'landing /es/ footer: Rate the extension {"shown" if want else "hidden"} on {name}', r == want, str(r))
+                    if ua: land.close()   # the last one, desktop Chrome, stays for Share
+                land.evaluate(NO_SHARE); land.click('#shareBtn'); time.sleep(0.3)
+                r = land.evaluate("[window.__copied, document.querySelector('#shareMsg>span').hidden, document.getElementById('shareMsg').textContent]")
+                check('landing /es/ Share without navigator.share: copies the link and says so in Spanish', r == ['https://mecabingo.es/es/', False, 'Enlace copiado'], str(r))
+                land.locator('footer').scroll_into_view_if_needed(); shot(land, 'landing-es-footer-shared'); land.close()
         # chips readable on every skin: landing hero + final section, host paste screen
         skins = json.load(open(os.path.join(ROOT, 'site', 'skins', 'skins.json'), encoding='utf-8'))['order']
-        for skin in skins:
+        for skin in (skins if ONLY != 'player' else ()):
             ctx = off_season(browser.new_context(viewport={'width': 1366, 'height': 850}))
             ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(skin)})")
             pg = ctx.new_page()
-            for path, name, png in (('/en/', 'landing /en/', 'landing'), ('/host.html?net=local', 'host paste', 'host-paste')):
-                pg.goto(base + path); time.sleep(0.4)
+            for path, name, png, sec in (('/en/', 'landing /en/', 'landing', 'landing'), ('/host.html?net=local', 'host paste', 'host-paste', 'host')):
+                if not on(sec): continue
+                part(sec); pg.goto(base + path); time.sleep(0.4)
                 shot(pg, f'chips-{skin}-{png}', full=True); chip_contrast(pg, f'skin {skin} · {name} (desktop)')
             ctx.close()
         browser.close()
     srv.shutdown()
     failed = [r for r in results if not r[1]]
-    lines = ['# Meca Bingo · UX report', '', f'{len(results) - len(failed)}/{len(results)} checks passed', '']
+    sections = f'Sections: {ONLY} (UX_ONLY={ONLY})' if ONLY else f"Sections: {', '.join(SECTIONS)} (all)"
+    lines = ['# Meca Bingo · UX report', '', sections, '', f'{len(results) - len(failed)}/{len(results)} checks passed', '']
     lines += [f"- {'✅' if ok else '❌'} {n}" + (f' — {d}' if (d and not ok) else '') for n, ok, d in results]
     lines += ['', 'Screenshots:', ''] + [f'- {f}' for f in sorted(os.listdir(OUT)) if f.endswith('.png')]
     open(os.path.join(OUT, 'report.md'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
-    print('\n'.join(lines[:3] + [l for l in lines if l.startswith('- ❌')]))
+    print('\n'.join(lines[:5] + [l for l in lines if l.startswith('- ❌')]))
+    if not results: print('No checks ran'); return 1
     return 1 if failed else 0
 
 if __name__ == '__main__':

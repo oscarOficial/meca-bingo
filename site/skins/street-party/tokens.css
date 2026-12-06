@@ -21,7 +21,7 @@
 --chip-border:var(--border-w) solid var(--selected);--chip-text:var(--selected);
 
 /* the card: ruled paper squares; a marked song gets a red rubber stamp */
---cell-radius:0;--cell-border:#e2d6c1;--cell-gap-bg:var(--surface);--cell-gap-border:1px dashed #e2d6c1;
+--cell-radius:0;--cell-border:#e2d6c1;
 --cell-on-bg:#fffbf2;--cell-on-text:var(--text);--cell-on-muted:var(--text-muted);--cell-on-border:#e2d6c1;--cell-on-shadow:0 0 #0000;
 --mark:block;--mark-border:3px solid #9a3119;--mark-widths:3px 3px 2px 4px;
 font-synthesis:none;

@@ -39,7 +39,6 @@
 /* the player's card */
 --board-bg:transparent;--board-border:0;--board-radius:0;--board-pad:0;--board-shadow:0 0 #0000;--board-label:var(--text-muted);
 --cell-bg:var(--surface);--cell-text:var(--text);--cell-muted:var(--text-muted);--cell-border:var(--border);--cell-border-w:var(--border-w);--cell-radius:10px;
---cell-gap-bg:repeating-linear-gradient(45deg,var(--tint) 0 6px,transparent 6px 12px);--cell-gap-border:1px dashed var(--border);
 --cell-on-bg:linear-gradient(135deg,#c81d63,#d4461c);--cell-on-text:#fff;--cell-on-muted:var(--cell-on-text);--cell-on-border:transparent;
 --cell-on-shadow:inset 0 0 0 2px #ffffffd9,0 4px 14px #ff3d9a44;--cell-glow:0px;
 /* optional per-tile colours (4-colour cycle); each falls back to --cell-on-bg */
@@ -63,6 +62,8 @@ input:focus,textarea:focus{border-color:var(--selected)}
 textarea{min-height:110px;resize:vertical}
 .btn{border:var(--btn-border-w) solid var(--btn-border-color);background:var(--surface-2);color:var(--text);font:700 15px var(--font-body);padding:12px 16px;border-radius:var(--btn-radius);box-shadow:var(--btn-shadow);cursor:pointer;white-space:nowrap}
 .btn:active:not(:disabled){transform:var(--btn-press);box-shadow:var(--btn-shadow-press)}
+/* every button visibly answers a press, also in skins without their own --btn-press (scale composes with any transform) */
+button:active:not(:disabled){scale:.94}
 .btn.big{background:var(--accent-fill);border:var(--btn-big-border);box-shadow:var(--btn-big-shadow);color:var(--on-accent);font-size:17px;padding:14px 22px}
 .btn.cy{background:var(--btn-cy-bg);color:var(--btn-cy-text);border:var(--btn-cy-border);box-shadow:var(--btn-cy-shadow)}
 .btn:disabled{opacity:.4;cursor:default}
@@ -92,6 +93,12 @@ textarea{min-height:110px;resize:vertical}
 .pill,.svc{display:inline-flex;align-items:center;gap:6px;background:var(--chip-bg);border:var(--chip-border);color:var(--chip-text);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 .ok{color:var(--text-success)}.bad{color:var(--text-danger)}.warn{color:var(--text-highlight)}
 .hidden{display:none!important}
+/* a game keeps the language it was created in: the host's picker only shows in setup */
+body.ingame #lang{display:none}
+/* the game's name, set by the host: big on the host's game screen, one or two lines above the player's card */
+.gtitle{font-family:var(--font-display);font-weight:var(--heading-weight);text-align:center;line-height:1.1;overflow-wrap:anywhere}
+h2.gtitle{font-size:clamp(28px,4.5vw,64px);margin:0 0 14px}
+p.gtitle{font-size:17px;color:var(--text-accent);margin:-2px 0 10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--surface-2);border:var(--border-w) solid var(--border);padding:11px 16px;border-radius:12px;font-size:14px;z-index:40;display:none;max-width:92%;text-align:center}
 .toast.on{display:block}
 /* polaroids */
@@ -105,6 +112,7 @@ textarea{min-height:110px;resize:vertical}
 .stage{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;gap:clamp(12px,2.4vh,28px);background:var(--scrim);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;padding:20px;overflow:hidden}
 .stage.on{display:flex}
 .stage .who{font-family:var(--font-display);font-weight:800;font-size:clamp(22px,min(4vw,6vh),56px);text-align:center}
+.stage .sgame{max-width:100%;font:800 clamp(16px,min(2.2vw,3.4vh),32px)/1.2 var(--font-display);color:var(--text-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .stage .sbody{display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,48px);max-width:100%}
 .stage .big{position:relative;padding:10px 10px 14px;background:var(--paper);border-radius:4px;box-shadow:0 20px 60px #000c;max-width:min(23vw,420px);display:flex;flex-direction:column;align-items:center;flex:none}
 .stage .big img{display:block;max-width:100%;max-height:44vh;border-radius:2px}
@@ -112,16 +120,13 @@ textarea{min-height:110px;resize:vertical}
 /* the claimed card: player's marks, the called pattern ringed, wrong marks crossed */
 .stage .scw{position:relative;flex:none}
 .scard{container-type:inline-size;display:grid;gap:clamp(4px,.6vw,10px);background:var(--board-bg);border:var(--board-border);border-radius:var(--board-radius);padding:var(--board-pad);box-shadow:var(--board-shadow);box-sizing:border-box}
-.scard.es{grid-template-columns:repeat(9,minmax(0,1fr));width:min(67vw,calc((100vh - 200px) * 2.9))}
 .scard.us{grid-template-columns:repeat(5,minmax(0,1fr));width:min(46vw,calc(100vh - 190px))}
 .sc{--lit:var(--lit-1);position:relative;height:calc(3.45em + 12px);display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 2px;border-radius:var(--cell-radius);background:var(--cell-bg);color:var(--cell-text);border:var(--cell-border-w) solid var(--cell-border);font-weight:700;line-height:1.15;overflow:hidden;box-sizing:border-box}
-.scard.es .sc{font-size:clamp(9px,2.3cqi,40px)}.scard.us .sc{font-size:clamp(12px,3.6cqi,44px)}
+.scard.us .sc{font-size:clamp(12px,3.6cqi,44px)}
 .sc:nth-child(4n+2){--lit:var(--lit-2)}.sc:nth-child(4n+3){--lit:var(--lit-3)}.sc:nth-child(4n){--lit:var(--lit-4)}
 .sc .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;max-width:100%}
-.sc.gap{background:var(--cell-gap-bg);border:var(--cell-gap-border)}
-.sc.free{background:var(--highlight);color:var(--on-highlight);border-color:transparent;font-size:2em}
 .sc.on{background:var(--lit);border-color:var(--cell-on-border);color:var(--cell-on-text);box-shadow:var(--cell-on-shadow)}
-.scard.pat .sc:not(.on):not(.free){opacity:.35}
+.scard.pat .sc:not(.on){opacity:.35}
 .sc.in{outline:clamp(3px,.45vw,8px) solid var(--highlight);outline-offset:2px;z-index:1}
 .sc.wrong{outline:clamp(3px,.45vw,8px) solid var(--text-danger);outline-offset:2px;z-index:1;overflow:visible;animation:stWrong .6s 4}
 /* the ✕ badge sits on the corner, so the title stays readable */
@@ -147,8 +152,6 @@ dialog.modal{border:0;margin:0;width:auto;height:auto;max-width:none;max-height:
 .patsvg{display:block}
 .patsvg .pon{fill:var(--accent)}
 .patsvg .poff{fill:var(--tint-strong)}
-.patsvg .pgap{fill:var(--tint)}
-.patsvg .pf{fill:var(--highlight)}
 .patpic{display:inline-block;line-height:0}
 /* the landing's language menu (a .dd; js/skin.js fills the labels) */
 .prefs .dd-pop{width:230px;padding:12px}

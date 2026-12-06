@@ -16,7 +16,7 @@ API = os.environ.get('EDGE_API_BASE', 'https://api.addons.microsoftedge.microsof
 PRODUCT, CLIENT, KEY = (os.environ.get(k, '').strip() for k in ('EDGE_PRODUCT_ID', 'EDGE_CLIENT_ID', 'EDGE_API_KEY'))
 POLL_SECS, POLL_TRIES = float(os.environ.get('EDGE_POLL_SECS', '10')), 60
 # Edge asks for certification notes with every submission
-NOTES = ('No account is needed for the extension itself. To test it: open https://mecabingo.oscasais.es/host.html, '
+NOTES = ('No account is needed for the extension itself. To test it: open https://mecabingo.es/host.html, '
          'paste a public playlist link (or a few "Song - Artist" lines), choose Automatic mode and create the game. '
          'Then open a music web player in another tab (open.spotify.com, music.youtube.com, www.deezer.com or '
          'music.apple.com) and play a song: the host page shows the song as marked, and its play/pause/next buttons '

@@ -1,6 +1,6 @@
 # Meca Bingo 🎵
 
-**Live site: https://mecabingo.oscasais.es** · Contact: info@mecabingo.oscasais.es (backup: https://meca-bingo.oscasais.workers.dev) · [Host a game](https://mecabingo.oscasais.es/host.html) · [Extension](https://mecabingo.oscasais.es/extension.html) · [Privacy](https://mecabingo.oscasais.es/privacy.html)
+**Live site: https://mecabingo.es** · Contact: info@mecabingo.oscasais.es (also served at https://mecabingo.oscasais.es and https://meca-bingo.oscasais.workers.dev) · [Host a game](https://mecabingo.es/host.html) · [Extension](https://mecabingo.es/extension.html) · [Privacy](https://mecabingo.es/privacy.html)
 
 Music bingo for friends. The host turns a **public playlist** into unique bingo cards; every
 player joins from their phone with a code or QR, marks the songs they recognise and calls
@@ -16,31 +16,33 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
   - `public/host.html` – set up and run a game
   - `public/play.html` – player's card
   - `src/playlist.js` – reads a public playlist (no login) and returns its songs
+  - `src/lyrics.js` – the lyrics of the song playing, from [LRCLIB](https://lrclib.net), for the host's lyrics panel
 
 ## What the host can customise
 
 | Setting | Options |
 |---|---|
 | Playlist | Link to a public playlist, or paste `Song - Artist` lines |
-| Card | 3×9 (15 songs with gaps, like 90-ball bingo) or 5×5 (25 songs, like 75-ball bingo); prizes are shapes (gallery or drawn) |
-| Lines | Horizontal only, or horizontal + vertical (+ diagonals on 5×5). On 3×9 a column only counts with 3 songs |
+| Card | 5×5 (25 songs, like 75-ball bingo); prizes are shapes (gallery or drawn) |
+| Lines | Any row, column or diagonal, or horizontal only |
 | Prizes | Line, 2 lines, Bingo (full card) – any combination, in that order |
 | Song length | Whole song, 30 / 45 / 60 / 90 s (timer reminds the host) |
 | Players | Up to 30 |
+| Lyrics | A button on the game screen opens the lyrics of the song playing, big enough for a TV (it gives the song away, so it stays closed until the host opens it). In time with the music, line by line, with the extension and a web player; otherwise the whole lyrics |
 | Photos & messages | Any number of photos (kept only in the host's browser) and three lists of messages |
 | Language | English, Spanish, French, German, Italian, Dutch (also for Flemish), Polish, Slovak. App texts in `js/i18n.js`, landing texts in `site/landing.i18n.json` |
 | Look ("Pick your mood") | Five skins: Dance floor (default), Street party, Flamenco fair, Board game, Classic. The host's skin is sent to every player. One folder per skin in `site/skins/` (how to add, change, hide or remove one: `site/skins/README.md`); `python3 tools/site/build_skins.py` builds them, `python3 tools/site/screenshots.py` remakes their screenshots |
-| Special event | An optional seasonal layer over any mood: an animated background and effects for marking, valid and wrong calls and the photo moment. Suggested on its dates, chosen by the host under "Pick your mood" and sent to every player. One folder per event in `site/events/` (`site/events/README.md`), built by `python3 tools/site/build_events.py`. Ships with Christmas (snow, tree, gift; suggested 1 Dec – 6 Jan) |
+| Special event | An optional seasonal layer over any mood: an animated background and effects for marking, valid and wrong calls and the photo moment. Suggested on its dates, chosen by the host under "Pick your mood" and sent to every player. One folder per event in `site/events/` (`site/events/README.md`), built by `python3 tools/site/build_events.py`. Ships with Christmas (snow, a twinkling tree and a present, a night sky with shooting stars and a peeking reindeer and snowman; suggested 1 Dec – 6 Jan) |
 
 Songs and players go together (from simulations: first-line ties ≤ 20 %, full-card ties ≤ 25 %):
 
-| Players | 3×9 card | 5×5 card |
-|---|---|---|
-| up to 4 | 28 | 48 |
-| up to 8 | 31 | 50 |
-| up to 12 | 34 | 52 |
-| up to 20 | 36 | 55 |
-| up to 30 | 38 | 58 |
+| Players | Songs |
+|---|---|
+| up to 4 | 48 |
+| up to 8 | 50 |
+| up to 12 | 52 |
+| up to 20 | 55 |
+| up to 30 | 58 |
 
 If the playlist is too short for the chosen number of players, the game cannot start; the host
 can add songs or lower the number of players with one click.
@@ -67,7 +69,7 @@ The project is a Cloudflare **Worker with static assets**: `public/` holds the a
 1. Cloudflare dashboard → **Workers & Pages → Create → Import a repository** → this repo.
 2. Deploy command: `npx wrangler deploy` (the default). No build command needed.
 3. Every push to `main` publishes automatically at https://meca-bingo.oscasais.workers.dev
-4. Custom domain: **Settings → Domains & Routes → Add → Custom domain** → `mecabingo.oscasais.es`. The zone `oscasais.es` must use Cloudflare DNS (free plan is enough).
+4. Custom domain: **Settings → Domains & Routes → Add → Custom domain** → `mecabingo.es` (and `mecabingo.oscasais.es`, kept as a second domain). Each zone must use Cloudflare DNS (free plan is enough).
 
 ## Local testing
 
@@ -91,7 +93,8 @@ One code base in `extension/` for Chrome/Edge, Firefox and Safari. It marks the 
 playing and adds play / pause / next to the host screen with the Spotify, Amazon Music, Deezer,
 YouTube Music and Apple Music web players (list in `extension/players.json`). With Amazon Music
 (no public API) it also imports the playlist and starts the round in shuffle. During a game the player tab is
-covered and its title hidden, so the song isn't given away.
+covered and its title hidden, so the song isn't given away. It also tells the host page where in the song the music is,
+so the lyrics panel follows the music.
 
 - Build: `python3 tools/build_extension.py` (`--bump patch|minor|major` to raise the version)
 - Test with fake players: `python3 tools/ext/players_e2e.py`
@@ -121,6 +124,13 @@ All domains live in **`site.config.json`**:
 - `canonical`: the main address (used by Google, the sitemap and share previews).
 - `domains`: every address the site is served on. The extension works on all of them.
 - `redirectToCanonical`: `true` sends visitors of the other domains to the canonical one.
+
+Usage stats (`/api/event`) only count games played on the `canonical` domain; the other domains and the
+develop preview are not counted.
+
+- `statsHost`: the only address that serves the usage stats page (`/stats.html`, kept in `src/stats-page.html`).
+  It is the develop preview, which has no database, so it reads the numbers from the canonical domain's
+  `/api/stats` (with your `STATS_KEY`). Every other domain answers 404 for the page.
 
 To add or change a domain:
 1. Edit `site.config.json`.

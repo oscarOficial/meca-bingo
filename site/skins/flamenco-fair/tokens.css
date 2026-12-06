@@ -24,6 +24,6 @@
 
 /* the card: black frame, cream squares, every marked song is a red polka dot */
 --board-bg:#1a1414;--board-pad:10px;--board-radius:6px;--board-label:#e9dccb;
---cell-bg:#fff6ec;--cell-text:#1a1414;--cell-muted:#5a4a44;--cell-border-w:0px;--cell-radius:4px;--cell-gap-bg:#2a2220;--cell-gap-border:0;
+--cell-bg:#fff6ec;--cell-text:#1a1414;--cell-muted:#5a4a44;--cell-border-w:0px;--cell-radius:4px;
 --cell-on-bg:radial-gradient(circle,#9c0e25 0 68%,#fff6ec 69%);--cell-on-text:#fff6ec;--cell-on-shadow:0 0 #0000;
 font-synthesis:none;

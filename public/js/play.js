@@ -9,14 +9,22 @@
   let dev = store.get('meca-dev'); if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('meca-dev', dev); }
   let name = store.get('meca-name') || '';
   const K = () => 'meca-play-' + code;
-  let P = store.get(K()) || { card: null, marks: [] };   // my card and my marks for this game
+  // my card and my marks for this game (a card saved from the removed 3×9 format is dropped)
+  const loadP = () => { const p = store.get(K()); return p && (!p.card || p.card.fmt === 'us') ? p : { card: null, marks: [] }; };
+  let P = loadP();
   let state = { prize: null, winners: {}, over: false }, net = null, connected = false, busy = false, blocked = false;
 
-  const show = id => ['enter', 'name', 'play', 'msg'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  const show = id => { ['enter', 'name', 'play', 'msg'].forEach(s => $(s).classList.toggle('hidden', s !== id)); drawTitle(); };
+  // the game's name from the host (peek or welcome): above the card and in the tab title, not on the code screen
+  let gameName = '';
+  function drawTitle() {
+    const n = $('enter').classList.contains('hidden') ? gameName : '';
+    $('gameTitle').textContent = n; $('gameTitle').classList.toggle('hidden', !n); document.title = (n ? n + ' · ' : '') + 'Meca Bingo · Player';
+  }
   function setStatus(s) { const e = $('status'); e.textContent = s === 'open' ? '● ' + t.online : s === 'lost' ? '● ' + t.reconnecting : '● ' + t.connecting; e.className = 'status pill ' + (s === 'open' ? 'ok' : 'warn'); }
   function texts() {
     t = I18N.get(lang); document.documentElement.lang = lang;
-    $('tCode').textContent = t.code; $('tJoin').textContent = t.join; $('tName').textContent = t.yourName; $('nameIn').placeholder = t.namePh; $('tGo').textContent = t.letsGo; $('hint').textContent = t.tapToMark; $('tRotate').textContent = t.rotate; $('rotateAnyway').textContent = t.rotateAnyway;
+    $('tCode').textContent = t.code; $('tJoin').textContent = t.join; $('tName').textContent = t.yourName; $('nameIn').placeholder = t.namePh; $('tGo').textContent = t.letsGo; $('hint').textContent = t.tapToMark;
     $('helpBtn').title = t.playerHelpTitle; $('helpBtn').setAttribute('aria-label', t.playerHelpTitle); $('resBack').textContent = t.backToCard;
     drawBlocked();
   }
@@ -42,12 +50,9 @@
 
   // Shorter names on the card: drop "(From the film…)", "[feat. …]", "feat. …"
   const short = s => String(s || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim() || String(s || '');
-  const cellHtml = (s, i, M) => s === 'free'
-    ? `<div class="cell free" aria-label="free"><span class="tt">★</span></div>`
-    : s
+  const cellHtml = (s, i, M) => s
     ? `<div class="cell ${M.has(i) ? 'on' : ''}" data-i="${i}" title="${esc(s[0] + (s[1] ? ' — ' + s[1] : ''))}"><span class="tt">${esc(short(s[0]))}</span>${s[1] ? `<span class="ar">${esc(short(s[1]))}</span>` : ''}</div>`
-    : `<div class="cell gap"></div>`;
-  let rotateDismissed = false;
+    : '';
   function drawCard() {
     const c = P.card; if (!c) return;
     const M = new Set(P.marks);
@@ -55,9 +60,6 @@
     const b = $('board');
     b.className = 'board ' + c.fmt;
     b.innerHTML = c.cells.map((s, i) => cellHtml(s, i, M)).join('');
-    // 3×9 on a phone held upright: 9 columns are too narrow to tap, ask to turn the phone
-    const rotate = c.fmt === 'es' && innerWidth < 640 && innerHeight > innerWidth && !rotateDismissed;
-    $('rotate').classList.toggle('hidden', !rotate);
     sizeBoard(); fitText();
   }
   // make the card fill the space between the header and the call button
@@ -67,8 +69,7 @@
     const cb = $('callbar'), side = getComputedStyle(cb).top === '0px';
     const bar = cb.classList.contains('hidden') || side ? 0 : cb.offsetHeight;
     const avail = innerHeight - top - bar - 12;
-    const n = P.card.fmt === 'es' ? 3 : 5;
-    const h = Math.max(44, Math.min(150, Math.floor((avail - (n - 1) * 8) / n)));
+    const h = Math.max(44, Math.min(150, Math.floor((avail - 4 * 8) / 5)));
     b.style.setProperty('--cellH', h + 'px');
   }
   // shrink the text of each cell until it fits (long titles, narrow columns)
@@ -87,7 +88,7 @@
     }
     // one font size per row, so the card looks even
     const lines = {};
-    for (const c of document.querySelectorAll('#board .cell[data-i]')) { const k = Math.floor(+c.dataset.i / (P.card.fmt === 'es' ? 9 : 5)); (lines[k] = lines[k] || []).push(c); }
+    for (const c of document.querySelectorAll('#board .cell[data-i]')) { const k = Math.floor(+c.dataset.i / 5); (lines[k] = lines[k] || []).push(c); }
     for (const cells of Object.values(lines)) {
       // cap every cell at the row's median size: similar sizes, without one long title shrinking the whole row
       const sizes = cells.map(c => parseFloat(c.style.fontSize)).sort((a, b) => a - b), med = sizes[Math.floor(sizes.length / 2)];
@@ -107,7 +108,7 @@
   try { document.fonts.ready.then(() => { if (document.querySelector('#board .cell[data-i]')) fitText(); }); document.fonts.addEventListener('loadingdone', () => { if (document.querySelector('#board .cell[data-i]')) fitText(); }); } catch (e) {}
   function drawState() {
     const pz = hasPrize() && state.prizes && state.prizes[state.prize];
-    $('prize').innerHTML = state.over ? `<span class="pf">${icon('party-popper')} ${esc(t.allPrizesDone)}</span>` : hasPrize() ? `<span><span class="pf">${esc(t.playingFor)}</span> <b>${esc(prizeLabel(state.prize))}</b></span>${pz && window.PATUI ? PATUI.html(state.fmt || (P.card && P.card.fmt) || 'es', pz.pat, { free: state.free, label: prizeLabel(state.prize) }) : ''}` : '';
+    $('prize').innerHTML = state.over ? `<span class="pf">${icon('party-popper')} ${esc(t.allPrizesDone)}</span>` : hasPrize() ? `<span><span class="pf">${esc(t.playingFor)}</span> <b>${esc(prizeLabel(state.prize))}</b></span>${pz && window.PATUI ? PATUI.html('us', pz.pat, { label: prizeLabel(state.prize) }) : ''}` : '';
     const cb = $('callbar'); const was = cb.classList.contains('hidden'); cb.classList.toggle('hidden', !hasPrize() || !P.card); if (was !== cb.classList.contains('hidden')) { sizeBoard(); fitText(); }
     if (hasPrize()) $('callBtn').innerHTML = `<span>${esc(t.call(prizeLabel(state.prize).replace(/\s*\(.*?\)/g, '').toUpperCase()))}</span>`;
     $('callBtn').disabled = !connected || busy;
@@ -117,6 +118,7 @@
   let res = null; // the result on screen, redrawn on a language change
   function drawResult() {
     const { ok, prize, reason } = res, sub = ok ? '' : reason === 'wrong' ? t.youWrong : reason === 'closed' ? t.prizeClosed : t.youIncomplete;
+    $('resGame').textContent = gameName; $('resGame').classList.toggle('hidden', !gameName);
     $('resT').textContent = ok ? t.youWon(prizeLabel(prize)) : t.notValid;
     if (!ok && reason === 'wrong') $('resS').innerHTML = icon('triangle-exclamation-point') + ' ' + esc(sub); else $('resS').textContent = sub;
   }
@@ -132,11 +134,11 @@
     const relang = m.lang && m.lang !== lang && I18N.T[m.lang];
     if (relang) { lang = m.lang; texts(); drawCard(); if (last) setStatus(last); }
     if (m.skin && window.Skin && Skin.valid(m.skin) && Skin.id(m.skin) !== Skin.get()) Skin.set(m.skin, false);
+    if (typeof m.name === 'string' && m.name.slice(0, 40) !== gameName) { gameName = m.name.slice(0, 40); drawTitle(); if (P.card && !$('play').classList.contains('hidden')) { sizeBoard(); fitText(); } }
     if ('event' in m && window.Events && (Events.valid(m.event) ? m.event : null) !== Events.get()) Events.set(m.event, false);
     if (m.t === 'welcome') {
       // same game, same card: keep my marks; a different card means a new game
       if (!P.card || P.card.no !== m.card.no || JSON.stringify(P.card.cells) !== JSON.stringify(m.card.cells)) P = { card: m.card, marks: [] };
-      P.rules = m.rules || {};
       store.set(K(), P); state = m; show('play'); drawCard(); drawState();
       $('helpBtn').classList.remove('hidden');
       if (!store.get('meca-help-seen')) { store.set('meca-help-seen', 1); showHelp(); }
@@ -173,7 +175,7 @@
   }
 
   $('board').onclick = e => {
-    const c = e.target.closest('.cell[data-i]'); if (!c) return;   // the free square has no data-i
+    const c = e.target.closest('.cell[data-i]'); if (!c) return;
     const i = +c.dataset.i, k = P.marks.indexOf(i);
     if (k >= 0) P.marks.splice(k, 1); else P.marks.push(i);
     c.classList.toggle('on', k < 0); store.set(K(), P);
@@ -182,8 +184,7 @@
   $('callBtn').onclick = () => { if (!connected || !hasPrize()) return; busy = true; drawState(); net.send({ t: 'claim', dev, prize: state.prize, marks: P.marks }); setTimeout(() => { busy = false; drawState(); }, 6000); };
   $('res').onclick = () => $('res').classList.remove('on');
   $('helpBtn').onclick = showHelp; $('helpOk').onclick = () => $('help').classList.remove('on');
-  $('rotateAnyway').onclick = () => { rotateDismissed = true; drawCard(); };
-  $('codeForm').onsubmit = e => { e.preventDefault(); const c = $('codeIn').value.trim().toUpperCase(); if (c.length === 5) { code = c; history.replaceState(null, '', '?r=' + c + (params.get('net') ? '&net=' + params.get('net') : '') + (params.get('debug') === '1' ? '&debug=1' : '')); P = store.get(K()) || { card: null, marks: [] }; start(); } };
+  $('codeForm').onsubmit = e => { e.preventDefault(); const c = $('codeIn').value.trim().toUpperCase(); if (c.length === 5) { code = c; history.replaceState(null, '', '?r=' + c + (params.get('net') ? '&net=' + params.get('net') : '') + (params.get('debug') === '1' ? '&debug=1' : '')); P = loadP(); start(); } };
   $('nameForm').onsubmit = e => { e.preventDefault(); const n = $('nameIn').value.trim(); if (!n) return; name = n; store.set('meca-name', n); connect(); };
 
   function start() {

@@ -38,6 +38,8 @@ start every command with `cd "<worktree>" && …`, and edit files by absolute pa
 
 - Run the AGENTS.md § Validation commands for every area you changed. They must pass. Run the UX
   check once, after your last code change; re-run it only if you change code again.
+- Use `UX_ONLY=host|player|landing` when the change touches only the host screen, the player
+  screen or the landing, and record in build.md which sections ran.
 - A failure that `develop` has too (same check, same result there) is not yours to fix: show the
   `develop` result as evidence and say so in build.md.
 - Record evidence for each criterion: the command and its result, or the screenshot in

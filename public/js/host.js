@@ -3,39 +3,38 @@
   const { $, icon, toast, pick, esc, store } = FX;
   const toggleFullscreen = () => FX.toggleFullscreen(() => t.noFullscreen);
   const KEY = 'meca-host';
-  const DEFAULT_CFG = { fmt: 'es', freeCenter: false, prizes: MB.defaultPrizes('es'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6 };
+  const DEFAULT_CFG = { fmt: 'us', prizes: MB.defaultPrizes('us'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6, gameName: '' };
 
   let lang = store.get('meca-lang') || (navigator.language || 'en').slice(0, 2); if (!I18N.T[lang]) lang = 'en';
   let t = I18N.get(lang);
   // S: the saved game (or the setup in progress)
   let S = store.get(KEY) || { phase: 'setup', cfg: { ...DEFAULT_CFG }, playlist: null, msgs: null };
   if (!S.msgs) S.msgs = { ...t.defaults };
-  // settings saved by older versions: line/two/bingo switches → prize list
-  S.cfg = { ...DEFAULT_CFG, ...S.cfg }; S.cfg.prizes = MB.migratePrizes(S.cfg); delete S.cfg.vertical; delete S.cfg.diagonal;
+  // settings saved by older versions (line/two/bingo switches, the removed 3×9 card) → a 5×5 config;
+  // a game in progress on 3×9 cards or with a free centre (-2) can't go on, it goes back to setup
+  if (S.phase !== 'setup' && (S.cfg && S.cfg.fmt !== 'us' || (S.cards || []).some(c => c.includes(-2)))) S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs };
+  S.cfg = { ...DEFAULT_CFG, ...MB.normalizeCfg(S.cfg || {}) };
   const save = () => store.set(KEY, S);
 
   // ---------------- Meca Bingo Sync (browser extension, optional) ----------------
-  const EXT = { on: false, version: null, open: false, playing: false, player: null, signedOut: null, lost: false };   // player: null until the first getState; signedOut: id of a signed-out player; lost: it stopped answering
+  const EXT = { on: false, version: null, open: false, playing: false, player: null, signedOut: null, lost: false, needPlay: false };   // player: null until the first getState; signedOut: id of a signed-out player; lost: it stopped answering; needPlay: we opened a player tab that has not played yet
   // "Install" goes straight to this browser's store (store installs update themselves); others get the install page
-  const STORES = { edge: 'https://microsoftedge.microsoft.com/addons/detail/meca-bingo-sync/jdkejadbliplmenkjebcboggjpnaibpi',
-    firefox: 'https://addons.mozilla.org/firefox/addon/meca-bingo/', chrome: 'https://chromewebstore.google.com/detail/kjefpodcfpmpoocaeliddebomimbckic' };
-  const ua = navigator.userAgent;
-  const extStoreUrl = /Mobile|Android/.test(ua) ? 'extension.html' : /Edg\//.test(ua) ? STORES.edge
-    : /Firefox\//.test(ua) ? STORES.firefox : /Chrome\//.test(ua) ? STORES.chrome : 'extension.html';
+  const extStore = extStoreFor(navigator.userAgent), extStoreUrl = extStore || 'extension.html';   // js/stores.js
+  const firefoxDesktop = extStore === EXT_STORES.firefox;   // site access is opt-in there: installed but not allowed looks like not installed
   let extSeq = 0; const extWait = {};
   function extCall(type, data = {}, ms = 120000) {
     return new Promise(res => {
       const id = 'x' + (++extSeq); extWait[id] = res;
-      window.postMessage({ __mbPage: true, type, id, ...data }, '*');
+      window.postMessage({ __mbPage: true, type, id, lang, ...data }, '*');   // lang: the extension shows its texts in the player tab in the game's language
       setTimeout(() => { if (extWait[id]) { delete extWait[id]; res({ ok: false, error: 'timeout' }); } }, ms);
     });
   }
   // play/pause: the button flips at once, then follows the real player (asked every 2 s and after each control).
   // While a control is in flight, state messages are ignored so they don't flip the button back.
   let ctlSeq = 0, ctlBusy = 0;
-  const signInToast = (id = EXT.signedOut) => toast(() => t.signInPlayer(t.providers[id] || id), 8000, 'triangle-exclamation-point');
+  const signInToast = (id = EXT.signedOut) => toast(t.signInPlayer(t.providers[id] || id), 8000, 'triangle-exclamation-point');
   function applyState(m) {
-    if (ctlBusy || m.ok === false) return; EXT.playing = !!m.playing; if (m.player !== undefined) EXT.player = m.player;
+    if (ctlBusy || m.ok === false) return; EXT.playing = !!m.playing; if (EXT.playing) EXT.needPlay = false; if (m.player !== undefined) EXT.player = m.player;
     if (m.signedOut !== undefined) { const was = EXT.signedOut; EXT.signedOut = m.signedOut || null; if (!was && EXT.signedOut && S.phase === 'game') signInToast(); }   // pushed states carry no signedOut
     drawExt();
   }
@@ -58,10 +57,11 @@
     return () => t.controlFailed;
   }
   const extToast = (r, ctx) => toast(extError(r, ctx), 8000, 'triangle-exclamation-point');
-  const isAmazon = u => /^https?:\/\/music\.amazon\./i.test(u || '');
-  // the extension only runs on music.youtube.com, so YouTube links open there
+  const playerName = () => t.providers[S.playlist && S.playlist.provider] || '';
+  const isAmazon = u =>/^https?:\/\/music\.amazon\./i.test(u || '');
+  // the extension only runs on music.youtube.com, so YouTube links open there; it only opens https player addresses
   function openUrl(pl) {
-    if (pl.provider !== 'youtube') return pl.url;
+    if (pl.provider !== 'youtube') return pl.url.replace(/^http:/i, 'https:');
     try { const l = new URL(pl.url).searchParams.get('list'); if (l) return 'https://music.youtube.com/playlist?list=' + encodeURIComponent(l); } catch (e) {}
     return pl.url;
   }
@@ -81,19 +81,22 @@
   }
   // the song the player is playing: pushed once, and also in every getState reply (in case the push was missed).
   // Each song is handled once, so polling doesn't repeat the toast or re-mark a song undone while it keeps playing.
+  // The lyrics follow it as the player names it (dur: its length, from newer extensions), even off the cards.
   let lastHeard = null;
-  function heard(title, artist) {
-    const key = title + '|' + artist; if (S.phase !== 'game' || key === lastHeard) return; lastHeard = key;
+  function heard(title, artist, dur) {
+    if (S.phase !== 'game') return; LYRICS.song(title, artist, dur, true);
+    const key = title + '|' + artist; if (key === lastHeard) return; lastHeard = key;
     const i = findTrack(title, artist);
-    if (i >= 0 && !S.played.includes(i)) { markSong(i); const n = S.played.length; toast(() => t.autoMarked(n), undefined, 'headphones'); }
-    else if (i < 0) toast(() => t.notOnCards, 4000, 'headphones');
+    if (i >= 0 && !S.played.includes(i)) { markSong(i, true); const n = S.played.length; toast(t.autoMarked(n), undefined, 'headphones'); }
+    else if (i < 0) toast(t.notOnCards, 4000, 'headphones');
   }
   window.addEventListener('message', e => {
     const m = e.data; if (e.source !== window || !m || !m.__mbExt) return;
     if (m.id && extWait[m.id]) { const f = extWait[m.id]; delete extWait[m.id]; f(m); }
     if (m.type === 'ready') { EXT.on = true; EXT.version = m.version; EXT.open = !!m.open; drawExt(); if (S.phase !== 'game') drawMode(); else drawGame(); syncExt(); }
     else if (m.type === 'state' && !m.id) applyState(m);   // pushed by the player; replies to getState go through syncExt
-    else if (m.type === 'track') heard(m.title, m.artist);
+    else if (m.type === 'track') { heard(m.title, m.artist, m.dur); LYRICS.pos(m); }
+    else if (m.type === 'pos') LYRICS.pos(m);
   });
   window.postMessage({ __mbPage: true, type: 'hello' }, '*');
 
@@ -131,21 +134,24 @@
     set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('tWorksWith', t.worksWith);
     set('tHowImport', t.howImport); $('importInfo').innerHTML = t.importInfo.map(x => `<li>${esc(x)}</li>`).join(''); seti('extLink', 'puzzle', t.getExt);
     set('tOrPaste', t.orPaste); set('useList', t.useList); set('plChange', '↺ ' + t.change); set('tSongList', t.songList || t.songs);
+    set('tGameName', t.gameNameLbl); set('tGameNameHint', t.gameNameHint); $('gameName').placeholder = t.gameNamePh;
     set('tModeTitle', t.modeTitle); seti('tModeAuto', 'headphones', t.modeAuto); seti('tModeManual', 'hand', t.modeManual); set('tModeAutoDesc', t.modeAutoDesc); set('tModeManualDesc', t.modeManualDesc);
     const facts = (id, l, ics) => $(id).innerHTML = l.map((x, i) => `<li>${icon(ics[i])} ${esc(x)}</li>`).join('');
     facts('modeAutoFacts', t.modeAutoFacts, ['headphones', 'sparkles', 'user-check', 'laptop']); facts('modeManualFacts', t.modeManualFacts, ['headphones', 'hand', 'user-check', 'smartphone']);
-    set('tExtMissing', t.extMissing); set('getExtBtn', t.getExtBtn + ' →'); $('getExtBtn').href = extStoreUrl; set('tSteps', t.stepsTitle); set('helpTitle', t.howToPlay); set('helpOk', t.gotIt); $('helpBtn').title = t.howToPlay; $('helpBtn').setAttribute('aria-label', t.howToPlay);
-    set('tCard', t.cardType); set('tFree', t.freeCenter); set('tFreeHint', t.freeCenterHint);
-    $('fmt').children[0].innerHTML = `${cardPic('es')}<span><b>${esc(t.cardEsShort)}</b><small>${esc(t.cardEsDesc)}</small></span>`;
-    $('fmt').children[1].innerHTML = `${cardPic('us')}<span><b>${esc(t.cardUsShort)}</b><small>${esc(t.cardUsDesc)}</small></span>`;
+    set('tExtMissing', t.extMissing); set('getExtBtn', t.getExtBtn + ' →'); $('getExtBtn').href = extStoreUrl; set('tExtFirefox', t.extFirefoxAllow); $('tExtFirefox').classList.toggle('hidden', !firefoxDesktop); set('tSteps', t.stepsTitle); set('helpTitle', t.howToPlay); set('helpOk', t.gotIt); $('helpBtn').title = t.howToPlay; $('helpBtn').setAttribute('aria-label', t.howToPlay);
     set('tPrizesTitle', t.prizesTitle); set('tPrizesHint', t.prizesHint); seti('tMore', 'settings', t.moreOptions);
     set('tabGal', t.patGallery); seti('tabDraw', 'pencil', t.patDraw); set('dClear', t.clear); set('dInvert', t.invert); set('dAll', t.all); seti('shRemove', 'trash', t.remove); set('shDone', t.done); set('shTitle', t.prizeNameLbl);
-    set('tClip', t.clip); set('tGap', t.gapLbl); set('tMax', t.maxPlayers); set('tMoment', t.momentLbl); seti('tPhotos', 'camera', t.photosMsgs); set('tPhotosHint', t.photosHint); set('tAddPhotos', t.addPhotos); set('clearPhotos', t.removeAll);
+    set('tClip', t.clip); set('tGap', t.gapLbl); set('tMax', t.maxPlayers); set('tMoment', t.momentLbl); seti('tPhotos', 'camera', t.photosMsgs); set('tPhotosWhy', t.photosWhy); set('tPhotosHint', t.photosHint); set('tAddPhotos', t.addPhotos); set('clearPhotos', t.removeAll);
     set('tMsgWait', t.msgWait); set('tMsgWin', t.msgWin); set('tMsgLose', t.msgLose); set('tOnePerLine', t.onePerLine); set('create', t.create);
-    set('tScan', t.scanToJoin); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo);
+    set('stepBack', '← ' + t.back); set('stepNext', t.next + ' →');
+    document.querySelectorAll('#stepper [data-go]').forEach(b => { const s = t.stepNames[b.dataset.go - 1]; b.querySelector('.sl').textContent = s; b.setAttribute('aria-label', s); });
+    set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo); seti('lyricsBtn', 'mic', t.lyrics); $('lyricsBtn').title = t.lyricsHint;
+    $('roomLoadingLines').innerHTML = t.roomLoading.map(s => `<span>${esc(s)}</span>`).join(''); set('roomLoadingLabel', t.roomLoading[0]);
     set('tLogHidden', t.logHidden); set('tLogHint', t.logHint); set('unlock', t.showLog); seti('relock', 'lock', t.hide); $('q').placeholder = t.find;
     set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
+    document.querySelectorAll('#timer .toff').forEach(b => { b.title = t.timerOff; b.setAttribute('aria-label', b.title); });
     document.querySelectorAll('[data-ctl=prev],[data-ctl=next]').forEach(b => { b.title = b.dataset.ctl === 'prev' ? t.ctlPrev : t.ctlNext; b.setAttribute('aria-label', b.title); });
+    seti('tThanks', 'party-popper', t.thanksTitle); set('rateExt', t.rateExt); set('shareApp', t.shareApp);
     set('tSpecialEvent', t.specialEvent); set('tSpecialEventLead', t.specialEventLead); drawEvents();
   }
   // a dropdown (details.dd; js/skin.js closes it and keeps it on screen): the summary shows the current option, the list a button per option.
@@ -175,24 +181,12 @@
     $('gap').firstElementChild.setAttribute('aria-disabled', String(!+c.clip)); if (!+c.clip) $('gap').open = false;
   }
 
-  // small picture of a card type (the 3×9 one with its gaps)
-  function cardPic(fmt) {
-    const rows = fmt === 'es' ? 3 : 5, cols = fmt === 'es' ? 9 : 5, gaps = ['010100110', '101011000', '000110101'];
-    let r = '';
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const gap = fmt === 'es' && gaps[y][x] === '1';
-      r += `<rect x="${x * 12}" y="${y * 12}" width="10" height="10" rx="2.4" class="${gap ? 'pgap' : 'poff'}"/>`;
-    }
-    return `<svg class="cardpic" viewBox="-1 -1 ${cols * 12} ${rows * 12}" aria-hidden="true">${r}</svg>`;
-  }
   // ---------------- setup ----------------
   const prizeTitle = (k, cfg = S.cfg) => I18N.prizeTitle(t, cfg.fmt, cfg.prizes[k]);
   function drawSetup() {
     const c = S.cfg, pl = S.playlist;
     $('step1').classList.toggle('hidden', !!pl); $('step2').classList.toggle('hidden', !pl);
-    [...$('fmt').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === c.fmt));
-    $('freeWrap').classList.toggle('hidden', c.fmt !== 'us'); $('freeCenter').checked = !!c.freeCenter;
-    drawMore(); $('maxPlayers').value = c.maxPlayers;
+    drawMore(); $('maxPlayers').value = c.maxPlayers; $('gameName').value = c.gameName || '';
     $('msgWait').value = S.msgs.wait.join('\n'); $('msgWin').value = S.msgs.win.join('\n'); $('msgLose').value = S.msgs.lose.join('\n');
     let ok = false;
     if (pl) {
@@ -211,7 +205,26 @@
     }
     drawPrizes();
     $('create').disabled = !(ok && c.prizes.length);
-    drawMode();
+    songsOk = ok; drawSteps(); drawMode();
+  }
+  // the setup in steps: 1 music and how to play, 2 photos and messages, 3 prizes, 4 extras and start. Next needs the step's check,
+  // and moving never lands past a step whose check fails (e.g. a saved step after the playlist changed)
+  const STEPS = 4;
+  let songsOk = false;
+  const stepOk = k => k === 1 ? !!S.playlist && songsOk : k === 3 ? S.cfg.prizes.length > 0 : true;
+  const lastStep = () => { let k = 1; while (k < STEPS && stepOk(k)) k++; return k; };
+  function goStep(k) { S.setupStep = Math.max(1, Math.min(+k || 1, lastStep())); save(); drawSteps(); scrollTo(0, 0); }
+  function drawSteps() {
+    if (!S.playlist) S.setupStep = 1;
+    const cur = S.setupStep || 1;
+    document.querySelectorAll('#step2 [data-step]').forEach(e => e.classList.toggle('hidden', +e.dataset.step !== cur));
+    $('stepNav').setAttribute('aria-label', t.stepOf(cur, STEPS));
+    document.querySelectorAll('#stepper [data-go]').forEach(b => {
+      const k = +b.dataset.go; b.disabled = k > cur; b.classList.toggle('done', k < cur);
+      if (k === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    $('stepBack').classList.toggle('hidden', cur === 1); $('stepNext').classList.toggle('hidden', cur === STEPS); $('create').classList.toggle('hidden', cur !== STEPS);
+    $('stepNext').disabled = !stepOk(cur);
   }
   // automatic (extension marks the songs, host can play) or manual (host marks; can play if they know every song)
   const mode = () => S.cfg.mode || (EXT.on ? 'auto' : 'manual');
@@ -233,7 +246,7 @@
   let est = null, estKey = '', estT = null;
   function drawPrizes() {
     const c = S.cfg, list = $('prizeList');
-    const key = JSON.stringify([c.fmt, c.freeCenter, c.maxPlayers, S.playlist && S.playlist.tracks.length, c.prizes.map(p => p.pat)]);
+    const key = JSON.stringify([c.fmt, c.maxPlayers, S.playlist && S.playlist.tracks.length, c.prizes.map(p => p.pat)]);
     if (key !== estKey) { estKey = key; est = null; clearTimeout(estT); estT = setTimeout(runEstimate, 250); }
     const n = c.prizes.length;
     list.innerHTML = c.prizes.map((p, k) => {
@@ -245,7 +258,7 @@
       return `<div class="pz" role="button" tabindex="0" data-k="${k}" aria-label="${esc(t.prizeN(k + 1) + ': ' + prizeTitle(k))}">
         <span class="num">${k + 1}</span>
         <span class="mv">${k > 0 ? `<button type="button" data-up="${k}" title="${esc(t.moveUp)}" aria-label="${esc(t.moveUp)}">↑</button>` : ''}${k < n - 1 ? `<button type="button" data-down="${k}" title="${esc(t.moveDown)}" aria-label="${esc(t.moveDown)}">↓</button>` : ''}</span>
-        ${PATUI.html(c.fmt, p.pat, { free: c.freeCenter && c.fmt === 'us', label: prizeTitle(k) })}
+        ${PATUI.html(c.fmt, p.pat, { label: prizeTitle(k) })}
         <b>${esc(prizeTitle(k))}</b>
         <span class="est">${e && e.median ? esc(t.aroundSong(e.median)) : est ? '' : esc(t.checking)}</span>
         ${warns.map(w => `<span class="w">${icon('triangle-exclamation-point')} ${esc(w)}</span>`).join('')}
@@ -257,21 +270,8 @@
     const n = S.playlist.tracks.length, F = MB.FORMATS[c.fmt];
     if (n < F.songs + 2) return;
     const k = estKey;
-    const r = MB.simulate(c.fmt, n, Math.max(2, Math.min(+c.maxPlayers || 30, 30)), c.prizes, { runs: 150, freeCenter: c.freeCenter });
+    const r = MB.simulate(c.fmt, n, Math.max(2, Math.min(+c.maxPlayers || 30, 30)), c.prizes, { runs: 150 });
     if (k === estKey) { est = r; drawPrizes(); }
-  }
-  // move prizes when the card type changes: same shape when it exists, otherwise dropped
-  function convertPrizes(prizes, from, to) {
-    const out = [];
-    for (const p of prizes) {
-      if (p.preset && p.preset !== 'custom') { const hit = MB.presetById(to, p.preset); if (hit) out.push({ ...p, pat: hit.pat }); continue; }
-      if (p.pat.kind === 'masks') {
-        const max = MB.GRID[to].rows * MB.GRID[to].cols;
-        const masks = p.pat.masks.map(m => m.filter(i => i < max)).filter(m => m.length);
-        if (masks.length) out.push({ ...p, pat: { kind: 'masks', masks } });
-      }
-    }
-    return out.length ? out : MB.defaultPrizes(to);
   }
 
   // ---- the prize editor (bottom sheet) ----
@@ -288,29 +288,26 @@
   function closeSheet() { $('sheet').classList.remove('on'); $('sheet').setAttribute('aria-hidden', 'true'); edK = -1; ed = null; }
   const edName = () => ed.name || I18N.prizeTitle(t, S.cfg.fmt, ed);
   function drawSheet() {
-    const c = S.cfg, fmt = c.fmt, free = c.freeCenter && fmt === 'us';
-    $('shPic').innerHTML = PATUI.html(fmt, ed.pat, { free });
+    const fmt = S.cfg.fmt;
+    $('shPic').innerHTML = PATUI.html(fmt, ed.pat);
     $('shClose').setAttribute('aria-label', t.cancel); $('shClose').title = t.cancel;
     $('shName').value = edName();
     $('tabGal').setAttribute('aria-selected', tab === 'gal'); $('tabDraw').setAttribute('aria-selected', tab === 'draw');
     $('gal').classList.toggle('hidden', tab !== 'gal'); $('draw').classList.toggle('hidden', tab !== 'draw');
-    $('gal').innerHTML = MB.PRESETS[fmt].map(p => `<button type="button" data-preset="${p.id}" aria-pressed="${ed.preset === p.id}">${ed.preset === p.id ? '<span class="tick">✓</span>' : ''}${PATUI.html(fmt, p.pat, { free })}<b>${esc(t.presets[fmt][p.id])}</b><small>${esc((fmt === 'us' && p.id === 'line' ? t.presetHints.lineAny : t.presetHints[p.id]) || '')}</small></button>`).join('');
+    $('gal').innerHTML = MB.PRESETS[fmt].map(p => `<button type="button" data-preset="${p.id}" aria-pressed="${ed.preset === p.id}">${ed.preset === p.id ? '<span class="tick">✓</span>' : ''}${PATUI.html(fmt, p.pat)}<b>${esc(t.presets[fmt][p.id])}</b><small>${esc((fmt === 'us' && p.id === 'line' ? t.presetHints.lineAny : t.presetHints[p.id]) || '')}</small></button>`).join('');
     const sel = $('gal').querySelector('[aria-pressed=true]'); if (sel && tab === 'gal') setTimeout(() => sel.scrollIntoView({ block: 'nearest' }), 30);
     // drawing grid: the current shape (first position of a preset, so it can be edited)
     const on = new Set(ed.preset === 'custom' ? ed.pat.masks[0] : PATUI.frames(fmt, ed.pat)[0]);
     const G = MB.GRID[fmt];
-    $('drawHint').textContent = fmt === 'es' ? t.drawHint + ' ' + t.drawHintEs : t.drawHint;
-    $('drawGrid').className = 'drawgrid ' + fmt;
-    $('drawGrid').innerHTML = Array.from({ length: G.rows * G.cols }, (_, i) => free && i === MB.FREE_CELL
-      ? `<button type="button" class="free" disabled aria-label="free">★</button>`
-      : `<button type="button" data-cell="${i}" aria-pressed="${on.has(i)}" aria-label="${Math.floor(i / G.cols) + 1}·${i % G.cols + 1}"></button>`).join('');
+    $('drawHint').textContent = t.drawHint;
+    $('drawGrid').innerHTML = Array.from({ length: G.rows * G.cols }, (_, i) => `<button type="button" data-cell="${i}" aria-pressed="${on.has(i)}" aria-label="${Math.floor(i / G.cols) + 1}·${i % G.cols + 1}"></button>`).join('');
   }
   // drawing: cells pressed in the grid become the shape
   function setDrawn(cells) {
     const list = [...cells].sort((a, b) => a - b);
     ed.preset = 'custom'; ed.pat = { kind: 'masks', masks: [list] };
     if (!ed.nameEdited) delete ed.name;
-    $('shPic').innerHTML = PATUI.html(S.cfg.fmt, ed.pat, { free: S.cfg.freeCenter && S.cfg.fmt === 'us' });
+    $('shPic').innerHTML = PATUI.html(S.cfg.fmt, ed.pat);
     if (!ed.nameEdited) $('shName').value = edName();
     [...$('gal').children].forEach(b => b.setAttribute('aria-pressed', 'false'));
   }
@@ -344,7 +341,7 @@
   };
   $('shName').oninput = e => { const v = e.target.value.trim(); if (v && v !== I18N.prizeTitle(t, S.cfg.fmt, { preset: ed.preset })) { ed.name = v; ed.nameEdited = true; } else { delete ed.name; ed.nameEdited = false; } };
   $('shDone').onclick = () => {
-    if (ed.pat.kind === 'masks' && !ed.pat.masks.some(m => m.length)) { toast(() => t.drawHint, 3000, 'pencil'); return; }
+    if (ed.pat.kind === 'masks' && !ed.pat.masks.some(m => m.length)) { toast(t.drawHint, 3000, 'pencil'); return; }
     const p = { preset: ed.preset, pat: ed.pat }; if (ed.name) p.name = ed.name;
     if (edK < S.cfg.prizes.length) S.cfg.prizes[edK] = p; else S.cfg.prizes.push(p);
     save(); closeSheet(); drawSetup();
@@ -366,7 +363,6 @@
     S.msgs = { wait: rd('msgWait'), win: rd('msgWin'), lose: rd('msgLose') };
     ['wait', 'win', 'lose'].forEach(k => { if (!S.msgs[k].length) S.msgs[k] = [...t.defaults[k]]; });
   }
-  // the error keeps its text as a function, so its toast can follow a language change
   const fail = f => Object.assign(new Error(f()), { text: f });
   async function importPlaylist() {
     const url = $('plUrl').value.trim(); if (!url) return;
@@ -388,7 +384,7 @@
         STATS.track('import', { provider: d.provider || 'unknown', ok: false, error: d.error || 'failed' });
         throw fail(() => d.error === 'unsupported' ? t.errUnsupported : d.error === 'empty' ? t.errEmpty(prov()) : t.errFailed(prov()));
       }
-      S.playlist = { title: d.title, provider: d.provider, tracks: d.tracks, note: d.note, url };
+      S.playlist = { title: d.title, provider: d.provider, tracks: d.tracks, note: d.note, url: d.url || url };
       scrollTo(0, 0);
       STATS.track('import', { provider: d.provider, ok: true, songs: d.tracks.length });
       save(); drawSetup();
@@ -399,15 +395,15 @@
   // ---------------- game ----------------
   let net = null, peers = {}; // connection id -> device id
   function createGame() {
-    readMsgs();
+    readMsgs(); $('thanks').classList.add('hidden');
     const c = S.cfg, code = MB.roomCode();
     const max = Math.max(1, Math.min(MB.MAX_PLAYERS, +c.maxPlayers || 30));
     S = { ...S, phase: 'game', mode: mode(), code, seed: code + Date.now(), started: Date.now(),
-      cards: MB.makeCards(S.playlist.tracks.length, max, c.fmt, code + Date.now(), { freeCenter: c.fmt === 'us' && c.freeCenter }),
+      cards: MB.makeCards(S.playlist.tracks.length, max, c.fmt, code + Date.now()),
       players: {}, played: [], awarded: {}, claims: [] };
     save(); startGame();
     STATS.track('game_created', { provider: (S.playlist && S.playlist.provider) || 'unknown', songs: S.playlist.tracks.length, fmt: c.fmt,
-      prizes: c.prizes.map(p => p.preset || 'custom').join('+'), nPrizes: c.prizes.length, freeCenter: !!c.freeCenter, clip: +c.clip || 0, maxPlayers: max,
+      prizes: c.prizes.map(p => p.preset || 'custom').join('+'), nPrizes: c.prizes.length, clip: +c.clip || 0, maxPlayers: max,
       photos: photos.length, mode: S.mode, ext: EXT.on, extVersion: EXT.version || '' });
   }
   const enabledPrizes = () => S.cfg.prizes.map((_, k) => k);
@@ -419,12 +415,15 @@
   const prizeLabel = k => prizeTitle(k);
   function cardForPlayer(dev) {
     const p = S.players[dev]; const cells = S.cards[p.card];
-    return { no: p.card + 1, fmt: S.cfg.fmt, cells: cells.map(s => s === MB.FREE ? 'free' : s < 0 ? null : [S.playlist.tracks[s].title, S.playlist.tracks[s].artist]) };
+    return { no: p.card + 1, fmt: S.cfg.fmt, cells: cells.map(s => [S.playlist.tracks[s].title, S.playlist.tracks[s].artist]) };
   }
+  // the game's name (optional, set in setup): over the join card, on every phone and in the tab title
+  const gameName = () => String(S.cfg.gameName || '').trim().slice(0, 40);
+  function drawTitle(on) { const n = on ? gameName() : ''; $('gameTitle').textContent = n; $('gameTitle').classList.toggle('hidden', !n); document.title = (n ? n + ' · ' : '') + 'Meca Bingo · Host'; }
   function publicState() {
     const cur = currentPrize();
     const prizes = S.cfg.prizes.map((p, k) => ({ name: prizeTitle(k), pat: p.pat }));
-    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, free: S.cfg.fmt === 'us' && !!S.cfg.freeCenter, winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null };
+    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, name: gameName(), winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null };
   }
   function onMessage(cid, m, reply) {
     if (!m || !m.t) return;
@@ -439,7 +438,7 @@
         STATS.track('player_joined', { players: Object.keys(S.players).length });
       } else if (m.name) p.name = String(m.name).slice(0, 24);
       peers[cid] = m.dev; save();
-      reply({ ...publicState(), t: 'welcome', code: S.code, card: cardForPlayer(m.dev), rules: { vertical: MB.needsRealLayout(S.cfg.fmt, S.cfg.prizes) } });
+      reply({ ...publicState(), t: 'welcome', code: S.code, card: cardForPlayer(m.dev) });
       drawGame();
     } else if (m.t === 'claim') {
       const dev = peers[cid] || m.dev; const p = S.players[dev]; if (!p) return;
@@ -462,22 +461,26 @@
   }
   function startGame() {
     lastHeard = null; EXT.signedOut = null;   // so a new game still signed out gets its toast at the first poll
-    $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); scrollTo(0, 0); document.body.classList.add('ingame');
+    $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); scrollTo(0, 0); document.body.classList.add('ingame'); drawTitle(true);
     const url = new URL('play.html', location.href).href.replace(/\?.*$/, '') + '?r=' + S.code + (new URLSearchParams(location.search).get('net') === 'local' ? '&net=local' : '') + (NET.debug ? '&debug=1' : '');
+    lyricsSong();
     $('codeBig').textContent = S.code; $('joinUrl').textContent = url.replace(/^https?:\/\//, '').replace(/\?.*/, '') + ' · ' + S.code; $('joinUrl').href = url;
     try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { $('qr').textContent = url; }
     if (net) net.close();
-    netDown = false;
+    netDown = false; roomLoading(true);
     net = NET.hostRoom(S.code, { onMessage, onStatus: (s, e) => {
+      if (s === 'open' || s === 'error') roomLoading(false);
       if (s === 'open' && netDown) { netDown = false; drawBanner(); }
       // a player's browser or network blocks the connection; a stuck player re-reports every ~17 s
-      if (s === 'blocked' && Date.now() - blockedAt > 30000) { blockedAt = Date.now(); toast(() => t.playerBlocked, 8000, 'triangle-exclamation-point'); }
+      if (s === 'blocked' && Date.now() - blockedAt > 30000) { blockedAt = Date.now(); toast(t.playerBlocked, 8000, 'triangle-exclamation-point'); }
       if (s === 'error' && e !== 'peer-unavailable') { console.warn('net', e); if (NET_DOWN.includes(e)) { netDown = true; drawBanner(); } }
     } });
     shuffleSnap(); drawGame(); drawExt(); syncExt();
   }
   // the room's connection: the peer reports an error (net.js retries by itself) or the browser goes offline
   const NET_DOWN = ['network', 'server-error', 'socket-error', 'browser-incompatible'];
+  // the karaoke loader while the room waits for the signalling server (CSS fades it in late, so a quick open never shows it)
+  const roomLoading = on => $('roomLoading').classList.toggle('hidden', !on);
   let netDown = false, offline = !navigator.onLine, blockedAt = -Infinity;
   addEventListener('offline', () => { offline = true; drawBanner(); });
   addEventListener('online', () => { offline = false; drawBanner(); });
@@ -486,7 +489,8 @@
     if (S.phase !== 'game') return;
     const auto = S.mode === 'auto', mb = $('modeBanner');
     const warn = netDown || offline ? t.roomOffline : !auto ? '' : !EXT.on ? t.autoNoExt : EXT.lost ? t.extNoAnswer
-      : EXT.signedOut ? t.signInPlayer(t.providers[EXT.signedOut] || EXT.signedOut) : EXT.player === false && !startShown() ? t.noPlayer : '';
+      : EXT.signedOut ? t.signInPlayer(t.providers[EXT.signedOut] || EXT.signedOut) : EXT.needPlay && EXT.player ? t.pressPlay(playerName()) : EXT.player === false && S.musicStarted ? t.playerClosed(playerName())
+      : EXT.player === false && !startShown() ? t.noPlayer : '';
     mb.className = 'modebanner ' + (warn ? 'warn' : auto ? 'auto' : 'manual');
     mb.innerHTML = warn ? icon('triangle-exclamation-point') + ' ' + esc(warn) : auto ? icon('headphones') + ' ' + esc(t.autoBanner) : icon('hand') + ' ' + esc(t.manualBanner);
   }
@@ -499,7 +503,7 @@
     $('pCount').textContent = `${names.length}/${S.cards.length}`;
     $('chips').innerHTML = names.length ? names.map(p => `<span class="pill">${esc(p.name)} · #${p.card + 1}</span>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
     const cur = currentPrize();
-    $('prizeNow').innerHTML = cur !== null ? `${esc(t.playingFor)} <b>${esc(prizeLabel(cur))}</b>${PATUI.html(S.cfg.fmt, S.cfg.prizes[cur].pat, { free: S.cfg.fmt === 'us' && S.cfg.freeCenter })}` : `${icon('party-popper')} ${esc(t.allPrizesDone)}`;
+    $('prizeNow').innerHTML = cur !== null ? `${esc(t.playingFor)} <b>${esc(prizeLabel(cur))}</b>${PATUI.html(S.cfg.fmt, S.cfg.prizes[cur].pat)}` : `${icon('party-popper')} ${esc(t.allPrizesDone)}`;
     drawBanner();
     $('nowLbl').textContent = t.played(`${P.length} / ${N}`);
     $('nowTitle').innerHTML = P.length ? `${icon('eighth-notes')} ${esc(t.songN(P.length))}` : esc(t.waitingFirst);
@@ -518,29 +522,38 @@
     $('claims').innerHTML = S.claims.length ? S.claims.slice(0, 12).map(c => `<div class="claim"><span>${esc(c.name)} · #${c.card} · ${esc(prizeLabel(c.prize))}</span><span class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✗'}</span></div>`).join('') : esc(t.noClaims);
     if (P.length !== lastSongCount) { lastSongCount = P.length; net && net.broadcast(publicState()); }
   }
-  function markSong(i) {
+  // byExt: the extension marked it (the lyrics already follow its own name for the song)
+  function markSong(i, byExt) {
     const k = S.played.indexOf(i);
-    if (k >= 0) S.played.splice(k, 1); else { S.played.push(i); shuffleSnap(); showMoment(); startClip(); q = ''; $('q').value = ''; }
+    if (k >= 0) { S.played.splice(k, 1); if (k === S.played.length) lyricsSong(); }
+    else { S.played.push(i); shuffleSnap(); showMoment(); startClip(); q = ''; $('q').value = ''; if (!byExt) lyricsSong(); }
     save(); drawGame();
   }
+  // the lyrics are for the last song marked (or the one the extension hears: see heard)
+  function lyricsSong() { const tr = S.playlist && S.playlist.tracks[S.played[S.played.length - 1]]; LYRICS.song(tr && tr.title, tr && tr.artist); }
   // clip timer: reminds the host when it is time to change song
-  let tId = null, tEnd = null; // tEnd: the "Time!" text shown ('up' / 'paused'), redrawn on a language change
-  function drawTimerEnd() { $('timer').innerHTML = tEnd === 'paused' ? icon('pause') + ' ' + t.timeUpPaused(icon('skip-forward')) : icon('skip-forward') + ' ' + esc(t.timeUp); }
+  let tId = null, clipLeft = 0, clipHeard = false;   // clipLeft outside the tick so a pause holds it; clipHeard: the extension saw this song play
+  function drawTimerEnd(paused) { $('timer').innerHTML = paused ? icon('pause') + ' ' + t.timeUpPaused(icon('skip-forward')) : icon('skip-forward') + ' ' + esc(t.timeUp); }
   function startClip() {
-    clearInterval(tId); tEnd = null; const secs = +S.cfg.clip; const el = $('timer'); el.className = 'timer'; el.textContent = '';
-    if (!secs) return; let left = secs; el.innerHTML = icon('timer') + ' ' + left;
-    tId = setInterval(() => { left--; el.innerHTML = icon('timer') + ' ' + left; if (left <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { tEnd = 'up'; drawTimerEnd(); toast(() => t.timeUp, undefined, 'timer'); }
-      else if (S.cfg.gap !== 'pause') { tEnd = 'up'; drawTimerEnd(); extControl('next', 5000); }
-      else { tEnd = 'paused'; drawTimerEnd(); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
+    clearInterval(tId); const secs = +S.cfg.clip; const el = $('timer'); el.className = 'timer'; el.textContent = '';
+    if (!secs) return; clipLeft = secs; clipHeard = false;
+    el.innerHTML = `${icon('timer')} <span class="tl">${clipLeft}</span><button type="button" class="toff" title="${esc(t.timerOff)}" aria-label="${esc(t.timerOff)}">${icon('timer-off')}</button>`;
+    const tl = el.querySelector('.tl'); el.querySelector('.toff').onclick = () => { clearInterval(tId); el.textContent = ''; };   // this song only: the next startClip() counts again
+    tId = setInterval(() => { if (EXT.playing) clipHeard = true; else if (EXT.on && clipHeard) return;   // a real pause holds the clip; music the extension can't see (TV, no player tab) still counts
+      clipLeft--; tl.textContent = clipLeft; if (clipLeft <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(t.timeUp, undefined, 'timer'); }
+      else if (S.cfg.gap !== 'pause') { drawTimerEnd(); LYRICS.close(); extControl('next', 5000); }
+      else { drawTimerEnd(true); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
   }
-  // START: Amazon before the music started, or any supported player whose tab is not open (older extensions can't open one)
+  // START: before the music started in this game, or when the player tab is gone (Amazon always; the others only with extensions that can open them)
+  // its label once the music started in this game: the tab was closed, START opens it again and the game goes on
   function startShown() {
     const pl = S.playlist, amazon = pl && pl.provider === 'amazon' && pl.url;
     return !!(amazon ? !S.musicStarted || EXT.player === false
-      : pl && pl.url && EXT.open && EXT.player === false && ['spotify', 'deezer', 'youtube', 'apple'].includes(pl.provider));
+      : pl && pl.url && EXT.open && (!S.musicStarted || EXT.player === false) && ['spotify', 'deezer', 'youtube', 'apple'].includes(pl.provider));
   }
   function drawExt() {
     const pill = $('extPill'); if (pill) { pill.classList.toggle('hidden', !EXT.on); pill.title = 'Meca Bingo Sync ' + (EXT.version || ''); }
+    $('rateExt').classList.toggle('hidden', !(EXT.on && extStore));   // rating needs it installed
     const bar = $('ctlbar'); if (!bar) return;
     const inGame = S.phase === 'game';
     bar.classList.toggle('hidden', !(EXT.on && inGame));
@@ -548,7 +561,7 @@
     const pre = startShown();
     bar.classList.toggle('pre', pre); drawBanner();
     const tg = $('ctlToggle');
-    if (pre) { tg.innerHTML = icon('play') + ' ' + esc(t.startMusic); tg.removeAttribute('aria-label'); tg.removeAttribute('title'); tg.classList.add('start'); tg.classList.remove('playing'); }
+    if (pre) { tg.innerHTML = icon('play') + ' ' + esc(S.musicStarted ? t.reopenPlaylist : t.startMusic); tg.removeAttribute('aria-label'); tg.removeAttribute('title'); tg.classList.add('start'); tg.classList.remove('playing'); }
     else { tg.innerHTML = icon(EXT.playing ? 'pause' : 'play'); tg.title = EXT.playing ? t.ctlPause : t.ctlPlay; tg.setAttribute('aria-label', tg.title); tg.classList.remove('start'); tg.classList.toggle('playing', EXT.playing); }
   }
   let starting = false;   // a START request is in flight
@@ -556,19 +569,20 @@
     if (action === 'toggle' && $('ctlToggle').classList.contains('start')) {
       if (starting) return; starting = true;
       if (S.playlist.provider === 'amazon') {
-        S.musicStarted = true; save(); drawExt(); toast(() => t.startingMusic, undefined, 'play');
+        S.musicStarted = true; save(); drawExt(); toast(t.startingMusic, undefined, 'play');
         const r = await extCall('start', { url: S.playlist.url });
         if (r.ok) EXT.player = true; else { S.musicStarted = false; save(); extToast(r, 'start'); }
       } else {
         const r = await extCall('open', { url: openUrl(S.playlist) }, 45000);
-        if (r.ok) EXT.player = true; else extToast(r, 'open');
+        // the player tab is open but these players only take our controls once a song has played there
+        if (r.ok) { EXT.player = true; EXT.needPlay = true; S.musicStarted = true; save(); toast(t.pressPlay(playerName()), 12000, 'play'); } else extToast(r, 'open');
       }
       starting = false; drawExt(); return;
     }
     const was = EXT.playing;
     if (action === 'toggle') { EXT.playing = !EXT.playing; drawExt(); }
     const r = await extControl(action, 8000);
-    if (!r.ok) { EXT.playing = was; drawExt(); if (EXT.signedOut) signInToast(); else extToast(r, 'control'); }
+    if (!r.ok) { EXT.playing = was; drawExt(); if (EXT.signedOut) signInToast(); else if (EXT.needPlay) toast(t.pressPlay(playerName()), 8000, 'play'); else extToast(r, 'control'); }
   }
   // Photo moment: after each new song the photo and its message take the whole screen for a few seconds
   let mT = null, mN = 0;
@@ -578,6 +592,7 @@
     if (!secs || !photos.length || $('stage').classList.contains('on')) return;
     clearTimeout(mT); m.classList.remove('out');
     $('mImg').src = $('snapImg').src; $('mCap').textContent = $('snapCap').textContent;
+    const n = gameName(); $('mGame').textContent = n; $('mGame').classList.toggle('hidden', !n);
     mN = S.played.length; drawMoment();
     m.style.setProperty('--msecs', secs + 's');
     m.classList.remove('on'); void m.offsetWidth; m.classList.add('on');
@@ -593,8 +608,7 @@
     $('stWho').textContent = `${p.name} · #${p.card + 1} · ${prizeLabel(prize)}`; $('stage').querySelector('.stamp').textContent = ok ? t.valid : t.nope;
     const M = new Set(marks), W = new Set(wrong), L = new Set(lines.flat()), c = $('stCard');
     c.className = `scard ${fmt}${L.size ? ' pat' : ''}`;
-    c.innerHTML = cells.map((s, i) => s === 'free' ? `<div class="sc free${L.has(i) ? ' in' : ''}">★</div>` : s === null ? '<div class="sc gap"></div>'
-      : `<div class="sc${M.has(i) ? ' on' : ''}${L.has(i) ? ' in' : ''}${W.has(i) ? ' wrong' : ''}"><span class="tt">${esc(short(s))}</span></div>`).join('');
+    c.innerHTML = cells.map((s, i) => `<div class="sc${M.has(i) ? ' on' : ''}${L.has(i) ? ' in' : ''}${W.has(i) ? ' wrong' : ''}"><span class="tt">${esc(short(s))}</span></div>`).join('');
     fitStage();
   }
   // whole words only: a title that doesn't fit gets smaller (down to .8em, never under 9px), then "…"
@@ -608,7 +622,8 @@
   function showStage(ok, p, prize, r, marks) {
     hideMoment(); const st = $('stage'); clearTimeout(stT);
     st.className = 'stage on ' + (ok ? 'win' : 'lose');
-    const cells = S.cards[p.card].map(s => s === MB.FREE ? 'free' : s < 0 ? null : S.playlist.tracks[s].title);
+    const n = gameName(); $('stGame').textContent = n; $('stGame').classList.toggle('hidden', !n);
+    const cells = S.cards[p.card].map(s => S.playlist.tracks[s].title);
     stD = { ok, p, prize, fmt: S.cfg.fmt, cells, marks, wrong: r.wrong || [], lines: r.lines || [] }; drawStage();
     st.querySelector('img').src = rndPhoto();
     st.querySelector('.big p').textContent = ok ? pick(S.msgs.win) : pick(S.msgs.lose);
@@ -620,40 +635,44 @@
   // ---------------- events ----------------
   addEventListener('skinchange', () => { if (S.phase === 'game' && net) net.broadcast(publicState()); });
   addEventListener('eventchange', () => { drawEvents(); if (S.phase === 'game' && net) net.broadcast(publicState()); });
+  // setup only: the picker is hidden during a game (app.css), so a game keeps the language it was created in
   function setLang(l) {
     const old = I18N.get(lang); lang = l; store.set('meca-lang', lang);
     // switch the default messages too, unless the host already edited them
-    if (S.phase === 'setup') { readMsgs(); ['wait', 'win', 'lose'].forEach(k => { if (S.msgs[k].join('\n') === old.defaults[k].join('\n')) S.msgs[k] = [...I18N.get(lang).defaults[k]]; }); }
-    texts(); S.phase === 'setup' ? drawSetup() : drawGame(); drawExt(); save();
-    // overlays open now were filled in the old language
-    FX.retoast(); if (tEnd) drawTimerEnd();
-    if ($('stage').classList.contains('on')) drawStage(); if ($('moment').classList.contains('on')) drawMoment(); if ($('sheet').classList.contains('on')) drawSheet();
-    if (S.phase === 'game' && net) net.broadcast(publicState());
+    readMsgs(); ['wait', 'win', 'lose'].forEach(k => { if (S.msgs[k].join('\n') === old.defaults[k].join('\n')) S.msgs[k] = [...I18N.get(lang).defaults[k]]; });
+    texts(); drawSetup(); drawExt(); save();
   }
   $('fs').onclick = toggleFullscreen;
   $('useList').onclick = () => { const tr = MB.parsePasted($('paste').value); if (!tr.length) return; S.playlist = { title: t.myList, provider: 'pasted', tracks: tr }; save(); drawSetup(); };
-  $('fmt').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.v === S.cfg.fmt) return; S.cfg.prizes = convertPrizes(S.cfg.prizes, S.cfg.fmt, b.dataset.v); S.cfg.fmt = b.dataset.v; save(); drawSetup(); };
   $('modePick').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; S.cfg.mode = b.dataset.mode; save(); drawMode(); };
   $('helpBtn').onclick = showHelp; $('helpOk').onclick = () => $('help').classList.remove('on');
   $('help').onclick = e => { if (e.target === $('help')) $('help').classList.remove('on'); };
-  $('freeCenter').onchange = e => { S.cfg.freeCenter = e.target.checked; save(); drawSetup(); };
-  $('plChange').onclick = () => { S.playlist = null; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
+  $('plChange').onclick = () => { S.playlist = null; S.setupStep = 1; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
   $('plForm').onsubmit = e => { e.preventDefault(); importPlaylist(); };
   $('maxPlayers').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 30) { S.cfg.maxPlayers = v; save(); drawSetup(); } };
-  $('maxPlayers').onchange = e => { S.cfg.maxPlayers = Math.max(1, Math.min(30, +e.target.value || 30)); e.target.value = S.cfg.maxPlayers; save(); drawSetup(); };
+  $('maxPlayers').onchange = e => { S.cfg.maxPlayers = Math.max(1, Math.min(30, +e.target.value || 30)); e.target.value = S.cfg.maxPlayers; save(); drawSetup(); if (!songsOk) goStep(1); };   // too many players for the songs: back to the check
+  $('gameName').oninput = e => { S.cfg.gameName = e.target.value.slice(0, 40); save(); };
+  $('gameName').onchange = e => { e.target.value = S.cfg.gameName = e.target.value.trim().slice(0, 40); save(); };
   ['msgWait', 'msgWin', 'msgLose'].forEach(id => $(id).onchange = () => { readMsgs(); save(); });
   $('photoIn').onchange = async e => { for (const f of e.target.files) { const d = await shrink(f); if (d) await addPhoto(d); } e.target.value = ''; drawThumbs(); drawReel(); };
   $('clearPhotos').onclick = clearPhotos;
   $('create').onclick = createGame;
+  $('stepBack').onclick = () => goStep(S.setupStep - 1); $('stepNext').onclick = () => goStep(S.setupStep + 1);
+  $('stepper').onclick = e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) goStep(+b.dataset.go); };
   const openLog = () => { $('lock').classList.add('hidden'); $('logBody').classList.remove('hidden'); };
   $('unlock').onclick = () => S.mode === 'auto' && EXT.on ? ask(t.showLog, t.autoUnlock, openLog) : openLog();
   $('relock').onclick = () => { $('lock').classList.remove('hidden'); $('logBody').classList.add('hidden'); q = ''; $('q').value = ''; drawGame(); };
   $('q').oninput = e => { q = e.target.value; drawGame(); };
   let relockT = null;
   $('todo').onclick = $('done').onclick = e => { const r = e.target.closest('[data-s]'); if (!r) return; markSong(+r.dataset.s); clearTimeout(relockT); relockT = setTimeout(() => $('relock').click(), 4000); };
-  $('undo').onclick = () => { S.played.pop(); save(); drawGame(); };
+  $('undo').onclick = () => { S.played.pop(); lyricsSong(); save(); drawGame(); };
   $('snap').onclick = shuffleSnap;
-  document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => ctl(b.dataset.ctl));
+  document.querySelectorAll('[data-ctl]').forEach(b => {
+    b.onclick = () => { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');   // restart the ring on fast taps
+      if (b.dataset.ctl !== 'toggle') LYRICS.close(true);   // another song: its lyrics would give it away
+      ctl(b.dataset.ctl); };
+    b.onanimationend = () => b.classList.remove('tap');
+  });
   $('stage').onclick = () => $('stage').classList.remove('on');
   $('moment').onclick = hideMoment;
   // leaving keeps the saved game (reopening host.html resumes it), but players drop until then
@@ -661,15 +680,22 @@
   $('endBtn').onclick = () => ask(t.endGame, t.endConfirm, () => {
     STATS.track('game_ended', { songs: S.played.length, players: Object.keys(S.players || {}).length, minutes: Math.round((Date.now() - (S.started || Date.now())) / 60000),
       prizesWon: Object.keys(S.awarded || {}).length, mode: S.mode || 'manual', claims: (S.claims || []).length, ext: EXT.on, provider: (S.playlist && S.playlist.provider) || 'unknown', fmt: S.cfg.fmt });
-    net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500);
-    S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save();
-    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawSetup(); drawExt();
+    net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500); roomLoading(false);
+    S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save(); LYRICS.song(null);
+    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(4); drawExt();
+    $('thanks').classList.remove('hidden');
   });
+  $('rateExt').href = extStoreUrl;
+  $('shareApp').onclick = () => {
+    const url = `https://mecabingo.es/${lang}/`;
+    if (navigator.share) navigator.share({ title: 'Meca Bingo', url }).catch(() => {});   // AbortError: the host closed the sheet
+    else navigator.clipboard?.writeText(url).then(() => toast(t.shareCopied), () => {});
+  };
 
   if (window.Events) Events.restore();
   texts(); loadPhotos();
   if (S.phase === 'game' && S.code) startGame(); else {
-    S.phase = 'setup'; drawSetup();
+    S.phase = 'setup'; drawSetup(); goStep(S.setupStep);
     // link pasted on the landing page: /host.html?playlist=…
     const fromLanding = new URLSearchParams(location.search).get('playlist');
     if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; S.playlist = null; drawSetup(); importPlaylist(); }

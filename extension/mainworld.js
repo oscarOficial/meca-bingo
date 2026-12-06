@@ -4,14 +4,28 @@
   const H = {};
   try {
     const orig = MediaSession.prototype.setActionHandler;
-    MediaSession.prototype.setActionHandler = function (action, handler) { H[action] = handler; return orig.call(this, action, handler); };
+    MediaSession.prototype.setActionHandler = function (action, handler) {
+      // with this handler Chrome opens the player in a floating window (cover art and song) as soon as the host tab is in front
+      if (action === 'enterpictureinpicture') return;
+      H[action] = handler; return orig.call(this, action, handler);
+    };
   } catch (e) {}
   // Track every audio/video element, even ones never added to the page.
   const root = document.documentElement;
   // mbPlaying: '1' an unmuted one plays, '0' they are all paused, '' none is unmuted (muted Canvas/artwork videos are not the music)
   const mark = () => { let seen = false, any = false; for (const m of media) if (!m.muted) { seen = true; if (!m.paused && !m.ended) any = true; } root.dataset.mbPlaying = any ? '1' : seen ? '0' : ''; };
   const media = new Set();
-  const watch = m => { if (media.has(m)) return; media.add(m); ['play', 'playing', 'pause', 'ended', 'emptied', 'volumechange'].forEach(ev => m.addEventListener(ev, mark)); };
+  // where the music is, for the lyrics on the host (provider.js reads it): the unmuted element playing, or the last one that played
+  let cur = null;
+  const where = e => {
+    const m = e.target; if (!m.muted && !m.paused && !m.ended) cur = m; if (m !== cur) return;
+    const d = root.dataset; d.mbPos = m.currentTime.toFixed(2); d.mbDur = isFinite(m.duration) ? Math.round(m.duration) : ''; d.mbPaused = m.paused || m.ended ? '1' : '0'; d.mbAt = Date.now();
+  };
+  const watch = m => {
+    if (media.has(m)) return; media.add(m);
+    ['play', 'playing', 'pause', 'ended', 'emptied', 'volumechange'].forEach(ev => m.addEventListener(ev, mark));
+    ['play', 'pause', 'seeked', 'timeupdate', 'loadedmetadata', 'ended'].forEach(ev => m.addEventListener(ev, where));
+  };
   try {
     const origPlay = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {

@@ -1,6 +1,6 @@
 // GET /api/playlist?url=<public playlist link>  (called from src/worker.js)
 // Reads a PUBLIC playlist from a music provider (no login needed) and returns
-// { provider, title, tracks: [{ title, artist }] }.
+// { provider, title, tracks: [{ title, artist }], url? } (url: the canonical playlist page, when share links use another host).
 // Every provider is "best effort": they can change their pages at any time.
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36';
@@ -63,7 +63,8 @@ async function spotify(link) {
     provider: 'spotify',
     title: (ent && (ent.name || ent.title)) || 'Spotify playlist',
     tracks: list.map(t => ({ title: t.title, artist: t.subtitle })),
-    note: list.length >= 100 ? 'spotify100' : undefined
+    note: list.length >= 100 ? 'spotify100' : undefined,
+    url: `https://open.spotify.com/playlist/${m[1]}`
   };
 }
 function findKey(o, key, depth = 0) {
@@ -94,12 +95,13 @@ async function deezer(link) {
     tracks = tracks.concat((page.data || []).map(t => ({ title: t.title, artist: t.artist && t.artist.name })));
     next = page.next;
   }
-  return { provider: 'deezer', title: info.title, tracks };
+  return { provider: 'deezer', title: info.title, tracks, url: `https://www.deezer.com/playlist/${id}` };
 }
 
 // ---------- Apple Music: public page has structured data ----------
 async function apple(link) {
-  const html = await get(link.toString());
+  const url = `https://music.apple.com${link.pathname}`;
+  const html = await get(url);
   let title = 'Apple Music playlist';
   const fromLd = [];
   for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
@@ -126,7 +128,7 @@ async function apple(link) {
     } catch (e) {}
   }
   const tracks = fromPage.length >= fromLd.length ? fromPage : fromLd;
-  return { provider: 'apple', title: decode(title), tracks };
+  return { provider: 'apple', title: decode(title), tracks, url };
 }
 function walk(o, fn, depth = 0) {
   if (!o || typeof o !== 'object' || depth > 20) return;

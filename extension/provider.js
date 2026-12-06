@@ -1,7 +1,7 @@
 // Runs on the supported music web players (see players.json): Amazon Music, Spotify, Deezer,
 // YouTube Music and Apple Music. Everything except the Amazon part only uses the standard
 // Media Session data the player gives the browser, so it works the same on every player.
-// - tells the host page which song is playing (title + artist, as the player shows them)
+// - tells the host page which song is playing (title + artist, as the player shows them) and where in it the music is (for the lyrics)
 // - plays / pauses / skips through the player's own media-key controls (see mainworld.js)
 // - Amazon Music only: reads a playlist and starts it in shuffle
 // - during a game (the host page asks for the state): covers the tab and keeps its title "Meca Bingo",
@@ -10,7 +10,8 @@
 (() => {
   const isAmazon = location.hostname.startsWith('music.amazon.');
   const root = document.documentElement;
-  const _ = k => chrome.i18n.getMessage(k);
+  let T = null;   // texts in the game's language, sent with the host's requests; else the browser's language
+  const _ = k => (T && T[k]) || chrome.i18n.getMessage(k);
   const send = m => chrome.runtime.sendMessage(m).catch(() => {});
   // only on a signed-out page: its top bar log-in button
   const SIGNED_OUT = { 'open.spotify.com': ['spotify', '[data-testid="login-button"]'], 'www.deezer.com': ['deezer', 'a[href^="https://account.deezer.com/"][href*="/login"]'] }[location.hostname];
@@ -28,13 +29,14 @@
       const msg = document.createElement('div'); msg.id = 'mb-cover-t';
       const b = document.createElement('button'); b.id = 'mb-cover-show'; b.textContent = _('coverShow');
       b.style.cssText = 'min-height:44px;padding:10px 22px;border:0;border-radius:999px;background:#f3f0ff;color:#0d0b1a;font:700 16px system-ui,sans-serif;cursor:pointer';
-      b.onclick = () => { shown = songKey(); paint(); };
+      b.onclick = () => { shown = songKey(); shownPaused = !isPlaying(); paint(); };
       d.append(img, name, msg, b);
       root.appendChild(d);
     }
     const m = document.getElementById('mb-cover-t'); if (m.textContent !== text) m.textContent = text;
+    const b = document.getElementById('mb-cover-show'); if (b.textContent !== _('coverShow')) b.textContent = _('coverShow');
     d.style.pointerEvents = game ? 'auto' : 'none';
-    document.getElementById('mb-cover-show').style.display = game ? '' : 'none';
+    b.style.display = game ? '' : 'none';
   }
   const uncover = () => { const d = document.getElementById('mb-cover'); if (d) d.remove(); };
   // the player rewrites the title on every song: keep it NAME while covered, remember the player's own
@@ -46,10 +48,11 @@
   };
   const titles = new MutationObserver(mask);
   // one place decides the cover: busy (the extension works here), game (a host game is on) or none
-  let busy = null, gameAt = 0, shown;   // shown: the song the host chose to reveal (undefined = none)
+  let busy = null, gameAt = 0, shown, shownPaused = false;   // shown: the song the host chose to reveal (undefined = none); shownPaused: nothing played then
   const songKey = () => { const np = nowPlaying(); return np ? np.title + '|' + np.artist : null; };
   function paint(key = songKey()) {
-    if (shown !== undefined && shown !== key) shown = undefined;
+    // covered again on the next song, or once the music starts if it was revealed to press play (the first play is done in this tab)
+    if (shown !== undefined && (shown !== key || (shownPaused && isPlaying()))) shown = undefined;
     if (!watching && document.head) { watching = true; titles.observe(document.head, { subtree: true, childList: true, characterData: true }); }
     if (busy !== null) cover(busy, false);
     else if (Date.now() - gameAt < 10000 && shown === undefined) cover(_(signedOut() ? 'coverSignIn' : 'coverHint'), true);
@@ -72,16 +75,27 @@
     try { const m = navigator.mediaSession.metadata; if (m && m.title) return { title: m.title, artist: m.artist || '' }; } catch (e) {}
     return null;
   }
+  // where in the song the music is (seconds; mainworld.js writes it on the media events): sent with the song and on play,
+  // pause or a jump (a seek, the next song), not on every tick; the host counts on in between
+  function where() {
+    const d = root.dataset, p = parseFloat(d.mbPos); if (isNaN(p)) return null;
+    const playing = d.mbPaused === '0';
+    return { pos: Math.round((playing ? p + (Date.now() - d.mbAt) / 1000 : p) * 100) / 100, dur: +d.mbDur || 0, playing };
+  }
+  let told = null;   // the last position sent, and when
+  const tell = w => { told = { ...w, at: Date.now() }; return w; };
   // a song counts once it has been on for a moment, so skipping fast does not mark it
   const HOLD = 1500;
   let cand = null, since = 0, sent = null, lastPlaying = null;
   setInterval(() => {
     const playing = isPlaying();
     if (playing !== lastPlaying) { lastPlaying = playing; send({ type: 'mb-state', playing }); }
+    const w = where();
+    if (w && (!told || w.playing !== told.playing || Math.abs(w.pos - told.pos - (told.playing ? (Date.now() - told.at) / 1000 : 0)) > 2)) send({ type: 'mb-pos', ...tell(w), ts: Date.now() });
     const np = nowPlaying(), key = np ? np.title + '|' + np.artist : null;
     paint(key);
     if (key !== cand) { cand = key; since = Date.now(); return; }
-    if (key && key !== sent && playing && Date.now() - since >= HOLD) { sent = key; send({ type: 'mb-track', title: np.title, artist: np.artist, ts: Date.now() }); }
+    if (key && key !== sent && playing && Date.now() - since >= HOLD) { sent = key; send({ type: 'mb-track', title: np.title, artist: np.artist, pos: w ? tell(w).pos : null, dur: w ? w.dur : null, ts: Date.now() }); }
   }, 400);
 
   // ---------- player controls (through the player's own media-key handlers) ----------
@@ -93,6 +107,20 @@
     window.postMessage({ __mbCtl: true, id, action, playing: isPlaying() }, '*');
     setTimeout(() => { removeEventListener('message', on); res({ ok: false }); }, 1000);
   });
+
+  // ---------- Spotify: turn shuffle on when the extension opens the playlist ----------
+  // The player bar's shuffle button has no stable id and a translated label: it is the button just before
+  // "previous", and it is coloured (green) only when on, while "previous" stays grey.
+  async function shuffleOn() {
+    if (location.hostname !== 'open.spotify.com') return { ok: false, error: 'unsupported' };
+    const find = () => { const prev = document.querySelector('[data-testid="control-button-skip-back"]'), b = prev && prev.previousElementSibling; return b && b.tagName === 'BUTTON' && !b.disabled ? [b, prev] : null; };
+    const found = await waitFor(find, 15000);
+    if (!found) return { ok: false, error: 'nobutton' };
+    const on = () => { const [b, prev] = find() || found; return getComputedStyle(b).color !== getComputedStyle(prev).color; };
+    if (on()) return { ok: true, was: true };
+    found[0].click();
+    return { ok: !!(await waitFor(on, 3000)) };
+  }
 
   // ---------- Amazon: read the whole playlist ----------
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -146,6 +174,7 @@
 
   chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (!msg) return;
+    if (msg.texts) T = msg.texts;
     if (msg.type === 'mb-status') {
       if (msg.game) { gameAt = Date.now(); paint(); }
       // the held song (the one already sent), so a song skipped before HOLD is never reported
@@ -153,6 +182,7 @@
       reply({ playing, now, track: held ? { title: now.title, artist: now.artist } : null, signedOut: signedOut() }); return;
     }
     if (msg.type === 'mb-control') { control(msg.action).then(reply); return true; }
+    if (msg.type === 'mb-shuffle') { shuffleOn().then(reply); return true; }
     if (msg.type === 'mb-import' && isAmazon) {
       unpre(); busy = _('readingPlaylist'); paint();
       readAmazonPlaylist().then(r => { busy = null; paint(); reply(r); }); return true;

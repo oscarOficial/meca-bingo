@@ -7,7 +7,7 @@ Everything lives in this repo:
 | Extension source (one code base for every browser) | `extension/` |
 | Music players it works with | `extension/players.json` |
 | Sites it talks to | `site.config.json` |
-| Build for Chrome / Firefox / Safari | `python3 tools/build_extension.py` → `dist/<browser>/` and `public/download/meca-bingo-sync-<browser>.zip` |
+| Build for Chrome / Firefox / Safari | `python3 tools/build_extension.py` → `dist/<browser>/` and `public/download/meca-bingo-sync-<browser>.zip` (zips rewritten only when their contents change) |
 | Test with fake players | `python3 tools/ext/players_e2e.py` |
 | Store texts and permission reasons | `extension/STORE.md` |
 | CI and releases | `.github/workflows/extension.yml` |
@@ -52,6 +52,13 @@ refuses an upload while a version is still pending.
 **Safari** needs a Mac: `xcrun safari-web-extension-converter dist/safari`, then build and
 upload from Xcode (Apple Developer Program, 99 USD/year). It cannot run in this workflow
 without Apple signing certificates.
+
+## Waiting for the next release
+
+- Position messages for the host's lyrics panel: `mainworld.js` reads where the music is, `provider.js` sends `pos`/`dur`
+  with `mb-track` and a new `mb-pos` on play, pause and seek, relayed to the page as `track`/`pos`. Until users have
+  this version the panel shows the whole lyrics without following the music. When it ships, mention the position in
+  the extension part of `public/privacy.html`.
 
 ## Rules
 
