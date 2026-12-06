@@ -488,7 +488,8 @@
     if (S.phase !== 'game') return;
     const auto = S.mode === 'auto', mb = $('modeBanner');
     const warn = netDown || offline ? t.roomOffline : !auto ? '' : !EXT.on ? t.autoNoExt : EXT.lost ? t.extNoAnswer
-      : EXT.signedOut ? t.signInPlayer(t.providers[EXT.signedOut] || EXT.signedOut) : EXT.needPlay && EXT.player ? t.pressPlay(playerName()) : EXT.player === false && !startShown() ? t.noPlayer : '';
+      : EXT.signedOut ? t.signInPlayer(t.providers[EXT.signedOut] || EXT.signedOut) : EXT.needPlay && EXT.player ? t.pressPlay(playerName()) : EXT.player === false && S.musicStarted ? t.playerClosed(playerName())
+      : EXT.player === false && !startShown() ? t.noPlayer : '';
     mb.className = 'modebanner ' + (warn ? 'warn' : auto ? 'auto' : 'manual');
     mb.innerHTML = warn ? icon('triangle-exclamation-point') + ' ' + esc(warn) : auto ? icon('headphones') + ' ' + esc(t.autoBanner) : icon('hand') + ' ' + esc(t.manualBanner);
   }
@@ -539,6 +540,7 @@
       else { drawTimerEnd(true); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
   }
   // START: before the music started in this game, or when the player tab is gone (Amazon always; the others only with extensions that can open them)
+  // its label once the music started in this game: the tab was closed, START opens it again and the game goes on
   function startShown() {
     const pl = S.playlist, amazon = pl && pl.provider === 'amazon' && pl.url;
     return !!(amazon ? !S.musicStarted || EXT.player === false
@@ -553,7 +555,7 @@
     const pre = startShown();
     bar.classList.toggle('pre', pre); drawBanner();
     const tg = $('ctlToggle');
-    if (pre) { tg.innerHTML = icon('play') + ' ' + esc(t.startMusic); tg.removeAttribute('aria-label'); tg.removeAttribute('title'); tg.classList.add('start'); tg.classList.remove('playing'); }
+    if (pre) { tg.innerHTML = icon('play') + ' ' + esc(S.musicStarted ? t.reopenPlaylist : t.startMusic); tg.removeAttribute('aria-label'); tg.removeAttribute('title'); tg.classList.add('start'); tg.classList.remove('playing'); }
     else { tg.innerHTML = icon(EXT.playing ? 'pause' : 'play'); tg.title = EXT.playing ? t.ctlPause : t.ctlPlay; tg.setAttribute('aria-label', tg.title); tg.classList.remove('start'); tg.classList.toggle('playing', EXT.playing); }
   }
   let starting = false;   // a START request is in flight
