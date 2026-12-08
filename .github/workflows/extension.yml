@@ -72,6 +72,7 @@ jobs:
           python3 tools/build_extension.py --bump ${{ inputs.bump }}
           echo "version=$(python3 -c "import json;print(json.load(open('extension/manifest.json'))['version'])")" >> "$GITHUB_OUTPUT"
       - name: Commit, tag and create the GitHub Release
+        id: release
         run: |
           V=${{ steps.v.outputs.version }}
           git config user.name "github-actions[bot]"
@@ -83,27 +84,53 @@ jobs:
           git push origin HEAD:main "refs/tags/ext-v$V"
           gh release create "ext-v$V" public/download/meca-bingo-sync-chrome.zip public/download/meca-bingo-sync-firefox.zip public/download/meca-bingo-sync-safari.zip \
             --title "Meca Bingo Sync v$V" --generate-notes
+      # Each store is tried even if another one fails, so one store's problem never blocks the
+      # others; the summary says which ones need a manual upload and the last step fails the job.
       - name: Upload to the Chrome Web Store
+        id: cws
         if: inputs.publish && env.CWS_REFRESH_TOKEN != ''
+        continue-on-error: true
         run: |
           npx -y chrome-webstore-upload-cli@3 upload --source public/download/meca-bingo-sync-chrome.zip \
             --extension-id "$CWS_EXTENSION_ID" --client-id "$CWS_CLIENT_ID" --client-secret "$CWS_CLIENT_SECRET" \
             --refresh-token "$CWS_REFRESH_TOKEN" --auto-publish
       - name: Upload to Firefox Add-ons
+        id: amo
         if: inputs.publish && env.AMO_JWT_SECRET != ''
+        continue-on-error: true
         run: |
           npx -y web-ext@8 sign --source-dir dist/firefox --channel listed \
             --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" --approval-timeout 0
       - name: Upload to Microsoft Edge Add-ons
+        id: edge
         if: inputs.publish && env.EDGE_API_KEY != ''
+        continue-on-error: true
         run: python3 tools/ext/edge_publish.py public/download/meca-bingo-sync-chrome.zip
       - name: Summary
+        if: always() && steps.release.outcome == 'success'
+        env:
+          V: ${{ steps.v.outputs.version }}
+          CWS: ${{ steps.cws.outcome }}
+          AMO: ${{ steps.amo.outcome }}
+          EDGE: ${{ steps.edge.outcome }}
         run: |
+          store() {
+            case "$2" in
+              success) echo "- $1: uploaded (in review)" ;;
+              failure) echo "- $1: **upload failed**, see the step log and upload $3 by hand" ;;
+              *) echo "- $1: not uploaded (no secrets or publish off), upload $3 by hand" ;;
+            esac
+          }
           {
-            echo "### Meca Bingo Sync v${{ steps.v.outputs.version }}"
-            echo "- GitHub Release: ext-v${{ steps.v.outputs.version }}"
-            if [ -n "$CWS_REFRESH_TOKEN" ] && [ "${{ inputs.publish }}" = "true" ]; then echo "- Chrome Web Store: uploaded (in review)"; else echo "- Chrome Web Store: not uploaded (no secrets or publish off), upload meca-bingo-sync-chrome.zip by hand"; fi
-            if [ -n "$AMO_JWT_SECRET" ] && [ "${{ inputs.publish }}" = "true" ]; then echo "- Firefox Add-ons: uploaded (in review)"; else echo "- Firefox Add-ons: not uploaded, upload meca-bingo-sync-firefox.zip by hand"; fi
-            if [ -n "$EDGE_API_KEY" ] && [ "${{ inputs.publish }}" = "true" ]; then echo "- Edge Add-ons: uploaded (in review)"; else echo "- Edge Add-ons: not uploaded, upload meca-bingo-sync-chrome.zip by hand"; fi
+            echo "### Meca Bingo Sync v$V"
+            echo "- GitHub Release: ext-v$V"
+            store "Chrome Web Store" "$CWS" meca-bingo-sync-chrome.zip
+            store "Firefox Add-ons" "$AMO" meca-bingo-sync-firefox.zip
+            store "Edge Add-ons" "$EDGE" meca-bingo-sync-chrome.zip
             echo "- Safari: needs a Mac with Xcode, see extension/RELEASING.md"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Fail if a store upload failed
+        if: steps.cws.outcome == 'failure' || steps.amo.outcome == 'failure' || steps.edge.outcome == 'failure'
+        run: |
+          echo "::error::At least one store upload failed; the run summary says which zip to upload by hand."
+          exit 1
