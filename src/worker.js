@@ -53,7 +53,9 @@ export default {
       : new Response('Not found', { status: 404 });
     if (url.pathname === '/api/stats' && request.method === 'GET') {
       if (url.hostname !== STATS_HOST) return handleStats(request, env);
-      const r = await fetch(`https://${CANONICAL}/api/stats${url.search}`, { headers: { authorization: request.headers.get('authorization') || '' } });
+      // Cloudflare refuses (522) a fetch from a preview to the same worker's custom domain; its workers.dev address
+      // (the preview alias without the 'develop-' prefix) is the production version too
+      const r = await fetch(`https://${STATS_HOST.slice(STATS_HOST.indexOf('-') + 1)}/api/stats${url.search}`, { headers: { authorization: request.headers.get('authorization') || '' } });
       return new Response(r.body, { status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' } });
     }
     if (url.pathname === '/robots.txt') {
