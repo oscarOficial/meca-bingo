@@ -42,7 +42,8 @@ upload by hand and the run ends red.
 **Firefox Add-ons**
 - `AMO_JWT_ISSUER`, `AMO_JWT_SECRET`: https://addons.mozilla.org/developers/addon/api/key/
 - `Upload failed: Forbidden` asking to accept the Distribution Agreement: Mozilla changed its
-  terms; accept them on that same page (the keys stay valid).
+  terms. Open https://addons.mozilla.org/developers/addon/submit/agreement (or upload a version
+  by hand) and accept them there; the keys stay valid.
 
 **Microsoft Edge Add-ons** (same package as Chrome; script: `tools/ext/edge_publish.py`)
 - `EDGE_PRODUCT_ID`: the Product ID in Partner Center → Edge → the extension → Extension overview
