@@ -284,6 +284,10 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] Landing and mood screenshots in the page's language → task/landing-and-mood-screenshots-in-the
     Las capturas del hero y de los moods de la landing salen en inglés ("Playing for Line", "Call LINE!") en todos los idiomas.
     Note: `tools/site/screenshots.py` shoots one set per skin into `public/img/skins/<id>/` and the landing swaps them with `data-skin-img`. Shoot them per language too (8 languages × 5 skins × host/player; keep them small, webp + jpg as today) or find a lighter way (e.g. only the player screenshot per language): the spec decides with the total weight in mind. The song names stay as they are. Rebuild, run `UX_ONLY=landing`, check page weight.
+- [ ] Share images: phone in the page's language
+    Las imágenes para compartir (og:image) muestran el móvil en inglés y con el cartón antiguo; que salga el móvil en el idioma de cada página.
+    Decisions (human, 8 Dec): do it now, so it goes out in the same develop → main PR as the per-language share images and screenshots.
+    Note: `tools/site/og_images.py` puts `public/img/player.jpg` (English, old card) in the phone. Use the default skin's per-language shot `public/img/skins/<default skin>/<lang>/player.jpg` (from `site/skins/skins.json`, not hard-coded) and regenerate the 8 `public/img/og/<lang>.jpg`. The phone frame must fit the 390×760 5×5 card with nothing cropped; the headline must still fit in every language. Keep size near today's (~55 KB). Decide whether root `public/img/host.*`/`player.*` (JSON-LD `screenshot`) should be refreshed from the new `en` shots too, and do it if they are stale. `build_site.py --check`, `seo_check.py`, look at all 8 images.
 - [ ] Polish the five moods: marked songs stay readable
     Pulir los 5 skins: en Verbena el sello rojo tapa el título de la canción marcada (p. ej. "It Wasn't Me") y cuesta leerla.
     Decisions (human, 8 Dec): polish the existing five before adding new skins or sounds.
