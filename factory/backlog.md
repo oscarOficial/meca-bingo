@@ -281,7 +281,7 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
 - [x] Share image per language → task/share-image-per-language
     Imagen para compartir (og:image) en cada idioma, con el titular, en vez de la misma captura en inglés para todos.
     Note: today every language uses `https://<site>/img/host.jpg` (1280×800, English UI) as `og:image` and in the WebApplication JSON-LD (`tools/site/build_site.py` `head()`). Generate one 1200×630 image per language at build time (e.g. a Playwright screenshot of a small HTML card: logo, `heroTitle`, a phone with the card, default skin), stored in `public/img/og/<lang>.jpg`, with `og:image:alt` translated. Also for the occasion pages if they exist by then (one per page and language, or the language's one: the spec decides). Check it with `seo_check.py`.
-- [ ] Landing and mood screenshots in the page's language
+- [x] Landing and mood screenshots in the page's language → task/landing-and-mood-screenshots-in-the
     Las capturas del hero y de los moods de la landing salen en inglés ("Playing for Line", "Call LINE!") en todos los idiomas.
     Note: `tools/site/screenshots.py` shoots one set per skin into `public/img/skins/<id>/` and the landing swaps them with `data-skin-img`. Shoot them per language too (8 languages × 5 skins × host/player; keep them small, webp + jpg as today) or find a lighter way (e.g. only the player screenshot per language): the spec decides with the total weight in mind. The song names stay as they are. Rebuild, run `UX_ONLY=landing`, check page weight.
 - [ ] Polish the five moods: marked songs stay readable
