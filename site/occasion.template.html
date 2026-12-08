@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{HEAD}}
+<link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/skins.css">
+<script src="/js/skin.js"></script>
+<script src="/js/stores.js"></script>
+<style>
+html{scroll-behavior:smooth}
+.wrap{max-width:1120px;padding-bottom:40px}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--page) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:var(--border-w) solid var(--border)}
+nav .in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+nav .logo{display:flex;align-items:center;gap:10px;font:800 21px var(--font-display);color:var(--logo-color);text-shadow:var(--logo-shadow);text-decoration:none;margin-right:auto}
+nav .logo img{width:34px;height:34px;border-radius:8px}
+nav .links{display:flex;white-space:nowrap}
+nav .links a{color:var(--text-muted);text-decoration:none;font-weight:600;font-size:14px;padding:8px 6px}
+nav .links a:hover{color:var(--text)}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.langs a{text-align:left}.langs a{color:var(--text-muted);text-decoration:none;font-weight:700;font-size:13.5px;padding:8px 9px;border-radius:8px;border:1px solid transparent}.langs a[aria-current]{color:var(--text);border-color:var(--border)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:#000;padding:8px}
+nav .btn{padding:10px 16px;font-size:14.5px;text-decoration:none}
+@media (max-width:1100px){nav .links{display:none}}
+@media (max-width:480px){nav .in>.btn{display:none}}
+main img,nav img{height:auto;max-width:100%}
+section{padding:64px 0 10px}
+h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
+.lead{color:var(--text-muted);font-size:clamp(16px,1.8vw,19px);line-height:1.55;max-width:720px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding-top:50px}
+.hero h1{font-size:clamp(40px,5.6vw,68px);line-height:1;overflow-wrap:break-word}
+.hero .lead{margin:18px 0 26px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cta .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:52px;white-space:normal}
+.shot{width:100%;border-radius:14px;border:var(--border-w) solid var(--border);box-shadow:0 30px 80px #000b}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+#intro .lead+.lead{margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px;counter-reset:s}
+.steps .card{position:relative;padding:20px 18px 18px}
+.steps .card::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:16px;width:32px;height:32px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);display:grid;place-items:center;font:800 16px var(--font-display)}
+.steps h3,.ideas h3{font-size:19px;margin:8px 0 6px}
+.steps p,.ideas p{color:var(--text-muted);font-size:14.5px;line-height:1.5}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
+.ideas .card{margin:0;padding:18px}
+details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
+details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
+details.q[open] summary::after{content:'–'}
+details.q p{color:var(--text-muted);margin-top:10px;line-height:1.6}
+.final{text-align:center;padding:70px 0 30px}
+.final .cta{justify-content:center}
+footer{border-top:var(--border-w) solid var(--border);margin-top:40px;padding:24px 0;color:var(--text-muted);font-size:14px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--text-muted)}
+/* footer links and Share: ≥40px tap targets; Share looks like the links */
+footer a,footer button{display:inline-block;min-height:40px;min-width:40px;line-height:40px}
+footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-muted);text-decoration:underline;cursor:pointer}
+#shareMsg{font-size:12.5px;margin-left:6px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-t="skip"></a>
+<div class="topband" data-t="heroFree"></div>
+<nav><div class="in">
+  <a class="logo" href="/{{lang}}/"><img src="/img/logo.png" alt="" width="34" height="34">Meca <span class="grad">Bingo</span></a>
+  <div class="links"><a href="#how" data-t="navHow"></a><a href="#faq" data-t="navFaq"></a></div>
+  <details class="dd end prefs"><summary data-prefs-label><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#globe"/></svg> {{lang}}</summary><div class="dd-pop">
+    <span class="cap" data-prefs-t="lang"></span><div class="langs" role="group" aria-label="Language">{{LANGS}}</div>
+  </div></details>
+  <a class="btn big" href="/host.html" data-t="ctaHost"></a>
+</div></nav>
+
+<main class="wrap" id="main">
+  <!-- HERO: the occasion and the way in -->
+  <div class="hero">
+    <div>
+      <h1 data-t="h1"></h1>
+      <p class="lead" data-t="lead"></p>
+      <div class="cta"><a class="btn big" href="/host.html" data-t="cta"></a></div>
+    </div>
+    <img class="shot" data-skin-img="host" src="/img/host.jpg" alt="{{altHost}}" width="1280" height="800" fetchpriority="high">
+  </div>
+
+  <div class="ruffle" aria-hidden="true"></div>
+
+  <section id="intro">
+    <h2 class="t" data-t="introTitle"></h2>
+    {{INTRO}}
+  </section>
+
+  <section id="how">
+    <h2 class="t" data-t="howTitle"></h2>
+    <p class="lead" data-t="howLead"></p>
+    <div class="steps">
+      <div class="card"><h3 data-t="s1t"></h3><p data-t="s1p"></p></div>
+      <div class="card"><h3 data-t="s2t"></h3><p data-t="s2p"></p></div>
+      <div class="card"><h3 data-t="s3t"></h3><p data-t="s3p"></p></div>
+      <div class="card"><h3 data-t="s4t"></h3><p data-t="s4p"></p></div>
+    </div>
+  </section>
+
+  <section id="ideas">
+    <h2 class="t" data-t="ideasTitle"></h2>
+    <div class="ideas">{{IDEAS}}</div>
+  </section>
+
+  <section id="faq">
+    <h2 class="t" data-t="faqTitle"></h2>
+    <div style="margin-top:20px">{{FAQ}}</div>
+  </section>
+
+  <div class="final"><h2 class="t" data-t="finalTitle"></h2><p class="lead" style="margin:0 auto 22px" data-t="finalLead"></p><div class="cta"><a class="btn big" href="/host.html" data-t="cta"></a></div></div>
+
+  <footer style="line-height:1.6"><span>© <a href="/{{lang}}/">Meca Bingo</a> · <span data-t="fTm"></span></span><span><a href="/privacy.html?lang={{lang}}" data-t="fPrivacy"></a> · <a href="/extension.html" data-t="fExt"></a><span id="rateWrap" hidden> · <a id="rateLink" target="_blank" rel="noopener" data-t="fRate"></a></span> · <button type="button" id="shareBtn" data-t="fShare"></button><span role="status" id="shareMsg"><span hidden data-t="fShareCopied"></span></span> · <a href="mailto:info@mecabingo.oscasais.es">info@mecabingo.oscasais.es</a> · <a href="https://github.com/oscarOficial/meca-bingo">GitHub</a></span></footer>
+</main>
+
+<script>
+try { localStorage.setItem('meca-lang', JSON.stringify('{{lang}}')); } catch (e) {}
+// footer: rate the extension where this browser has a store page (js/stores.js); share the page, or copy its link
+const rate = extStoreFor(navigator.userAgent); if (rate) { document.getElementById('rateLink').href = rate; document.getElementById('rateWrap').hidden = false; }
+document.getElementById('shareBtn').onclick = () => {
+  const url = '{{pageUrl}}';
+  if (navigator.share) navigator.share({ title: 'Meca Bingo', url }).catch(() => {});   // AbortError: the sheet was closed
+  else navigator.clipboard?.writeText(url).then(() => { document.querySelector('#shareMsg>span').hidden = false; }, () => {});
+};
+</script>
+</body>
+</html>

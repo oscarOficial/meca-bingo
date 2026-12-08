@@ -5,6 +5,7 @@ import { handleLyrics } from './lyrics.js';
 import { handleEvent, handleStats } from './stats.js';
 import SITE from '../site.config.json';
 import TEXTS from '../site/landing.i18n.json';
+import OCCASIONS from '../site/occasions/occasions.json';   // occasion pages: id -> URL slug per language
 import STATS_PAGE from './stats-page.html';   // not in /public: only the stats host serves it
 
 const CANONICAL = SITE.canonical;
@@ -63,9 +64,14 @@ export default {
       return text(`User-agent: *\nAllow: /\nDisallow: /play.html\nDisallow: /download/\nSitemap: https://${CANONICAL}/sitemap.xml\n`, 'text/plain');
     }
     if (url.pathname === '/sitemap.xml') {
-      const alt = LANGS.map(l => `    <xhtml:link rel="alternate" hreflang="${l}" href="https://${CANONICAL}/${l}/"/>`).join('\n')
-        + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="https://${CANONICAL}/"/>`;
-      const urls = LANGS.map(l => `  <url>\n    <loc>https://${CANONICAL}/${l}/</loc>\n${alt}\n  </url>`)
+      // one <url> per language version, every version as an alternate (x-default: "/" for the landing, the English page for an occasion)
+      const group = (path, xdef) => {
+        const alt = LANGS.map(l => `    <xhtml:link rel="alternate" hreflang="${l}" href="https://${CANONICAL}${path(l)}"/>`).join('\n')
+          + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="https://${CANONICAL}${xdef}"/>`;
+        return LANGS.map(l => `  <url>\n    <loc>https://${CANONICAL}${path(l)}</loc>\n${alt}\n  </url>`);
+      };
+      const urls = group(l => `/${l}/`, '/')
+        .concat(...Object.values(OCCASIONS).map(s => group(l => `/${l}/${s[l]}/`, `/${DEFAULT_LANG}/${s[DEFAULT_LANG]}/`)))
         .concat(OTHER_PAGES.map(p => `  <url><loc>https://${CANONICAL}${p}</loc></url>`)).join('\n');
       return text(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`, 'application/xml');
     }
@@ -78,6 +84,13 @@ export default {
     if (lm && LANGS.includes(lm[1])) {
       if (lm[2] !== '/') return Response.redirect(new URL(`/${lm[1]}/${url.search}`, url).toString(), 301);
       const page = `/${lm[1]}/index.html`;
+      return withHeaders(await env.ASSETS.fetch(new Request(new URL(page, url), request)), page);
+    }
+    // occasion pages /<lang>/<slug>/ (a slug only under its own language)
+    const om = url.pathname.match(/^\/([a-z]{2})\/([a-z0-9-]+)(\/(index\.html)?)?$/);
+    if (om && LANGS.includes(om[1]) && Object.values(OCCASIONS).some(s => s[om[1]] === om[2])) {
+      if (om[3] !== '/') return Response.redirect(new URL(`/${om[1]}/${om[2]}/${url.search}`, url).toString(), 301);
+      const page = `/${om[1]}/${om[2]}/index.html`;
       return withHeaders(await env.ASSETS.fetch(new Request(new URL(page, url), request)), page);
     }
     // "/" and "/host" style addresses go to the matching .html page

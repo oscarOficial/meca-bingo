@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Basic SEO checks for the landing pages (runs in CI).
+"""Basic SEO checks for the landing pages and the occasion pages (runs in CI).
 
     python3 tools/site/seo_check.py
 """
@@ -10,6 +10,7 @@ sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LANGS = list(json.load(open(os.path.join(ROOT, 'site', 'landing.i18n.json'), encoding='utf-8')))
 SITE = json.load(open(os.path.join(ROOT, 'site.config.json'), encoding='utf-8'))['canonical']
+OCCASIONS = json.load(open(os.path.join(ROOT, 'site', 'occasions', 'occasions.json'), encoding='utf-8'))
 
 
 class Page(HTMLParser):
@@ -29,30 +30,48 @@ def check(ok, msg):
     global n; n += 1
     if not ok: fails.append(msg)
 
-for lang in LANGS:
-    path = os.path.join(ROOT, 'public', lang, 'index.html')
-    p = Page(); p.feed(open(path, encoding='utf-8').read())
+
+def page(path, label, url, alts, xdefault, ld_types):
+    """One built page: <html lang>, title, description, h1, canonical, hreflang (alts: lang -> URL), OG, images, JSON-LD."""
+    lang = label.split('/')[1]
+    src = open(path, encoding='utf-8').read()
+    p = Page(); p.feed(src)
     tags = lambda t, **kw: [a for g, a in p.tags if g == t and all(a.get(k) == v for k, v in kw.items())]
-    url = f'https://{SITE}/{lang}/'
     title = p.text['title'].strip()
     desc = (tags('meta', name='description') or [{}])[0].get('content', '')
-    check(tags('html') and tags('html')[0].get('lang') == lang, f'/{lang}/: <html lang="{lang}">')
-    check(10 <= len(title) <= 70, f'/{lang}/: title 10–70 characters ({len(title)})')
-    check(70 <= len(desc) <= 160, f'/{lang}/: description 70–160 characters ({len(desc)})')
-    check(len(tags('h1')) == 1 and p.text['h1'].strip(), f'/{lang}/: exactly one non-empty <h1>')
-    check([a.get('href') for a in tags('link', rel='canonical')] == [url], f'/{lang}/: canonical is {url}')
+    check(tags('html') and tags('html')[0].get('lang') == lang, f'{label}: <html lang="{lang}">')
+    check(10 <= len(title) <= 70, f'{label}: title 10–70 characters ({len(title)})')
+    check(70 <= len(desc) <= 160, f'{label}: description 70–160 characters ({len(desc)})')
+    check(len(tags('h1')) == 1 and p.text['h1'].strip(), f'{label}: exactly one non-empty <h1>')
+    check([a.get('href') for a in tags('link', rel='canonical')] == [url], f'{label}: canonical is {url}')
     hl = {a.get('hreflang'): a.get('href') for a in tags('link', rel='alternate') if a.get('hreflang')}
-    check(all(hl.get(l) == f'https://{SITE}/{l}/' for l in LANGS) and 'x-default' in hl, f'/{lang}/: hreflang for every language + x-default')
-    check(any(a.get('property') == 'og:url' and a.get('content') == url for a in tags('meta')), f'/{lang}/: og:url')
-    check(any(a.get('property') == 'og:image' for a in tags('meta')), f'/{lang}/: og:image')
+    check(all(hl.get(l) == u for l, u in alts.items()) and hl.get('x-default') == xdefault, f'{label}: hreflang for every language + x-default')
+    check(any(a.get('property') == 'og:url' and a.get('content') == url for a in tags('meta')), f'{label}: og:url')
+    check(any(a.get('property') == 'og:image' for a in tags('meta')), f'{label}: og:image')
     imgs = tags('img')
-    check(all('alt' in a for a in imgs), f'/{lang}/: every image has alt')
-    check(all(a.get('width') and a.get('height') for a in imgs), f'/{lang}/: every image has width/height')
-    lds = re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(path, encoding='utf-8').read(), re.S)
+    check(all('alt' in a for a in imgs), f'{label}: every image has alt')
+    check(all(a.get('width') and a.get('height') for a in imgs), f'{label}: every image has width/height')
+    lds = re.findall(r'<script type="application/ld\+json">(.*?)</script>', src, re.S)
     try: types = [json.loads(x)['@type'] for x in lds]
     except Exception: types = []
-    check({'WebApplication', 'FAQPage'} <= set(types), f'/{lang}/: structured data (WebApplication, FAQPage)')
-    check(not re.search(r'data-(?:t|list)="\w+"></', open(path, encoding='utf-8').read()), f'/{lang}/: all text is in the HTML')
+    check(set(ld_types) <= set(types), f'{label}: structured data ({", ".join(ld_types)})')
+    check(not re.search(r'data-(?:t|list)="\w+"></', src) and '{{' not in src, f'{label}: all text is in the HTML')
+    return tags
+
+
+for lang in LANGS:
+    tags = page(os.path.join(ROOT, 'public', lang, 'index.html'), f'/{lang}/', f'https://{SITE}/{lang}/',
+                {l: f'https://{SITE}/{l}/' for l in LANGS}, f'https://{SITE}/', ('WebApplication', 'FAQPage'))
+    links = {a.get('href') for a in tags('a')}
+    for o, sl in OCCASIONS.items():
+        check(f'/{lang}/{sl[lang]}/' in links, f'/{lang}/: links to the {o} page /{lang}/{sl[lang]}/')
+
+# occasion pages: /<lang>/<slug>/, x-default is the English one
+for o, sl in OCCASIONS.items():
+    alts = {l: f'https://{SITE}/{l}/{sl[l]}/' for l in LANGS}
+    for lang in LANGS:
+        page(os.path.join(ROOT, 'public', lang, sl[lang], 'index.html'), f'/{lang}/{sl[lang]}/', alts[lang],
+             alts, alts['en'], ('FAQPage', 'HowTo', 'BreadcrumbList'))
 
 print(f'{n - len(fails)}/{n} SEO checks passed')
 for f in fails: print('- ❌', f)

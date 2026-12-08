@@ -92,6 +92,8 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 .join input{width:120px;text-transform:uppercase;letter-spacing:3px;font-weight:800;font-size:16px;text-align:center;padding:10px}
 .join .btn{min-height:44px;padding:10px 16px}
 @media (max-width:560px){.prow{flex-direction:column}}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -155,6 +157,13 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
       <div class="card"><h3 data-t="s3t">Songs play, you mark</h3><p data-t="s3p">Tap the songs you recognise on your card.</p></div>
       <div class="card"><h3 data-t="s4t">Call it</h3><p data-t="s4p">Call line or bingo with one button; the host&#x27;s screen checks it and says VALID or NOPE.</p></div>
     </div>
+  </section>
+
+  <!-- OCCASIONS: one page per party (site/occasions/) -->
+  <section id="occasions">
+    <h2 class="t" data-t="occasionsTitle">Ideas for your party</h2>
+    <p class="lead" data-t="occasionsLead">Tips, songs and prizes for playing music bingo on a special occasion.</p>
+    <div class="occ"><a class="btn" href="/en/christmas-music-bingo/">Christmas and New Year&#x27;s Eve</a></div>
   </section>
 
   <!-- FAQ -->
