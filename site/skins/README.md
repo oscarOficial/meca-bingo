@@ -51,11 +51,12 @@ A skin may also define private helpers named `--_something` (e.g. `--_glow-pink`
 | Type | `--font-display` `--font-body` `--font-sign` `--font-mono` `--body-weight` `--heading-weight` `--heading-tracking` `--heading-color` `--h3-font` `--h3-weight` `--label-font` `--label-weight` `--label-tracking` `--th-tracking` |
 | Logo and signs | `--logo-color` `--logo-shadow` · `--brand-*` ("Bingo" in the logo: `bg clip color shadow border pad radius display rotate`) · `--sign-font` `--sign-weight` `--sign-color` `--sign-shadow` · `--result-ok` `--result-no` `--result-ok-shadow` |
 | Shapes | `--border-w` · `--btn-radius` `--btn-border-w` `--btn-border-color` `--btn-shadow` `--btn-shadow-press` `--btn-press` `--btn-big-border` `--btn-big-shadow` `--btn-cy-bg` `--btn-cy-text` `--btn-cy-border` `--btn-cy-shadow` · `--card-radius` `--card-border` `--card-shadow` · `--modal-radius` `--modal-shadow` · `--chip-bg` `--chip-text` `--chip-border` (every chip: service chips and pills) · `--selected-border` |
-| Player's card | `--board-bg` `--board-border` `--board-radius` `--board-pad` `--board-shadow` `--board-label` · `--cell-bg` `--cell-text` `--cell-muted` `--cell-border` `--cell-border-w` `--cell-radius` · marked: `--cell-on-bg` `--cell-on-text` `--cell-on-muted` `--cell-on-border` `--cell-on-shadow` `--cell-glow` · `--lit-1`…`--lit-4` (a colour per tile, cycling) · stamp ring: `--mark` (`none`/`block`) `--mark-border` `--mark-widths` `--mark-rotate` |
+| Player's card | `--board-bg` `--board-border` `--board-radius` `--board-pad` `--board-shadow` `--board-label` · `--cell-bg` `--cell-text` `--cell-muted` `--cell-border` `--cell-border-w` `--cell-radius` · marked: `--cell-on-bg` `--cell-on-text` `--cell-on-muted` `--cell-on-border` `--cell-on-shadow` `--cell-glow` · `--lit-1`…`--lit-4` (a colour per tile, cycling) · stamp ring, drawn behind the song: `--mark` (`none`/`block`) `--mark-border` `--mark-widths` `--mark-rotate` `--mark-halo` (set it to the marked cell's colour: it keeps the ring off the letters) |
 
 Colour roles mean the same in every skin: `--accent` is the brand colour (prize shapes, big
 buttons), `--selected` is "this one is chosen" (tabs, toggles), `--highlight` is "look here"
-(free square, the prize name). Every `--on-*` must be readable on its fill.
+(free square, the prize name). Every `--on-*` must be readable on its fill, and a marked song's text
+(`--cell-on-text`, `--cell-on-muted`) at least 4.5:1 on every colour it can land on, gradients included.
 
 ## Decorations
 
