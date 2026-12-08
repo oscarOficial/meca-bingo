@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Landing screenshots, one set per skin.
+"""Landing screenshots, one set per skin and language.
 
-    python3 tools/site/screenshots.py                  # all skins
-    python3 tools/site/screenshots.py flamenco-fair   # one skin
+    python3 tools/site/screenshots.py                            # all skins, all languages
+    python3 tools/site/screenshots.py flamenco-fair              # one skin, all languages
+    python3 tools/site/screenshots.py --lang es de               # all skins, two languages
+    python3 tools/site/screenshots.py flamenco-fair --lang fr    # one skin, one language
 
-Plays a small game in a headless browser (host + one player, ?net=local) and saves:
-  public/img/skins/<skin>/host.jpg|webp     host screen, 1280×800
-  public/img/skins/<skin>/player.jpg|webp   player's card, 390×760
-The default skin's pictures are also copied to public/img/host.* and player.* (the landing's
-HTML uses those). js/skin.js swaps the landing pictures when the skin changes. A new default
-player.jpg also goes into the share images: run tools/site/og_images.py afterwards.
+Plays a small game in a headless browser (host + one player, ?net=local) with the game in the
+language being shot (the songs stay as in tools/ux/songs.txt) and saves:
+  public/img/skins/<skin>/<lang>/host.jpg|webp     host screen, 1280×800
+  public/img/skins/<skin>/<lang>/player.jpg|webp   player's card, 390×760
+The languages are the landing's (site/landing.i18n.json). The landing pages and js/skin.js show
+the pictures of the page's language and the chosen skin. The default skin's English pictures
+are also copied to public/img/host.* and player.* (JSON-LD screenshot and the share images: a
+new default player.jpg goes into them, so run tools/site/og_images.py afterwards).
 """
-import functools, http.server, io, json, os, re, shutil, sys, threading, time
+import datetime, functools, http.server, io, json, os, re, shutil, sys, threading, time
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
@@ -20,8 +24,15 @@ PUB = os.path.join(ROOT, 'public')
 UX = os.path.join(ROOT, 'tools', 'ux')
 INDEX = json.load(open(os.path.join(ROOT, 'site', 'skins', 'skins.json'), encoding='utf-8'))
 DEFAULT, SKINS = INDEX['default'], INDEX['order']
-SONGS = open(os.path.join(UX, 'songs.txt'), encoding='utf-8').read()
+LANGS = list(json.load(open(os.path.join(ROOT, 'site', 'landing.i18n.json'), encoding='utf-8')))
+# the UX check's songs, plus a few more: a 5×5 game for 30 players needs 58
+EXTRA = ['Rhythm Is a Dancer - Snap!', 'What Is Love - Haddaway', 'Blue (Da Ba Dee) - Eiffel 65', 'Freed from Desire - Gala',
+         'Mr. Vain - Culture Beat', 'Believe - Cher', 'Tubthumping - Chumbawamba', 'Bailando - Paradisio',
+         'The Rhythm of the Night - Corona', 'Gonna Make You Sweat (Everybody Dance Now) - C+C Music Factory',
+         'Two Princes - Spin Doctors', 'MMMBop - Hanson', 'Common People - Pulp']
+SONGS = open(os.path.join(UX, 'songs.txt'), encoding='utf-8').read().rstrip('\n') + '\n' + '\n'.join(EXTRA)
 PORT = 8098
+OFF_SEASON = datetime.datetime(2026, 6, 15, 12)   # no special event (Christmas…) in the pictures
 
 
 def save(png, folder, name):
@@ -30,16 +41,16 @@ def save(png, folder, name):
     img.save(os.path.join(folder, name + '.webp'), quality=80, method=6)
 
 
-def shoot(browser, base, skin):
-    out = os.path.join(PUB, 'img', 'skins', skin); os.makedirs(out, exist_ok=True)
-    ctx = browser.new_context(device_scale_factor=1)
-    ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(skin)}); localStorage.setItem('meca-lang', JSON.stringify('en'))")
+def shoot(browser, base, skin, lang):
+    out = os.path.join(PUB, 'img', 'skins', skin, lang); os.makedirs(out, exist_ok=True)
+    ctx = browser.new_context(device_scale_factor=1); ctx.clock.set_system_time(OFF_SEASON)
+    ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(skin)}); localStorage.setItem('meca-lang', JSON.stringify({json.dumps(lang)}))")
     host = ctx.new_page(); host.set_viewport_size({'width': 1280, 'height': 800})
     host.goto(base + '/host.html?net=local'); host.evaluate('localStorage.clear()'); host.reload(); time.sleep(0.6)
     host.click('#tOrPaste'); host.fill('#paste', SONGS); host.click('#useList')
-    host.click('#fmt [data-v="es"]')
     host.set_input_files('#photoIn', os.path.join(UX, 'test-photo.jpg')); time.sleep(0.8)
     host.click('#modePick [data-mode="manual"]')
+    for _ in range(3): host.click('#stepNext'); time.sleep(0.2)     # the setup steps, up to Start
     host.click('#create'); time.sleep(0.6)
     code = host.inner_text('#codeBig')
     player = ctx.new_page(); player.set_viewport_size({'width': 390, 'height': 760})
@@ -68,16 +79,20 @@ def shoot(browser, base, skin):
     host.evaluate('scrollTo(0, 0)'); time.sleep(0.3)
     save(host.screenshot(), out, 'host'); save(player.screenshot(), out, 'player')
     ctx.close()
-    if skin == DEFAULT:
+    if skin == DEFAULT and lang == 'en':
         for n in ('host', 'player'):
             for ext in ('jpg', 'webp'): shutil.copyfile(os.path.join(out, f'{n}.{ext}'), os.path.join(PUB, 'img', f'{n}.{ext}'))
-    print('saved', skin)
+    print('saved', skin, lang)
 
 
 def main():
-    want = sys.argv[1:] or SKINS
+    args = sys.argv[1:]
+    i = args.index('--lang') if '--lang' in args else len(args)
+    want, langs = args[:i] or SKINS, args[i + 1:] or LANGS
     for s in want:
         if s not in SKINS: raise SystemExit(f'unknown skin {s}; skins: {", ".join(SKINS)}')
+    for l in langs:
+        if l not in LANGS: raise SystemExit(f'unknown language {l}; languages: {", ".join(LANGS)}')
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), functools.partial(Quiet, directory=PUB))
@@ -85,7 +100,8 @@ def main():
     with sync_playwright() as p:
         kw = {'executable_path': os.environ['CHROME']} if os.environ.get('CHROME') else {}
         browser = p.chromium.launch(**kw)
-        for s in want: shoot(browser, f'http://127.0.0.1:{PORT}', s)
+        for s in want:
+            for l in langs: shoot(browser, f'http://127.0.0.1:{PORT}', s, l)
         browser.close()
     srv.shutdown()
 

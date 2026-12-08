@@ -28,11 +28,11 @@
   const read = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const lang = () => { const l = (root.lang || 'en').slice(0, 2); return TXT[l] ? l : 'en'; };
 
-  // landing screenshots: <img data-skin-img="host"> shows /img/skins/<skin>/host.(webp|jpg)
-  // (made by tools/site/screenshots.py; the default skin's are also /img/host.*)
+  // landing screenshots: <img data-skin-img="host"> shows /img/skins/<skin>/<lang>/host.(webp|jpg)
+  // in the page's language (made by tools/site/screenshots.py; again when the language changes)
   function pictures(s) {
     document.querySelectorAll('img[data-skin-img]').forEach(img => {
-      const n = img.dataset.skinImg, src = s === DEF ? `/img/${n}` : `/img/skins/${s}/${n}`;
+      const n = img.dataset.skinImg, src = `/img/skins/${s}/${lang()}/${n}`;
       const webp = img.parentElement.tagName === 'PICTURE' && img.parentElement.querySelector('source[type="image/webp"]');
       if (webp) webp.srcset = src + '.webp';
       img.src = src + '.jpg';
@@ -63,11 +63,11 @@
     document.querySelectorAll('[data-skin-cards]').forEach(box => {
       box.setAttribute('role', 'group'); box.setAttribute('aria-label', t.mood);
       box.innerHTML = Object.keys(SKINS).map(k => `<button type="button" data-skin="${k}" aria-pressed="false">` +
-        `<span class="mthumb" data-k="${k}"><img src="/img/skins/${k}/player.webp" alt="" loading="lazy" width="390" height="760"></span>` +
+        `<span class="mthumb" data-k="${k}"><img src="/img/skins/${k}/${l}/player.webp" alt="" loading="lazy" width="390" height="760"></span>` +
         `<b>${nameOf(k, l)}</b><small>${descOf(k, l)}</small></button>`).join('');
       if (!box.dataset.bound) { box.dataset.bound = '1'; box.addEventListener('click', e => { const b = e.target.closest('button[data-skin]'); if (b) set(b.dataset.skin); }); }
     });
-    pressed(root.dataset.skin);
+    pictures(root.dataset.skin); pressed(root.dataset.skin);
   }
 
   const saved = read();
@@ -91,7 +91,7 @@
     const small = !!document.getElementById('board');          // the player's phone: shorter string
     document.body.insertAdjacentHTML('afterbegin', `<div class="lanterns${small ? ' small' : ''}" aria-hidden="true">${'<i></i>'.repeat(14)}</div>`);
   }
-  const ready = () => { lanterns(); draw(); pictures(root.dataset.skin); };
+  const ready = () => { lanterns(); draw(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
   new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['lang'] });
 

@@ -10,6 +10,7 @@ Sources:
   site/occasion.template.html  layout of the occasion pages (Christmas…); shared strings come from the landing's
   site/occasions/              occasions.json (id -> URL slug per language) and <id>/occasion.json (texts); see its README
   site.config.json             canonical domain
+  site/skins/skins.json        default skin: the hero screenshots are /img/skins/<default>/<lang>/ ({{skin}}, {{lang}})
   public/img/og/<lang>.jpg     share image (og:image) per language, made by tools/site/og_images.py; the build fails if one is missing
 
 The pages contain the final text (no JavaScript needed to read them), their own title and
@@ -27,6 +28,7 @@ OCC_KEYS = ['linkLabel', 'metaTitle', 'metaDesc', 'ogDesc', 'h1', 'lead', 'intro
 CONFIG = os.path.join(ROOT, 'site.config.json')
 DEFAULT = 'en'                         # x-default (search engines, unknown languages)
 OG_DIR = os.path.join(ROOT, 'public', 'img', 'og')    # share images, from tools/site/og_images.py
+SKIN = json.load(open(os.path.join(ROOT, 'site', 'skins', 'skins.json'), encoding='utf-8'))['default']
 OG_LOCALE = {'en': 'en_US', 'es': 'es_ES', 'fr': 'fr_FR', 'de': 'de_DE', 'it': 'it_IT', 'nl': 'nl_NL', 'pl': 'pl_PL', 'sk': 'sk_SK'}
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -96,15 +98,16 @@ def faq_html(t):
     return ''.join(f'<details class="q"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in t['faq'])
 
 
-# {{key}} and data-t="key" get the text, pictures get their WebP; fails if anything is left unfilled
+# {{key}} and data-t="key" get the text ({{lang}}, {{skin}}: the language, the default skin), pictures get their WebP;
+# fails if anything is left unfilled
 def fill(s, lang, t, where):
-    s = re.sub(r'\{\{(\w+)\}\}', lambda m: esc(lang if m.group(1) == 'lang' else t[m.group(1)]), s)
+    s = re.sub(r'\{\{(\w+)\}\}', lambda m: esc({'lang': lang, 'skin': SKIN}.get(m.group(1)) or t[m.group(1)]), s)
     # data-t="key": fill the element's text
     s = re.sub(r'(<(\w+)\b[^>]*\bdata-t="(\w+)"[^>]*>)(</\2>)', lambda m: m.group(1) + esc(t[m.group(3)]) + m.group(4), s)
     s = s.replace('<div id="faqList" style="margin-top:20px"></div>', '<div id="faqList" style="margin-top:20px">' + faq_html(t) + '</div>')
     # modern image format with the JPEG as fallback
-    s = re.sub(r'<img ([^>]*?)src="/img/(host|player|moment)\.jpg"([^>]*)>',
-               lambda m: f'<picture><source srcset="/img/{m.group(2)}.webp" type="image/webp"><img {m.group(1)}src="/img/{m.group(2)}.jpg"{m.group(3)}></picture>', s)
+    s = re.sub(r'<img ([^>]*?)src="(/img/(?:skins/[\w-]+/\w+/)?(?:host|player|moment))\.jpg"([^>]*)>',
+               lambda m: f'<picture><source srcset="{m.group(2)}.webp" type="image/webp"><img {m.group(1)}src="{m.group(2)}.jpg"{m.group(3)}></picture>', s)
     left = re.findall(r'\{\{\w+\}\}|data-t="\w+"></', s)
     if left: raise SystemExit(f'{where}: unfilled {left[:5]}')
     return s

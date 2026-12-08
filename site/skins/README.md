@@ -17,11 +17,17 @@ site/skins/
 
 | I want to… | Do this, then run `python3 tools/site/build_skins.py` |
 |---|---|
-| **Add** a skin | Copy a folder (e.g. `street-party/`), rename it (`a-z`, `0-9`, `-`), edit its three files, add the id to `order` in `skins.json`. Then `python3 tools/site/screenshots.py <id>` for its thumbnail and landing screenshots. |
+| **Add** a skin | Copy a folder (e.g. `street-party/`), rename it (`a-z`, `0-9`, `-`), edit its three files, add the id to `order` in `skins.json`. Then `python3 tools/site/screenshots.py <id>` for its thumbnail and landing screenshots (every language). |
 | **Change** a skin | Edit its `tokens.css` (colours, fonts, shapes) or `decor.css` (decorations). |
 | **Hide** a skin | Remove its id from `order` (the folder can stay). Players sent a hidden skin get the default. |
 | **Remove** a skin | Remove it from `order`, delete its folder and `public/img/skins/<id>/`. Delete font files no other skin uses. |
-| **Change the default** | Set `default` in `skins.json` (it must be in `order`), then remake the screenshots: `python3 tools/site/screenshots.py`. |
+| **Change the default** | Set `default` in `skins.json` (it must be in `order`), then remake the screenshots: `python3 tools/site/screenshots.py`, and the landing pages (their hero shows the default skin): `python3 tools/site/build_site.py`. |
+
+The landing screenshots (hero and "Pick your mood" thumbnails) are in
+`public/img/skins/<id>/<lang>/host|player.(jpg|webp)`, one folder per site language, so the game
+text in them matches the page. `python3 tools/site/screenshots.py [<id> ...] [--lang <lang> ...]`
+remakes them (default: every skin and language); the default skin's English ones are also copied
+to `public/img/host.*` and `player.*` for the share images and structured data.
 
 Old ids still saved on devices or sent by older hosts are mapped to their new ones in `RENAMED`
 in `public/js/skin.js`: when you rename a skin, add its old id there.
