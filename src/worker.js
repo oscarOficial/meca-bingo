@@ -53,6 +53,7 @@ export default {
       : new Response('Not found', { status: 404 });
     if (url.pathname === '/api/stats' && request.method === 'GET') {
       if (url.hostname !== STATS_HOST) return handleStats(request, env);
+      // goes out over the public internet (global_fetch_strictly_public): Cloudflare blocks a worker calling itself
       const r = await fetch(`https://${CANONICAL}/api/stats${url.search}`, { headers: { authorization: request.headers.get('authorization') || '' } });
       return new Response(r.body, { status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' } });
     }
