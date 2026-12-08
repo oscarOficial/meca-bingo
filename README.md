@@ -150,9 +150,10 @@ After editing either file run `python3 tools/site/build_site.py` and commit the 
 titles, descriptions, canonical, hreflang, images and structured data.
 
 The share image (`og:image`) is one per language, `public/img/og/<lang>.jpg` (1200×630: logo,
-`heroTitle` and a phone with the card). After changing `heroTitle`, the logo or the default skin's
-`public/img/player.jpg`, run `python3 tools/site/og_images.py` (Playwright and Pillow, like
-`screenshots.py`; add a language code to make only that one) and commit the images. The build
+`heroTitle` and a phone with the default skin's `player.jpg` of the page's language, from
+`public/img/skins/<default>/<lang>/`). After changing `heroTitle`, the logo or those shots (rerun it
+after `screenshots.py` for the default skin), run `python3 tools/site/og_images.py` (Playwright and
+Pillow, like `screenshots.py`; add a language code to make only that one) and commit the images. The build
 fails if a language has no image.
 
 `/` sends visitors to their browser's language (`/es/` or `/en/`). Each page has its own
