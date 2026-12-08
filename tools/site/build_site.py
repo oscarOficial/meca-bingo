@@ -10,6 +10,7 @@ Sources:
   site/occasion.template.html  layout of the occasion pages (Christmas…); shared strings come from the landing's
   site/occasions/              occasions.json (id -> URL slug per language) and <id>/occasion.json (texts); see its README
   site.config.json             canonical domain
+  public/img/og/<lang>.jpg     share image (og:image) per language, made by tools/site/og_images.py; the build fails if one is missing
 
 The pages contain the final text (no JavaScript needed to read them), their own title and
 description, canonical and hreflang links, Open Graph tags and structured data (JSON-LD).
@@ -25,6 +26,7 @@ OCC_KEYS = ['linkLabel', 'metaTitle', 'metaDesc', 'ogDesc', 'h1', 'lead', 'intro
             *[f's{i}{k}' for i in range(1, 5) for k in 'tp'], 'ideasTitle', 'ideas', 'faq', 'cta', 'finalTitle', 'finalLead']
 CONFIG = os.path.join(ROOT, 'site.config.json')
 DEFAULT = 'en'                         # x-default (search engines, unknown languages)
+OG_DIR = os.path.join(ROOT, 'public', 'img', 'og')    # share images, from tools/site/og_images.py
 OG_LOCALE = {'en': 'en_US', 'es': 'es_ES', 'fr': 'fr_FR', 'de': 'de_DE', 'it': 'it_IT', 'nl': 'nl_NL', 'pl': 'pl_PL', 'sk': 'sk_SK'}
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -37,7 +39,7 @@ def head(lang, t, langs, site):
         '@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'Meca Bingo', 'url': url,
         'description': t['metaDesc'], 'inLanguage': lang, 'applicationCategory': 'GameApplication',
         'operatingSystem': 'Any (web browser)', 'isAccessibleForFree': True,
-        'image': f'https://{site}/img/host.jpg', 'screenshot': f'https://{site}/img/host.jpg',
+        'image': f'https://{site}/img/og/{lang}.jpg', 'screenshot': f'https://{site}/img/host.jpg',
         'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
     }
     return meta(lang, t, langs, url, alts, site, (app, faq_ld(lang, t), howto_ld(lang, t)))
@@ -73,10 +75,10 @@ def meta(lang, t, langs, url, alts, site, lds):
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{esc(t['metaTitle'])}">
 <meta property="og:description" content="{esc(t['ogDesc'])}">
-<meta property="og:image" content="https://{site}/img/host.jpg">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="800">
-<meta property="og:image:alt" content="{esc(t['altHost'])}">
+<meta property="og:image" content="https://{site}/img/og/{lang}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc('Meca Bingo: ' + t['heroTitle'])}">
 <meta property="og:locale" content="{OG_LOCALE.get(lang, lang)}">
 {og_alts}
 <meta name="twitter:card" content="summary_large_image">
@@ -178,6 +180,8 @@ def build():
     L = json.load(open(STRINGS, encoding='utf-8'))
     site = json.load(open(CONFIG, encoding='utf-8'))['canonical']
     occ = load_occasions(list(L))
+    miss = [l for l in L if not os.path.exists(os.path.join(OG_DIR, f'{l}.jpg'))]
+    if miss: raise SystemExit(f'public/img/og/: no share image for {", ".join(miss)}; run: python3 tools/site/og_images.py {" ".join(miss)}')
     out = {os.path.join('public', l, 'index.html'): render(l, L, site, occ) for l in L}
     for o, sl in occ[0].items():
         out.update({os.path.join('public', l, sl[l], 'index.html'): render_occasion(o, l, L, site, occ) for l in L})

@@ -25,6 +25,19 @@ class Page(HTMLParser):
         if self._in: self.text[self._in] += d
 
 
+def jpeg_size(path):
+    """(width, height) from a JPEG's SOF header, or None if it is not a JPEG."""
+    with open(path, 'rb') as f: b = f.read()
+    if b[:2] != b'\xff\xd8': return None
+    i = 2
+    while i + 9 < len(b) and b[i] == 0xff:
+        m, size = b[i + 1], int.from_bytes(b[i + 2:i + 4], 'big')
+        if 0xc0 <= m <= 0xcf and m not in (0xc4, 0xc8, 0xcc):
+            return int.from_bytes(b[i + 7:i + 9], 'big'), int.from_bytes(b[i + 5:i + 7], 'big')
+        i += 2 + size
+    return None
+
+
 fails, n = [], 0
 def check(ok, msg):
     global n; n += 1
@@ -47,7 +60,12 @@ def page(path, label, url, alts, xdefault, ld_types):
     hl = {a.get('hreflang'): a.get('href') for a in tags('link', rel='alternate') if a.get('hreflang')}
     check(all(hl.get(l) == u for l, u in alts.items()) and hl.get('x-default') == xdefault, f'{label}: hreflang for every language + x-default')
     check(any(a.get('property') == 'og:url' and a.get('content') == url for a in tags('meta')), f'{label}: og:url')
-    check(any(a.get('property') == 'og:image' for a in tags('meta')), f'{label}: og:image')
+    og = {a.get('property'): a.get('content', '') for a in tags('meta') if a.get('property', '').startswith('og:image')}
+    img = os.path.join(ROOT, 'public', 'img', 'og', f'{lang}.jpg')
+    check(og.get('og:image') == f'https://{SITE}/img/og/{lang}.jpg', f'{label}: og:image is https://{SITE}/img/og/{lang}.jpg')
+    check(os.path.exists(img) and jpeg_size(img) == (1200, 630), f'{label}: public/img/og/{lang}.jpg is a 1200×630 JPEG')
+    check(og.get('og:image:width') == '1200' and og.get('og:image:height') == '630', f'{label}: og:image:width/height 1200×630')
+    check(og.get('og:image:alt', '').strip(), f'{label}: og:image:alt')
     imgs = tags('img')
     check(all('alt' in a for a in imgs), f'{label}: every image has alt')
     check(all(a.get('width') and a.get('height') for a in imgs), f'{label}: every image has width/height')
