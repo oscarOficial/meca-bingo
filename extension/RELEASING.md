@@ -30,6 +30,8 @@ Locally: `python3 tools/build_extension.py --bump minor` (or `--version 1.2.0`).
 ## Store secrets (GitHub → Settings → Secrets and variables → Actions)
 
 Without them the release still happens; you upload the zips to the stores by hand.
+If one store's upload fails, the others are still tried; the run summary says which zip to
+upload by hand and the run ends red.
 
 **Chrome Web Store**
 - `CWS_EXTENSION_ID`: the item id in the Chrome Web Store dashboard (`kjefpodcfpmpoocaeliddebomimbckic`).
@@ -39,6 +41,9 @@ Without them the release still happens; you upload the zips to the stores by han
 
 **Firefox Add-ons**
 - `AMO_JWT_ISSUER`, `AMO_JWT_SECRET`: https://addons.mozilla.org/developers/addon/api/key/
+- `Upload failed: Forbidden` asking to accept the Distribution Agreement: Mozilla changed its
+  terms. Open https://addons.mozilla.org/developers/addon/submit/agreement (or upload a version
+  by hand) and accept them there; the keys stay valid.
 
 **Microsoft Edge Add-ons** (same package as Chrome; script: `tools/ext/edge_publish.py`)
 - `EDGE_PRODUCT_ID`: the Product ID in Partner Center → Edge → the extension → Extension overview
