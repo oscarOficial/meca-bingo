@@ -149,11 +149,18 @@ After editing either file run `python3 tools/site/build_site.py` and commit the 
 `public/<lang>/index.html` (CI fails if you forget). `python3 tools/site/seo_check.py` checks
 titles, descriptions, canonical, hreflang, images and structured data.
 
+The share image (`og:image`) is one per language, `public/img/og/<lang>.jpg` (1200×630: logo,
+`heroTitle` and a phone with the card). After changing `heroTitle`, the logo or the default skin's
+`public/img/player.jpg`, run `python3 tools/site/og_images.py` (Playwright and Pillow, like
+`screenshots.py`; add a language code to make only that one) and commit the images. The build
+fails if a language has no image.
+
 `/` sends visitors to their browser's language (`/es/` or `/en/`). Each page has its own
 canonical address, `hreflang` links to the other languages, Open Graph tags and structured data
 (WebApplication, FAQ, HowTo). The sitemap lists both languages with their alternates.
 
-To add a language: add a block to `site/landing.i18n.json` (same keys), run the build, and the
+To add a language: add a block to `site/landing.i18n.json` (same keys), make its share image
+(`python3 tools/site/og_images.py <lang>`), run the build, and the
 Worker, sitemap and language links pick it up. The game itself (host and player screens) gets
 its texts from `public/js/i18n.js`.
 
