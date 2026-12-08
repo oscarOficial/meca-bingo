@@ -12,8 +12,9 @@ language being shot (the songs stay as in tools/ux/songs.txt) and saves:
   public/img/skins/<skin>/<lang>/player.jpg|webp   player's card, 390×760
 The languages are the landing's (site/landing.i18n.json). The landing pages and js/skin.js show
 the pictures of the page's language and the chosen skin. The default skin's English pictures
-are also copied to public/img/host.* and player.* (JSON-LD screenshot and the share images: a
-new default player.jpg goes into them, so run tools/site/og_images.py afterwards).
+are also copied to public/img/host.* and player.* (JSON-LD screenshot). The share images show the
+default skin's player.jpg of each language, so after shooting the default skin run
+tools/site/og_images.py.
 """
 import datetime, functools, http.server, io, json, os, re, shutil, sys, threading, time
 from playwright.sync_api import sync_playwright

@@ -27,7 +27,8 @@ The landing screenshots (hero and "Pick your mood" thumbnails) are in
 `public/img/skins/<id>/<lang>/host|player.(jpg|webp)`, one folder per site language, so the game
 text in them matches the page. `python3 tools/site/screenshots.py [<id> ...] [--lang <lang> ...]`
 remakes them (default: every skin and language); the default skin's English ones are also copied
-to `public/img/host.*` and `player.*` for the share images and structured data.
+to `public/img/host.*` and `player.*` for the structured data. The share images use the default
+skin's `player.jpg` of each language: after remaking those, run `python3 tools/site/og_images.py`.
 
 Old ids still saved on devices or sent by older hosts are mapped to their new ones in `RENAMED`
 in `public/js/skin.js`: when you rename a skin, add its old id there.
