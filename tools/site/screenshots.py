@@ -8,7 +8,8 @@ Plays a small game in a headless browser (host + one player, ?net=local) and sav
   public/img/skins/<skin>/host.jpg|webp     host screen, 1280×800
   public/img/skins/<skin>/player.jpg|webp   player's card, 390×760
 The default skin's pictures are also copied to public/img/host.* and player.* (the landing's
-HTML and the share preview use those). js/skin.js swaps the landing pictures when the skin changes.
+HTML uses those). js/skin.js swaps the landing pictures when the skin changes. A new default
+player.jpg also goes into the share images: run tools/site/og_images.py afterwards.
 """
 import functools, http.server, io, json, os, re, shutil, sys, threading, time
 from playwright.sync_api import sync_playwright
