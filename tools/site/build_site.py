@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the landing page and the occasion pages in every language as plain HTML (good for search engines).
+"""Build the landing page, the occasion pages and the playlist pages in every language as plain HTML (good for search engines).
 
     python3 tools/site/build_site.py          # writes public/<lang>/index.html, public/<lang>/<slug>/index.html and public/index.html
     python3 tools/site/build_site.py --check  # fails if the committed pages are out of date (CI)
@@ -7,8 +7,10 @@
 Sources:
   site/landing.template.html   layout; elements with data-t="key" get the text
   site/landing.i18n.json       texts per language (add a language = add a block here)
-  site/occasion.template.html  layout of the occasion pages (Christmas…); shared strings come from the landing's
+  site/occasion.template.html  layout of the occasion and playlist pages (Christmas…); shared strings come from the landing's
   site/occasions/              occasions.json (id -> URL slug per language) and <id>/occasion.json (texts); see its README
+  site/playlists/              playlists.json (id -> URL, provider, players, slugs) and <id>/playlist.json (texts); see its README.
+                               Playlist pages use the occasion template too, with the landing's how-it-works steps
   site.config.json             canonical domain
   site/skins/skins.json        default skin: the hero screenshots are /img/skins/<default>/<lang>/ ({{skin}}, {{lang}})
   public/img/og/<lang>.jpg     share image (og:image) per language, made by tools/site/og_images.py; the build fails if one is missing
@@ -16,7 +18,7 @@ Sources:
 The pages contain the final text (no JavaScript needed to read them), their own title and
 description, canonical and hreflang links, Open Graph tags and structured data (JSON-LD).
 """
-import html, json, os, re, shutil, sys
+import html, json, os, re, shutil, sys, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TEMPLATE = os.path.join(ROOT, 'site', 'landing.template.html')
@@ -25,6 +27,10 @@ OCC_TEMPLATE = os.path.join(ROOT, 'site', 'occasion.template.html')
 OCC_DIR = os.path.join(ROOT, 'site', 'occasions')
 OCC_KEYS = ['linkLabel', 'metaTitle', 'metaDesc', 'ogDesc', 'h1', 'lead', 'introTitle', 'intro', 'howTitle', 'howLead',
             *[f's{i}{k}' for i in range(1, 5) for k in 'tp'], 'ideasTitle', 'ideas', 'faq', 'cta', 'finalTitle', 'finalLead']
+PL_DIR = os.path.join(ROOT, 'site', 'playlists')
+PL_KEYS = ['linkLabel', 'metaTitle', 'metaDesc', 'ogDesc', 'h1', 'lead', 'introTitle', 'intro', 'faq', 'finalTitle', 'finalLead']
+PLAYER_TIERS = (4, 8, 12, 20, 30)      # README "Songs and players go together"
+SLUG = r'[a-z0-9]+(-[a-z0-9]+)*'
 CONFIG = os.path.join(ROOT, 'site.config.json')
 DEFAULT = 'en'                         # x-default (search engines, unknown languages)
 OG_DIR = os.path.join(ROOT, 'public', 'img', 'og')    # share images, from tools/site/og_images.py
@@ -113,7 +119,7 @@ def fill(s, lang, t, where):
     return s
 
 
-def render(lang, L, site, occ):
+def render(lang, L, site, occ, pls):
     t = L[lang]
     slugs, texts = occ
     s = open(TEMPLATE, encoding='utf-8').read()
@@ -121,6 +127,7 @@ def render(lang, L, site, occ):
     s = s.replace('{{SERVICES}}', ''.join(f'<span class="svc">{esc(n)}</span>' for n in SERVICES))
     s = s.replace('{{LANGS}}', langs_menu(lang, L, lambda l: f'/{l}/'))
     s = s.replace('{{OCCASIONS}}', ''.join(f'<a class="btn" href="/{lang}/{slugs[o][lang]}/">{esc(texts[o][lang]["linkLabel"])}</a>' for o in slugs))
+    s = s.replace('{{PLAYLISTS}}', pl_links(lang, pls, pls[0]))
     return fill(s, lang, t, lang)
 
 
@@ -130,7 +137,7 @@ def load_occasions(langs):
     slugs, texts = json.load(open(os.path.join(OCC_DIR, 'occasions.json'), encoding='utf-8')), {}
     for o, sl in slugs.items():
         if [l for l in langs if l not in sl]: raise SystemExit(f'{rel}: "{o}" has no slug for {", ".join(l for l in langs if l not in sl)}')
-        bad = [s for s in sl.values() if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', s)]
+        bad = [s for s in sl.values() if not re.fullmatch(SLUG, s)]
         if bad: raise SystemExit(f'{rel}: "{o}": slugs use only a-z, 0-9 and "-": {bad}')
         path, rel_t = os.path.join(OCC_DIR, o, 'occasion.json'), f'site/occasions/{o}/occasion.json'
         if not os.path.exists(path): raise SystemExit(f'{rel_t}: missing')
@@ -146,11 +153,71 @@ def load_occasions(langs):
     return slugs, texts
 
 
-def render_occasion(o, lang, L, site, occ):
-    slugs, texts = occ
+def load_playlists(langs, occ):
+    """playlists.json and every <id>/playlist.json, checked: fields, every language, every key, slugs."""
+    rel = 'site/playlists/playlists.json'
+    rows, texts = json.load(open(os.path.join(PL_DIR, 'playlists.json'), encoding='utf-8')), {}
+    for p, m in rows.items():
+        if not re.fullmatch(r'https?://[^\s"<>]+', m.get('url', '')): raise SystemExit(f'{rel}: "{p}": url must be an http(s) link')
+        if not m.get('name') or not m.get('provider'): raise SystemExit(f'{rel}: "{p}": needs a name and a provider')
+        if m.get('players') not in PLAYER_TIERS: raise SystemExit(f'{rel}: "{p}": players must be one of {PLAYER_TIERS} (README table)')
+        if m.get('occasion') is not None and m['occasion'] not in occ[0]: raise SystemExit(f'{rel}: "{p}": no occasion "{m["occasion"]}"')
+        sl = m.get('slugs', {})
+        if [l for l in langs if l not in sl]: raise SystemExit(f'{rel}: "{p}" has no slug for {", ".join(l for l in langs if l not in sl)}')
+        bad = [s for s in sl.values() if not re.fullmatch(SLUG, s)]
+        if bad: raise SystemExit(f'{rel}: "{p}": slugs use only a-z, 0-9 and "-": {bad}')
+        path, rel_t = os.path.join(PL_DIR, p, 'playlist.json'), f'site/playlists/{p}/playlist.json'
+        if not os.path.exists(path): raise SystemExit(f'{rel_t}: missing')
+        T = json.load(open(path, encoding='utf-8'))
+        for l in langs:
+            if l not in T: raise SystemExit(f'{rel_t}: no "{l}" block')
+            miss = [k for k in PL_KEYS if not T[l].get(k)]
+            if miss: raise SystemExit(f'{rel_t}: "{l}" is missing {", ".join(miss)}')
+        texts[p] = T
+    for l in langs:
+        used = [m["slugs"][l] for m in rows.values()]
+        if len(set(used)) < len(used): raise SystemExit(f'{rel}: two playlists share a slug in "{l}"')
+        clash = set(used) & {sl[l] for sl in occ[0].values()}
+        if clash: raise SystemExit(f'{rel}: "{l}" slug {", ".join(sorted(clash))} is also an occasion slug')
+    return rows, texts
+
+
+def pl_links(lang, pls, ids):
+    return ''.join(f'<a class="btn" href="/{lang}/{pls[0][p]["slugs"][lang]}/">{esc(pls[1][p][lang]["linkLabel"])}</a>' for p in ids)
+
+
+def host_link(url):
+    return '/host.html?playlist=' + urllib.parse.quote(url, safe="-_.!~*'()")   # = encodeURIComponent
+
+
+# a link block (title, lead, .occ buttons) between the page's sections
+def links_block(id_, title, lead, links):
+    return f'<section id="{id_}"><h2 class="t">{esc(title)}</h2><p class="lead">{esc(lead)}</p><div class="occ">{links}</div></section>' if links else ''
+
+
+# occasion pages (kind "occasion") and playlist pages (kind "playlist") share the template
+def render_page(kind, o, lang, L, site, occ, pls):
+    slugs, texts = (occ[0], occ[1]) if kind == 'occasion' else ({p: m['slugs'] for p, m in pls[0].items()}, pls[1])
     sl = slugs[o]
     url = f'https://{site}/{lang}/{sl[lang]}/'
-    t = {**L[lang], **texts[o][lang], 'pageUrl': url}   # the landing's shared strings (nav, footer…), then the occasion's
+    T = L[lang]
+    t = {**T, **texts[o][lang], 'pageUrl': url, 'ctaHref': '/host.html'}   # the landing's shared strings (nav, footer, steps…), then the page's
+    facts = open_ = note = ''
+    if kind == 'occasion':
+        ideas = f'<section id="ideas"><h2 class="t">{esc(t["ideasTitle"])}</h2><div class="ideas">' + ''.join(
+            f'<div class="card"><h3>{esc(a)}</h3><p>{esc(b)}</p></div>' for a, b in t['ideas']) + '</div></section>'
+        related = links_block('playlists', T['playlistsTitle'], T['playlistsLead'], pl_links(lang, pls, [p for p, m in pls[0].items() if m.get('occasion') == o]))
+    else:
+        m, sub = pls[0][o], lambda k: T[k].replace('{provider}', m['provider']).replace('{name}', m['name']).replace('{n}', str(m['players']))
+        t.update(cta=T['playlistPlay'], ctaHref=host_link(m['url']), faq=t['faq'] + [[sub('playlistFaqChangeQ'), sub('playlistFaqChangeA')], [sub('playlistFaqOtherQ'), sub('playlistFaqOtherA')]])
+        facts = f'<ul class="facts"><li>{esc(sub("playlistSource"))}</li><li>{esc(sub("playlistPlayers"))}</li></ul>'
+        open_ = f'<a class="btn" href="{esc(m["url"])}" target="_blank" rel="noopener">{esc(sub("playlistOpen"))}</a>'
+        note = f'<p class="note">{esc(sub("playlistNote"))}</p>'
+        ideas = ''
+        oc = m.get('occasion')
+        related = (links_block('occasion', T['occasionsTitle'], T['occasionsLead'], f'<a class="btn" href="/{lang}/{occ[0][oc][lang]}/">{esc(occ[1][oc][lang]["linkLabel"])}</a>') if oc else '') \
+            + links_block('playlists', T['playlistsTitle'], T['playlistsLead'], pl_links(lang, pls, [p for p in pls[0] if p != o])
+                          + f'<a class="btn" href="/{lang}/#playlists">{esc(T["playlistsBack"])}</a>')
     alts = '\n'.join(f'<link rel="alternate" hreflang="{l}" href="https://{site}/{l}/{sl[l]}/">' for l in L)
     alts += f'\n<link rel="alternate" hreflang="x-default" href="https://{site}/{DEFAULT}/{sl[DEFAULT]}/">'
     crumbs = {
@@ -161,8 +228,9 @@ def render_occasion(o, lang, L, site, occ):
     s = open(OCC_TEMPLATE, encoding='utf-8').read()
     s = s.replace('{{HEAD}}', meta(lang, t, list(L), url, alts, site, (faq_ld(lang, t), howto_ld(lang, t), crumbs)))
     s = s.replace('{{LANGS}}', langs_menu(lang, L, lambda l: f'/{l}/{sl[l]}/'))
+    s = s.replace('{{FACTS}}', facts).replace('{{OPEN}}', open_).replace('{{NOTE}}', note)
     s = s.replace('{{INTRO}}', ''.join(f'<p class="lead">{esc(p)}</p>' for p in t['intro']))
-    s = s.replace('{{IDEAS}}', ''.join(f'<div class="card"><h3>{esc(a)}</h3><p>{esc(b)}</p></div>' for a, b in t['ideas']))
+    s = s.replace('{{IDEAS}}', ideas).replace('{{RELATED}}', related)
     s = s.replace('{{FAQ}}', faq_html(t))
     return fill(s, lang, t, f'{o}/{lang}')
 
@@ -183,17 +251,20 @@ def build():
     L = json.load(open(STRINGS, encoding='utf-8'))
     site = json.load(open(CONFIG, encoding='utf-8'))['canonical']
     occ = load_occasions(list(L))
+    pls = load_playlists(list(L), occ)
     miss = [l for l in L if not os.path.exists(os.path.join(OG_DIR, f'{l}.jpg'))]
     if miss: raise SystemExit(f'public/img/og/: no share image for {", ".join(miss)}; run: python3 tools/site/og_images.py {" ".join(miss)}')
-    out = {os.path.join('public', l, 'index.html'): render(l, L, site, occ) for l in L}
+    out = {os.path.join('public', l, 'index.html'): render(l, L, site, occ, pls) for l in L}
     for o, sl in occ[0].items():
-        out.update({os.path.join('public', l, sl[l], 'index.html'): render_occasion(o, l, L, site, occ) for l in L})
+        out.update({os.path.join('public', l, sl[l], 'index.html'): render_page('occasion', o, l, L, site, occ, pls) for l in L})
+    for p, m in pls[0].items():
+        out.update({os.path.join('public', l, m['slugs'][l], 'index.html'): render_page('playlist', p, l, L, site, occ, pls) for l in L})
     out[os.path.join('public', 'index.html')] = root_page(L)
     return out, list(L)
 
 
 def leftovers(pages, langs):
-    """Folders under public/<lang>/ that no page writes any more (an occasion removed or renamed)."""
+    """Folders under public/<lang>/ that no page writes any more (an occasion or playlist removed or renamed)."""
     return [os.path.join('public', l, d) for l in langs if os.path.isdir(os.path.join(ROOT, 'public', l))
             for d in sorted(os.listdir(os.path.join(ROOT, 'public', l)))
             if os.path.isdir(os.path.join(ROOT, 'public', l, d)) and os.path.join('public', l, d, 'index.html') not in pages]
@@ -206,7 +277,7 @@ if __name__ == '__main__':
         stale = [p for p, c in pages.items() if not os.path.exists(os.path.join(ROOT, p)) or open(os.path.join(ROOT, p), encoding='utf-8').read() != c]
         if stale or old:
             print('Out of date, run: python3 tools/site/build_site.py\n  ' + '\n  '.join(stale + [d + ' (no longer built: remove it)' for d in old])); sys.exit(1)
-        print('landing and occasion pages up to date'); sys.exit(0)
+        print('landing, occasion and playlist pages up to date'); sys.exit(0)
     for p, c in pages.items():
         os.makedirs(os.path.dirname(os.path.join(ROOT, p)), exist_ok=True)
         open(os.path.join(ROOT, p), 'w', encoding='utf-8').write(c)

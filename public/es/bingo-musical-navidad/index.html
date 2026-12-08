@@ -81,6 +81,11 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .ideas .card{margin:0;padding:18px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.facts li{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
+.note{color:var(--text-muted);font-size:13.5px;line-height:1.5;margin-top:14px;max-width:560px}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -109,7 +114,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
 </div></nav>
 
 <main class="wrap" id="main">
-  <!-- HERO: the occasion and the way in -->
+  <!-- HERO: the occasion or playlist and the way in (playlist pages: facts, Open link and note) -->
   <div class="hero">
     <div>
       <h1 data-t="h1">Bingo musical para Navidad y Nochevieja</h1>
@@ -137,10 +142,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
     </div>
   </section>
 
-  <section id="ideas">
-    <h2 class="t" data-t="ideasTitle">Ideas para tu bingo navideño</h2>
-    <div class="ideas"><div class="card"><h3>Villancicos de todas las épocas</h3><p>Mezcla los villancicos de siempre con el pop navideño de cada década, de los clásicos a los éxitos de ahora. Cada generación tiene su momento, y los de toda la vida se cantan a coro.</p></div><div class="card"><h3>Un bingo con nombre propio</h3><p>«Cena de Nochebuena», «Comida de Navidad en casa de los abuelos» o «Cena de empresa»: el nombre sale en cada cartón y convierte la playlist en una tradición.</p></div><div class="card"><h3>La ronda de las uvas</h3><p>En Nochevieja, guarda una última partida para antes de medianoche. Haz que cada canción suene 30 segundos para que vaya rápida y termina a tiempo para las campanadas.</p></div><div class="card"><h3>Tres generaciones, un cartón</h3><p>Haced la playlist entre todos: pide unas canciones a cada generación. Los más pequeños pueden jugar en equipo con un adulto en el mismo móvil.</p></div><div class="card"><h3>Premios a la altura</h3><p>Jugad a línea, dos líneas y bingo. Los premios pueden ser pequeños: elegir el turrón, librarse de fregar, el último bombón de la caja. Puedes ponerle nombre a cada premio.</p></div></div>
-  </section>
+  <section id="ideas"><h2 class="t">Ideas para tu bingo navideño</h2><div class="ideas"><div class="card"><h3>Villancicos de todas las épocas</h3><p>Mezcla los villancicos de siempre con el pop navideño de cada década, de los clásicos a los éxitos de ahora. Cada generación tiene su momento, y los de toda la vida se cantan a coro.</p></div><div class="card"><h3>Un bingo con nombre propio</h3><p>«Cena de Nochebuena», «Comida de Navidad en casa de los abuelos» o «Cena de empresa»: el nombre sale en cada cartón y convierte la playlist en una tradición.</p></div><div class="card"><h3>La ronda de las uvas</h3><p>En Nochevieja, guarda una última partida para antes de medianoche. Haz que cada canción suene 30 segundos para que vaya rápida y termina a tiempo para las campanadas.</p></div><div class="card"><h3>Tres generaciones, un cartón</h3><p>Haced la playlist entre todos: pide unas canciones a cada generación. Los más pequeños pueden jugar en equipo con un adulto en el mismo móvil.</p></div><div class="card"><h3>Premios a la altura</h3><p>Jugad a línea, dos líneas y bingo. Los premios pueden ser pequeños: elegir el turrón, librarse de fregar, el último bombón de la caja. Puedes ponerle nombre a cada premio.</p></div></div></section><section id="playlists"><h2 class="t">Playlists listas para jugar</h2><p class="lead">Playlists públicas preparadas para una partida: elige una y dale al play.</p><div class="occ"><a class="btn" href="/es/bingo-musical-exitos-navidad/">Éxitos de Navidad</a></div></section>
 
   <section id="faq">
     <h2 class="t" data-t="faqTitle">Preguntas</h2>

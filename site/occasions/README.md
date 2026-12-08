@@ -4,6 +4,10 @@ One page per occasion and language, for search engines and for people looking fo
 party: `public/<lang>/<slug>/index.html`, e.g. `/es/bingo-musical-navidad/`. The landing links to
 every occasion in its "Ideas for your party" block.
 
+Ready-to-play playlist pages (`/es/bingo-musical-anos-80/`…) are a sibling set built from the same
+template: `site/playlists/README.md`. A playlist with `"occasion": "<id>"` is linked from that
+occasion's page, and links back to it.
+
 `python3 tools/site/build_site.py` builds them with the landing pages, from
 `site/occasion.template.html` and the files here. CI runs it with `--check` (it fails if a page
 is out of date or a folder of a removed occasion is still there) and `tools/site/seo_check.py`.
@@ -15,8 +19,8 @@ site/occasions/
 ```
 
 The id is English (`christmas`). Slugs are visible text, so they are localised: lowercase ASCII,
-`a-z`, `0-9` and `-` only (`bingo-musical-navidad`). The Worker (`src/worker.js`) reads
-`occasions.json` to serve the pages and list them in `/sitemap.xml`.
+`a-z`, `0-9` and `-` only (`bingo-musical-navidad`), and different from every playlist slug. The
+Worker (`src/worker.js`) reads `occasions.json` to serve the pages and list them in `/sitemap.xml`.
 
 Keys of `occasion.json`: `linkLabel` (the landing's link), `metaTitle` (10–70 characters),
 `metaDesc` (70–160), `ogDesc`, `h1`, `lead`, `introTitle`, `intro` (paragraphs), `howTitle`,

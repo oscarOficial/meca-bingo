@@ -81,6 +81,11 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .ideas .card{margin:0;padding:18px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.facts li{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
+.note{color:var(--text-muted);font-size:13.5px;line-height:1.5;margin-top:14px;max-width:560px}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -109,7 +114,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
 </div></nav>
 
 <main class="wrap" id="main">
-  <!-- HERO: the occasion and the way in -->
+  <!-- HERO: the occasion or playlist and the way in (playlist pages: facts, Open link and note) -->
   <div class="hero">
     <div>
       <h1 data-t="h1">Muzyczne bingo na święta i Sylwestra</h1>
@@ -137,10 +142,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
     </div>
   </section>
 
-  <section id="ideas">
-    <h2 class="t" data-t="ideasTitle">Pomysły na świąteczne bingo</h2>
-    <div class="ideas"><div class="card"><h3>Kolędy i piosenki z każdej epoki</h3><p>Połącz tradycyjne kolędy i pastorałki ze świątecznym popem z różnych dekad, od starych klasyków po dzisiejsze hity. Każde pokolenie ma swoją chwilę, a kolędy śpiewa się chórem.</p></div><div class="card"><h3>Gra z własną nazwą</h3><p>„Święta u babci”, „Drugi dzień świąt z kuzynami” albo „Firmowa wigilia”: nazwa jest na każdym kuponie i zmienia playlistę w rodzinną tradycję.</p></div><div class="card"><h3>Runda przed północą</h3><p>W Sylwestra zostaw ostatnią grę na minuty przed północą. Niech każda piosenka gra 30 sekund, żeby szło szybko, i skończ w sam raz na odliczanie.</p></div><div class="card"><h3>Trzy pokolenia, jeden kupon</h3><p>Zróbcie playlistę razem: poproś każde pokolenie o kilka piosenek. Małe dzieci mogą grać w drużynie z dorosłym na jednym telefonie.</p></div><div class="card"><h3>Nagrody na miarę święta</h3><p>Grajcie o linię, dwie linie i pełny kupon. Nagrody mogą być drobne: wybór ciasta, zwolnienie ze zmywania, ostatnia czekoladka z pudełka. Każdą nagrodę możesz nazwać po swojemu.</p></div></div>
-  </section>
+  <section id="ideas"><h2 class="t">Pomysły na świąteczne bingo</h2><div class="ideas"><div class="card"><h3>Kolędy i piosenki z każdej epoki</h3><p>Połącz tradycyjne kolędy i pastorałki ze świątecznym popem z różnych dekad, od starych klasyków po dzisiejsze hity. Każde pokolenie ma swoją chwilę, a kolędy śpiewa się chórem.</p></div><div class="card"><h3>Gra z własną nazwą</h3><p>„Święta u babci”, „Drugi dzień świąt z kuzynami” albo „Firmowa wigilia”: nazwa jest na każdym kuponie i zmienia playlistę w rodzinną tradycję.</p></div><div class="card"><h3>Runda przed północą</h3><p>W Sylwestra zostaw ostatnią grę na minuty przed północą. Niech każda piosenka gra 30 sekund, żeby szło szybko, i skończ w sam raz na odliczanie.</p></div><div class="card"><h3>Trzy pokolenia, jeden kupon</h3><p>Zróbcie playlistę razem: poproś każde pokolenie o kilka piosenek. Małe dzieci mogą grać w drużynie z dorosłym na jednym telefonie.</p></div><div class="card"><h3>Nagrody na miarę święta</h3><p>Grajcie o linię, dwie linie i pełny kupon. Nagrody mogą być drobne: wybór ciasta, zwolnienie ze zmywania, ostatnia czekoladka z pudełka. Każdą nagrodę możesz nazwać po swojemu.</p></div></div></section><section id="playlists"><h2 class="t">Playlisty gotowe do gry</h2><p class="lead">Publiczne playlisty gotowe na rozgrywkę: wybierz jedną i włącz muzykę.</p><div class="occ"><a class="btn" href="/pl/muzyczne-bingo-hity-swiateczne/">Świąteczne hity</a></div></section>
 
   <section id="faq">
     <h2 class="t" data-t="faqTitle">Pytania</h2>

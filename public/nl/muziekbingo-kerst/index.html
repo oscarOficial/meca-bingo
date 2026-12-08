@@ -81,6 +81,11 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .ideas .card{margin:0;padding:18px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.facts li{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
+.note{color:var(--text-muted);font-size:13.5px;line-height:1.5;margin-top:14px;max-width:560px}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -109,7 +114,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
 </div></nav>
 
 <main class="wrap" id="main">
-  <!-- HERO: the occasion and the way in -->
+  <!-- HERO: the occasion or playlist and the way in (playlist pages: facts, Open link and note) -->
   <div class="hero">
     <div>
       <h1 data-t="h1">Muziekbingo voor kerst en oud en nieuw</h1>
@@ -137,10 +142,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
     </div>
   </section>
 
-  <section id="ideas">
-    <h2 class="t" data-t="ideasTitle">Ideeën voor je kerstbingo</h2>
-    <div class="ideas"><div class="card"><h3>Kerstliedjes uit elk decennium</h3><p>Mix klassieke kerstliederen met kerstpop uit elk decennium, van de oude crooners tot de hits van nu. Elke generatie heeft zijn moment, en de oude nummers zingt iedereen mee.</p></div><div class="card"><h3>Een spel met een eigen naam</h3><p>‘Kerstdiner bij oma’, ‘Tweede kerstdag met de neven’ of ‘Kerstborrel op kantoor’: de naam staat op elke kaart en maakt van de playlist een traditie.</p></div><div class="card"><h3>De middernachtronde</h3><p>Bewaar op oudejaarsavond een laatste spel voor de minuten voor twaalf. Laat elk nummer 30 seconden spelen zodat het snel gaat, en stop op tijd voor het aftellen.</p></div><div class="card"><h3>Drie generaties, één kaart</h3><p>Maak de playlist samen: vraag elke generatie om een paar nummers. Kleine kinderen spelen in een team met een volwassene op dezelfde telefoon.</p></div><div class="card"><h3>Prijzen die bij het feest passen</h3><p>Speel om een rij, twee rijen en een volle kaart. De prijzen mogen klein zijn: het toetje kiezen, niet hoeven afwassen, de laatste oliebol. Je kunt elke prijs een eigen naam geven.</p></div></div>
-  </section>
+  <section id="ideas"><h2 class="t">Ideeën voor je kerstbingo</h2><div class="ideas"><div class="card"><h3>Kerstliedjes uit elk decennium</h3><p>Mix klassieke kerstliederen met kerstpop uit elk decennium, van de oude crooners tot de hits van nu. Elke generatie heeft zijn moment, en de oude nummers zingt iedereen mee.</p></div><div class="card"><h3>Een spel met een eigen naam</h3><p>‘Kerstdiner bij oma’, ‘Tweede kerstdag met de neven’ of ‘Kerstborrel op kantoor’: de naam staat op elke kaart en maakt van de playlist een traditie.</p></div><div class="card"><h3>De middernachtronde</h3><p>Bewaar op oudejaarsavond een laatste spel voor de minuten voor twaalf. Laat elk nummer 30 seconden spelen zodat het snel gaat, en stop op tijd voor het aftellen.</p></div><div class="card"><h3>Drie generaties, één kaart</h3><p>Maak de playlist samen: vraag elke generatie om een paar nummers. Kleine kinderen spelen in een team met een volwassene op dezelfde telefoon.</p></div><div class="card"><h3>Prijzen die bij het feest passen</h3><p>Speel om een rij, twee rijen en een volle kaart. De prijzen mogen klein zijn: het toetje kiezen, niet hoeven afwassen, de laatste oliebol. Je kunt elke prijs een eigen naam geven.</p></div></div></section><section id="playlists"><h2 class="t">Playlists klaar om te spelen</h2><p class="lead">Openbare playlists die klaar zijn voor een spel: kies er een en druk op play.</p><div class="occ"><a class="btn" href="/nl/muziekbingo-kersthits/">Kersthits</a></div></section>
 
   <section id="faq">
     <h2 class="t" data-t="faqTitle">Vragen</h2>

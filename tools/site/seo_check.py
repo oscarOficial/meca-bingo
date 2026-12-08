@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Basic SEO checks for the landing pages and the occasion pages (runs in CI).
+"""Basic SEO checks for the landing pages, the occasion pages and the playlist pages (runs in CI).
 
     python3 tools/site/seo_check.py
 """
-import json, os, re, sys
+import json, os, re, sys, urllib.parse
 from html.parser import HTMLParser
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 LANGS = list(json.load(open(os.path.join(ROOT, 'site', 'landing.i18n.json'), encoding='utf-8')))
 SITE = json.load(open(os.path.join(ROOT, 'site.config.json'), encoding='utf-8'))['canonical']
 OCCASIONS = json.load(open(os.path.join(ROOT, 'site', 'occasions', 'occasions.json'), encoding='utf-8'))
+PLAYLISTS = json.load(open(os.path.join(ROOT, 'site', 'playlists', 'playlists.json'), encoding='utf-8'))
 
 
 class Page(HTMLParser):
@@ -83,6 +84,8 @@ for lang in LANGS:
     links = {a.get('href') for a in tags('a')}
     for o, sl in OCCASIONS.items():
         check(f'/{lang}/{sl[lang]}/' in links, f'/{lang}/: links to the {o} page /{lang}/{sl[lang]}/')
+    for p, m in PLAYLISTS.items():
+        check(f'/{lang}/{m["slugs"][lang]}/' in links, f'/{lang}/: links to the {p} playlist page /{lang}/{m["slugs"][lang]}/')
 
 # occasion pages: /<lang>/<slug>/, x-default is the English one
 for o, sl in OCCASIONS.items():
@@ -90,6 +93,24 @@ for o, sl in OCCASIONS.items():
     for lang in LANGS:
         page(os.path.join(ROOT, 'public', lang, sl[lang], 'index.html'), f'/{lang}/{sl[lang]}/', alts[lang],
              alts, alts['en'], ('FAQPage', 'HowTo', 'BreadcrumbList'))
+
+# playlist pages: like the occasion ones, plus the Play button, the Open link, no provider picture, and the occasion link both ways
+for p, m in PLAYLISTS.items():
+    sl = m['slugs']
+    alts = {l: f'https://{SITE}/{l}/{sl[l]}/' for l in LANGS}
+    play = '/host.html?playlist=' + urllib.parse.quote(m['url'], safe="-_.!~*'()")
+    for lang in LANGS:
+        label = f'/{lang}/{sl[lang]}/'
+        tags = page(os.path.join(ROOT, 'public', lang, sl[lang], 'index.html'), label, alts[lang], alts, alts['en'], ('FAQPage', 'HowTo', 'BreadcrumbList'))
+        links = {a.get('href') for a in tags('a')}
+        check(play in links, f'{label}: a Play button to {play}')
+        check(any(a.get('href') == m['url'] and a.get('target') == '_blank' and a.get('rel') == 'noopener' for a in tags('a')), f'{label}: an Open link to {m["url"]} (new tab, noopener)')
+        check(not any(m['provider'].lower() in (a.get('src', '') + a.get('alt', '')).lower() for a in tags('img')), f'{label}: no {m["provider"]} picture')
+        o = m.get('occasion')
+        if o:
+            check(f'/{lang}/{OCCASIONS[o][lang]}/' in links, f'{label}: links to the {o} occasion page')
+            occ = os.path.join(ROOT, 'public', lang, OCCASIONS[o][lang], 'index.html')
+            check(f'href="/{lang}/{sl[lang]}/"' in open(occ, encoding='utf-8').read(), f'/{lang}/{OCCASIONS[o][lang]}/: links to the {p} playlist page')
 
 print(f'{n - len(fails)}/{n} SEO checks passed')
 for f in fails: print('- ❌', f)
