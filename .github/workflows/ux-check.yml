@@ -15,8 +15,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - run: node tests/patterns.test.js
       - name: Landing pages are up to date
@@ -35,8 +35,8 @@ jobs:
       matrix:
         skin: [dance-floor, classic, street-party, flamenco-fair, board-game]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Run UX checks (${{ matrix.skin }})
@@ -47,7 +47,7 @@ jobs:
         run: |
           echo "## ${{ matrix.skin }}" >> "$GITHUB_STEP_SUMMARY"
           cat ux-report/report.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ux-report-${{ matrix.skin }}
