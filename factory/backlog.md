@@ -278,6 +278,12 @@ When the task is merged: `- [x] <title> → task/<id>`. Done by hand: `- [x] <ti
     Páginas con playlists públicas listas para jugar (años 80, reggaetón, Navidad…), cada una con un botón "Jugar con esta playlist".
     Decisions (human, 8 Dec): the human chooses the playlists and gives the public links; don't start until they are listed under this item. All 8 languages.
     Note: reuse the occasion pages system. Each page: a description of the playlist, its number of songs (enough for how many players, per the README table), the provider, a link to open it, and a button to `/host.html?playlist=<url>` (the landing's paste form already uses that parameter). No song lists copied from providers unless the spec checks it's allowed; no provider logos (the footer already says we aren't related to them). Sitemap, hreflang, links from the landing and from the matching occasion page.
+    Playlists (human asked Claude to pick them, 9 Dec; each checked with `src/playlist.js`, song count on 9 Dec; Spotify editorial playlists rotate, so don't print exact counts or track lists on the page):
+    - 80s: https://open.spotify.com/playlist/37i9dQZF1DX4UtSsGT1Sbe (Spotify "All Out 80s", 100 imported: Spotify's 100 limit)
+    - 90s: https://open.spotify.com/playlist/37i9dQZF1DXbTxeAdrVG2l (Spotify "All Out 90s", 100 imported)
+    - 2000s: https://open.spotify.com/playlist/37i9dQZF1DX4o1oenSJRJd (Spotify "All Out 2000s", 100 imported)
+    - Reggaeton: https://open.spotify.com/playlist/37i9dQZF1DX8SfyqmSFDwe (Spotify "Old School Reggaeton", 54: up to 12 players)
+    - Christmas: https://open.spotify.com/playlist/37i9dQZF1DX0Yxoavh5qJV (Spotify "Christmas Hits", 92); link it from the Christmas occasion page.
 - [x] Share image per language → task/share-image-per-language
     Imagen para compartir (og:image) en cada idioma, con el titular, en vez de la misma captura en inglés para todos.
     Note: today every language uses `https://<site>/img/host.jpg` (1280×800, English UI) as `og:image` and in the WebApplication JSON-LD (`tools/site/build_site.py` `head()`). Generate one 1200×630 image per language at build time (e.g. a Playwright screenshot of a small HTML card: logo, `heroTitle`, a phone with the card, default skin), stored in `public/img/og/<lang>.jpg`, with `og:image:alt` translated. Also for the occasion pages if they exist by then (one per page and language, or the language's one: the spec decides). Check it with `seo_check.py`.
