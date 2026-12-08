@@ -137,6 +137,15 @@ Collect:
   touching".
 - Criteria in `build.md` that are `[manual]` or `not verified`.
 - The Notes of the last review.
+- **Extension impact**: whether the branch changes `extension/`, `site.config.json`, or anything the
+  extension relies on (the messages and page hooks it reads in `public/js/`, the domains it runs
+  on), so that users would need a new store version. Check the diff yourself; don't rely on the
+  roles' reports.
+
+If it does, open the report with a line of its own, before anything else:
+`⚠️ EXTENSION: this task needs a new extension version in the stores (<what changed>).` The human
+wants to know every time, also when the change looks small. Merging still doesn't release it:
+releases go through `extension/RELEASING.md`.
 
 Show the human a short report: what the task does now, each acceptance criterion with its result,
 the review verdict and how many rounds it took, and, as **needs your check**, the sensitive paths,
