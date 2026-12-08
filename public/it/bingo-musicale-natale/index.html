@@ -81,6 +81,11 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .ideas .card{margin:0;padding:18px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.facts li{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
+.note{color:var(--text-muted);font-size:13.5px;line-height:1.5;margin-top:14px;max-width:560px}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -109,7 +114,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
 </div></nav>
 
 <main class="wrap" id="main">
-  <!-- HERO: the occasion and the way in -->
+  <!-- HERO: the occasion or playlist and the way in (playlist pages: facts, Open link and note) -->
   <div class="hero">
     <div>
       <h1 data-t="h1">Tombola musicale per Natale e Capodanno</h1>
@@ -137,10 +142,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
     </div>
   </section>
 
-  <section id="ideas">
-    <h2 class="t" data-t="ideasTitle">Idee per la tua tombola di Natale</h2>
-    <div class="ideas"><div class="card"><h3>Canzoni di Natale di ogni epoca</h3><p>Mescola i canti tradizionali con il pop natalizio di ogni decennio, dai grandi classici ai successi di oggi. Ogni generazione ha il suo momento, e le canzoni di sempre si cantano in coro.</p></div><div class="card"><h3>Una partita con il suo nome</h3><p>«Cenone della Vigilia», «Pranzo di Natale dai nonni» o «Festa di Natale in ufficio»: il nome appare su ogni cartella e trasforma la playlist in una tradizione.</p></div><div class="card"><h3>Il giro di mezzanotte</h3><p>A Capodanno tieni un’ultima partita per i minuti prima di mezzanotte. Fai suonare ogni canzone 30 secondi, così va veloce, e chiudi in tempo per il conto alla rovescia.</p></div><div class="card"><h3>Tre generazioni, una cartella</h3><p>Fate la playlist insieme: chiedi qualche canzone a ogni generazione. I più piccoli possono giocare in squadra con un adulto sullo stesso telefono.</p></div><div class="card"><h3>Premi da festa</h3><p>Giocate per linea, due linee e tombola. I premi possono essere piccoli: scegliere tra panettone e pandoro, saltare i piatti da lavare, l’ultimo cioccolatino della scatola. Puoi dare un nome a ogni premio.</p></div></div>
-  </section>
+  <section id="ideas"><h2 class="t">Idee per la tua tombola di Natale</h2><div class="ideas"><div class="card"><h3>Canzoni di Natale di ogni epoca</h3><p>Mescola i canti tradizionali con il pop natalizio di ogni decennio, dai grandi classici ai successi di oggi. Ogni generazione ha il suo momento, e le canzoni di sempre si cantano in coro.</p></div><div class="card"><h3>Una partita con il suo nome</h3><p>«Cenone della Vigilia», «Pranzo di Natale dai nonni» o «Festa di Natale in ufficio»: il nome appare su ogni cartella e trasforma la playlist in una tradizione.</p></div><div class="card"><h3>Il giro di mezzanotte</h3><p>A Capodanno tieni un’ultima partita per i minuti prima di mezzanotte. Fai suonare ogni canzone 30 secondi, così va veloce, e chiudi in tempo per il conto alla rovescia.</p></div><div class="card"><h3>Tre generazioni, una cartella</h3><p>Fate la playlist insieme: chiedi qualche canzone a ogni generazione. I più piccoli possono giocare in squadra con un adulto sullo stesso telefono.</p></div><div class="card"><h3>Premi da festa</h3><p>Giocate per linea, due linee e tombola. I premi possono essere piccoli: scegliere tra panettone e pandoro, saltare i piatti da lavare, l’ultimo cioccolatino della scatola. Puoi dare un nome a ogni premio.</p></div></div></section><section id="playlists"><h2 class="t">Playlist pronte per giocare</h2><p class="lead">Playlist pubbliche pronte per una partita: scegline una e premi play.</p><div class="occ"><a class="btn" href="/it/bingo-musicale-successi-natale/">Successi di Natale</a></div></section>
 
   <section id="faq">
     <h2 class="t" data-t="faqTitle">Domande</h2>

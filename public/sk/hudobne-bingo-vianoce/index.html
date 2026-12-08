@@ -81,6 +81,11 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .ideas .card{margin:0;padding:18px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.facts li{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
+.note{color:var(--text-muted);font-size:13.5px;line-height:1.5;margin-top:14px;max-width:560px}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -109,7 +114,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
 </div></nav>
 
 <main class="wrap" id="main">
-  <!-- HERO: the occasion and the way in -->
+  <!-- HERO: the occasion or playlist and the way in (playlist pages: facts, Open link and note) -->
   <div class="hero">
     <div>
       <h1 data-t="h1">Hudobné bingo na Vianoce a Silvester</h1>
@@ -137,10 +142,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
     </div>
   </section>
 
-  <section id="ideas">
-    <h2 class="t" data-t="ideasTitle">Nápady na vianočné bingo</h2>
-    <div class="ideas"><div class="card"><h3>Koledy a pesničky každej doby</h3><p>Zmiešaj tradičné koledy s vianočným popom z rôznych desaťročí, od starých klasík po dnešné hity. Každá generácia má svoju chvíľu a koledy sa spievajú zborovo.</p></div><div class="card"><h3>Hra s vlastným názvom</h3><p>„Vianoce u babky“, „Na Štefana s bratrancami“ alebo „Firemný vianočný večierok“: názov je na každom tikete a z playlistu urobí rodinnú tradíciu.</p></div><div class="card"><h3>Kolo pred polnocou</h3><p>Na Silvestra si nechaj poslednú hru na minúty pred polnocou. Nech každá pesnička hrá 30 sekúnd, aby to išlo rýchlo, a skonči presne na odpočítavanie.</p></div><div class="card"><h3>Tri generácie, jeden tiket</h3><p>Spravte playlist spolu: popros každú generáciu o pár pesničiek. Malé deti môžu hrať v tíme s dospelým na jednom mobile.</p></div><div class="card"><h3>Výhry, ktoré sa hodia k sviatkom</h3><p>Hrajte o rad, dva rady a plný tiket. Výhry môžu byť drobné: výber koláča, oslobodenie od umývania riadu, posledná čokoládka z bonboniéry. Každú výhru môžeš pomenovať po svojom.</p></div></div>
-  </section>
+  <section id="ideas"><h2 class="t">Nápady na vianočné bingo</h2><div class="ideas"><div class="card"><h3>Koledy a pesničky každej doby</h3><p>Zmiešaj tradičné koledy s vianočným popom z rôznych desaťročí, od starých klasík po dnešné hity. Každá generácia má svoju chvíľu a koledy sa spievajú zborovo.</p></div><div class="card"><h3>Hra s vlastným názvom</h3><p>„Vianoce u babky“, „Na Štefana s bratrancami“ alebo „Firemný vianočný večierok“: názov je na každom tikete a z playlistu urobí rodinnú tradíciu.</p></div><div class="card"><h3>Kolo pred polnocou</h3><p>Na Silvestra si nechaj poslednú hru na minúty pred polnocou. Nech každá pesnička hrá 30 sekúnd, aby to išlo rýchlo, a skonči presne na odpočítavanie.</p></div><div class="card"><h3>Tri generácie, jeden tiket</h3><p>Spravte playlist spolu: popros každú generáciu o pár pesničiek. Malé deti môžu hrať v tíme s dospelým na jednom mobile.</p></div><div class="card"><h3>Výhry, ktoré sa hodia k sviatkom</h3><p>Hrajte o rad, dva rady a plný tiket. Výhry môžu byť drobné: výber koláča, oslobodenie od umývania riadu, posledná čokoládka z bonboniéry. Každú výhru môžeš pomenovať po svojom.</p></div></div></section><section id="playlists"><h2 class="t">Playlisty pripravené na hru</h2><p class="lead">Verejné playlisty pripravené na hru: vyber si jeden a pusti hudbu.</p><div class="occ"><a class="btn" href="/sk/hudobne-bingo-vianocne-hity/">Vianočné hity</a></div></section>
 
   <section id="faq">
     <h2 class="t" data-t="faqTitle">Otázky</h2>

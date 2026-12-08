@@ -81,6 +81,11 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .ideas .card{margin:0;padding:18px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.facts li{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
+.note{color:var(--text-muted);font-size:13.5px;line-height:1.5;margin-top:14px;max-width:560px}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -109,7 +114,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
 </div></nav>
 
 <main class="wrap" id="main">
-  <!-- HERO: the occasion and the way in -->
+  <!-- HERO: the occasion or playlist and the way in (playlist pages: facts, Open link and note) -->
   <div class="hero">
     <div>
       <h1 data-t="h1">Christmas music bingo</h1>
@@ -137,10 +142,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
     </div>
   </section>
 
-  <section id="ideas">
-    <h2 class="t" data-t="ideasTitle">Ideas for your Christmas game</h2>
-    <div class="ideas"><div class="card"><h3>Carols from every era</h3><p>Mix traditional carols with the Christmas pop of every decade, from the old crooners to today&#x27;s hits. Each generation gets its moment, and everyone sings along to the old favourites.</p></div><div class="card"><h3>A game with its own name</h3><p>&quot;Christmas Eve dinner&quot;, &quot;Boxing Day at Nan&#x27;s&quot; or &quot;Office Christmas party&quot;: the name is on every card and turns the playlist into a family tradition.</p></div><div class="card"><h3>The midnight round</h3><p>On New Year&#x27;s Eve, keep one last game for the minutes before midnight. Set each song to play for 30 seconds so it moves fast, and finish in time for the countdown.</p></div><div class="card"><h3>Three generations, one card</h3><p>Build the playlist together: ask each generation for a few songs. Little ones can team up with a grown-up on the same phone.</p></div><div class="card"><h3>Prizes that suit the night</h3><p>Play for a line, two lines and a full card. Prizes can be small: choosing the dessert, skipping the washing-up, the last chocolate in the box. You can give each prize its own name.</p></div></div>
-  </section>
+  <section id="ideas"><h2 class="t">Ideas for your Christmas game</h2><div class="ideas"><div class="card"><h3>Carols from every era</h3><p>Mix traditional carols with the Christmas pop of every decade, from the old crooners to today&#x27;s hits. Each generation gets its moment, and everyone sings along to the old favourites.</p></div><div class="card"><h3>A game with its own name</h3><p>&quot;Christmas Eve dinner&quot;, &quot;Boxing Day at Nan&#x27;s&quot; or &quot;Office Christmas party&quot;: the name is on every card and turns the playlist into a family tradition.</p></div><div class="card"><h3>The midnight round</h3><p>On New Year&#x27;s Eve, keep one last game for the minutes before midnight. Set each song to play for 30 seconds so it moves fast, and finish in time for the countdown.</p></div><div class="card"><h3>Three generations, one card</h3><p>Build the playlist together: ask each generation for a few songs. Little ones can team up with a grown-up on the same phone.</p></div><div class="card"><h3>Prizes that suit the night</h3><p>Play for a line, two lines and a full card. Prizes can be small: choosing the dessert, skipping the washing-up, the last chocolate in the box. You can give each prize its own name.</p></div></div></section><section id="playlists"><h2 class="t">Ready-to-play playlists</h2><p class="lead">Public playlists that are ready for a game: pick one and press play.</p><div class="occ"><a class="btn" href="/en/christmas-hits-music-bingo/">Christmas hits</a></div></section>
 
   <section id="faq">
     <h2 class="t" data-t="faqTitle">Questions</h2>

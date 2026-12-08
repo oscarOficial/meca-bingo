@@ -81,6 +81,11 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .ideas .card{margin:0;padding:18px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.facts li{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
+.note{color:var(--text-muted);font-size:13.5px;line-height:1.5;margin-top:14px;max-width:560px}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -109,7 +114,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
 </div></nav>
 
 <main class="wrap" id="main">
-  <!-- HERO: the occasion and the way in -->
+  <!-- HERO: the occasion or playlist and the way in (playlist pages: facts, Open link and note) -->
   <div class="hero">
     <div>
       <h1 data-t="h1">Musikbingo für Weihnachten und Silvester</h1>
@@ -137,10 +142,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
     </div>
   </section>
 
-  <section id="ideas">
-    <h2 class="t" data-t="ideasTitle">Ideen für dein Weihnachtsbingo</h2>
-    <div class="ideas"><div class="card"><h3>Weihnachtslieder aus allen Jahrzehnten</h3><p>Misch traditionelle Weihnachtslieder mit Weihnachtspop aus jedem Jahrzehnt, von den alten Klassikern bis zu den Hits von heute. Jede Generation hat ihren Moment, und bei den alten Liedern singen alle mit.</p></div><div class="card"><h3>Ein Spiel mit eigenem Namen</h3><p>„Heiligabend bei Oma“, „Zweiter Feiertag mit den Cousins“ oder „Weihnachtsfeier im Büro“: Der Name steht auf jeder Karte und macht aus der Playlist eine Tradition.</p></div><div class="card"><h3>Die Mitternachtsrunde</h3><p>Heb dir an Silvester ein letztes Spiel für die Minuten vor Mitternacht auf. Lass jeden Song 30 Sekunden laufen, damit es schnell geht, und hör rechtzeitig zum Countdown auf.</p></div><div class="card"><h3>Drei Generationen, eine Karte</h3><p>Stellt die Playlist gemeinsam zusammen: Jede Generation wünscht sich ein paar Lieder. Kleine Kinder spielen im Team mit einem Erwachsenen am selben Handy.</p></div><div class="card"><h3>Preise, die zum Fest passen</h3><p>Spielt um eine Reihe, zwei Reihen und die volle Karte. Die Preise dürfen klein sein: das Dessert aussuchen, nicht abwaschen müssen, die letzte Praline aus der Schachtel. Jedem Preis kannst du einen eigenen Namen geben.</p></div></div>
-  </section>
+  <section id="ideas"><h2 class="t">Ideen für dein Weihnachtsbingo</h2><div class="ideas"><div class="card"><h3>Weihnachtslieder aus allen Jahrzehnten</h3><p>Misch traditionelle Weihnachtslieder mit Weihnachtspop aus jedem Jahrzehnt, von den alten Klassikern bis zu den Hits von heute. Jede Generation hat ihren Moment, und bei den alten Liedern singen alle mit.</p></div><div class="card"><h3>Ein Spiel mit eigenem Namen</h3><p>„Heiligabend bei Oma“, „Zweiter Feiertag mit den Cousins“ oder „Weihnachtsfeier im Büro“: Der Name steht auf jeder Karte und macht aus der Playlist eine Tradition.</p></div><div class="card"><h3>Die Mitternachtsrunde</h3><p>Heb dir an Silvester ein letztes Spiel für die Minuten vor Mitternacht auf. Lass jeden Song 30 Sekunden laufen, damit es schnell geht, und hör rechtzeitig zum Countdown auf.</p></div><div class="card"><h3>Drei Generationen, eine Karte</h3><p>Stellt die Playlist gemeinsam zusammen: Jede Generation wünscht sich ein paar Lieder. Kleine Kinder spielen im Team mit einem Erwachsenen am selben Handy.</p></div><div class="card"><h3>Preise, die zum Fest passen</h3><p>Spielt um eine Reihe, zwei Reihen und die volle Karte. Die Preise dürfen klein sein: das Dessert aussuchen, nicht abwaschen müssen, die letzte Praline aus der Schachtel. Jedem Preis kannst du einen eigenen Namen geben.</p></div></div></section><section id="playlists"><h2 class="t">Playlists, fertig zum Spielen</h2><p class="lead">Öffentliche Playlists, bereit für eine Runde: such dir eine aus und drück auf Play.</p><div class="occ"><a class="btn" href="/de/musik-bingo-weihnachtshits/">Weihnachtshits</a></div></section>
 
   <section id="faq">
     <h2 class="t" data-t="faqTitle">Fragen</h2>

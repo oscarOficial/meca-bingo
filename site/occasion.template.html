@@ -46,6 +46,11 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .ideas .card{margin:0;padding:18px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.facts li{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
+.note{color:var(--text-muted);font-size:13.5px;line-height:1.5;margin-top:14px;max-width:560px}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -74,12 +79,12 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
 </div></nav>
 
 <main class="wrap" id="main">
-  <!-- HERO: the occasion and the way in -->
+  <!-- HERO: the occasion or playlist and the way in (playlist pages: facts, Open link and note) -->
   <div class="hero">
     <div>
       <h1 data-t="h1"></h1>
-      <p class="lead" data-t="lead"></p>
-      <div class="cta"><a class="btn big" href="/host.html" data-t="cta"></a></div>
+      <p class="lead" data-t="lead"></p>{{FACTS}}
+      <div class="cta"><a class="btn big" href="{{ctaHref}}" data-t="cta"></a>{{OPEN}}</div>{{NOTE}}
     </div>
     <img class="shot" data-skin-img="host" src="/img/skins/{{skin}}/{{lang}}/host.jpg" alt="{{altHost}}" width="1280" height="800" fetchpriority="high">
   </div>
@@ -102,17 +107,14 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
     </div>
   </section>
 
-  <section id="ideas">
-    <h2 class="t" data-t="ideasTitle"></h2>
-    <div class="ideas">{{IDEAS}}</div>
-  </section>
+  {{IDEAS}}{{RELATED}}
 
   <section id="faq">
     <h2 class="t" data-t="faqTitle"></h2>
     <div style="margin-top:20px">{{FAQ}}</div>
   </section>
 
-  <div class="final"><h2 class="t" data-t="finalTitle"></h2><p class="lead" style="margin:0 auto 22px" data-t="finalLead"></p><div class="cta"><a class="btn big" href="/host.html" data-t="cta"></a></div></div>
+  <div class="final"><h2 class="t" data-t="finalTitle"></h2><p class="lead" style="margin:0 auto 22px" data-t="finalLead"></p><div class="cta"><a class="btn big" href="{{ctaHref}}" data-t="cta"></a></div></div>
 
   <footer style="line-height:1.6"><span>© <a href="/{{lang}}/">Meca Bingo</a> · <span data-t="fTm"></span></span><span><a href="/privacy.html?lang={{lang}}" data-t="fPrivacy"></a> · <a href="/extension.html" data-t="fExt"></a><span id="rateWrap" hidden> · <a id="rateLink" target="_blank" rel="noopener" data-t="fRate"></a></span> · <button type="button" id="shareBtn" data-t="fShare"></button><span role="status" id="shareMsg"><span hidden data-t="fShareCopied"></span></span> · <a href="mailto:info@mecabingo.oscasais.es">info@mecabingo.oscasais.es</a> · <a href="https://github.com/oscarOficial/meca-bingo">GitHub</a></span></footer>
 </main>

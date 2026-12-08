@@ -81,6 +81,11 @@ h2.t{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin-bottom:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr}}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
 .ideas .card{margin:0;padding:18px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.facts li{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14.5px}
+.note{color:var(--text-muted);font-size:13.5px;line-height:1.5;margin-top:14px;max-width:560px}
+.occ{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.occ .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:48px;white-space:normal}
 details.q{background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px}
 details.q summary{font-weight:700;cursor:pointer;font-size:16px;list-style:none}
 details.q summary::after{content:'+';float:right;color:var(--text-accent);font-weight:800}
@@ -109,7 +114,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
 </div></nav>
 
 <main class="wrap" id="main">
-  <!-- HERO: the occasion and the way in -->
+  <!-- HERO: the occasion or playlist and the way in (playlist pages: facts, Open link and note) -->
   <div class="hero">
     <div>
       <h1 data-t="h1">Bingo musical de Noël et du Nouvel An</h1>
@@ -137,10 +142,7 @@ footer button{background:none;border:0;padding:0;font:inherit;color:var(--text-m
     </div>
   </section>
 
-  <section id="ideas">
-    <h2 class="t" data-t="ideasTitle">Des idées pour ta partie de Noël</h2>
-    <div class="ideas"><div class="card"><h3>Des chants de Noël de toutes les époques</h3><p>Mélange les chants traditionnels et la pop de Noël de chaque décennie, des grands classiques aux tubes d’aujourd’hui. Chaque génération a son moment, et les vieux airs se chantent en chœur.</p></div><div class="card"><h3>Une partie qui porte un nom</h3><p>« Réveillon chez Mamie », « Repas de Noël des cousins » ou « Soirée de Noël du bureau » : le nom apparaît sur chaque carton et fait de la playlist une tradition.</p></div><div class="card"><h3>La manche de minuit</h3><p>À la Saint-Sylvestre, garde une dernière partie pour les minutes avant minuit. Règle chaque chanson sur 30 secondes pour que ça aille vite, et termine à temps pour le compte à rebours.</p></div><div class="card"><h3>Trois générations, un carton</h3><p>Faites la playlist ensemble : demande quelques chansons à chaque génération. Les plus petits peuvent faire équipe avec un adulte sur le même téléphone.</p></div><div class="card"><h3>Des lots qui vont avec la fête</h3><p>Jouez la ligne, les deux lignes et le carton plein. Les lots peuvent être tout petits : choisir la part de bûche, échapper à la vaisselle, le dernier chocolat de la boîte. Tu peux donner un nom à chaque prix.</p></div></div>
-  </section>
+  <section id="ideas"><h2 class="t">Des idées pour ta partie de Noël</h2><div class="ideas"><div class="card"><h3>Des chants de Noël de toutes les époques</h3><p>Mélange les chants traditionnels et la pop de Noël de chaque décennie, des grands classiques aux tubes d’aujourd’hui. Chaque génération a son moment, et les vieux airs se chantent en chœur.</p></div><div class="card"><h3>Une partie qui porte un nom</h3><p>« Réveillon chez Mamie », « Repas de Noël des cousins » ou « Soirée de Noël du bureau » : le nom apparaît sur chaque carton et fait de la playlist une tradition.</p></div><div class="card"><h3>La manche de minuit</h3><p>À la Saint-Sylvestre, garde une dernière partie pour les minutes avant minuit. Règle chaque chanson sur 30 secondes pour que ça aille vite, et termine à temps pour le compte à rebours.</p></div><div class="card"><h3>Trois générations, un carton</h3><p>Faites la playlist ensemble : demande quelques chansons à chaque génération. Les plus petits peuvent faire équipe avec un adulte sur le même téléphone.</p></div><div class="card"><h3>Des lots qui vont avec la fête</h3><p>Jouez la ligne, les deux lignes et le carton plein. Les lots peuvent être tout petits : choisir la part de bûche, échapper à la vaisselle, le dernier chocolat de la boîte. Tu peux donner un nom à chaque prix.</p></div></div></section><section id="playlists"><h2 class="t">Des playlists prêtes à jouer</h2><p class="lead">Des playlists publiques prêtes pour une partie : choisis-en une et lance la musique.</p><div class="occ"><a class="btn" href="/fr/bingo-musical-tubes-noel/">Tubes de Noël</a></div></section>
 
   <section id="faq">
     <h2 class="t" data-t="faqTitle">Questions</h2>
