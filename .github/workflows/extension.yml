@@ -7,12 +7,12 @@ name: Extension
 # It raises the version, commits the new packages (public/download/*.zip), tags ext-vX.Y.Z,
 # creates a GitHub Release with the three zips and, if the store secrets are set, uploads
 # the new version to the Chrome Web Store, Firefox Add-ons and Microsoft Edge Add-ons. See extension/RELEASING.md.
+# Tests run on the pull request to main only: main itself is not tested again after the merge,
+# and a release run tests the build before releasing it.
 on:
-  push:
+  pull_request:
     branches: [main]
     paths: ['extension/**', 'site.config.json', 'tools/build_extension.py', 'tools/ext/**', '.github/workflows/extension.yml']
-  pull_request:
-    paths: ['extension/**', 'site.config.json', 'tools/build_extension.py', 'tools/ext/**']
   workflow_dispatch:
     inputs:
       bump:
@@ -27,6 +27,11 @@ on:
 
 permissions:
   contents: write
+
+# A newer push to the pull request cancels the older test run; a release is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:

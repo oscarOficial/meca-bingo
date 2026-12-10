@@ -1,15 +1,26 @@
 name: UX check
 
-# Every push to develop or main, and every pull request (develop → main is how a release
-# reaches production), plays a small game in a headless browser for every skin, takes
-# screenshots on phone, tablet and desktop, and checks the layout (no sideways scroll, song
-# names fit and are readable, buttons big enough, call button not covering the card...).
-# Tasks only run it once with the default skin; this is the full check.
+# Plays a small game in a headless browser, takes screenshots on phone, tablet and desktop,
+# and checks the layout (no sideways scroll, song names fit and are readable, buttons big
+# enough, call button not covering the card...).
+# - Push to develop: the default skin only.
+# - Pull request to main (how a release reaches production) and manual runs (Actions → UX
+#   check → Run workflow): every skin. main itself is not checked again after the merge.
+# Changes that only touch docs, the task factory or the extension (it has its own workflow)
+# don't run it, and a newer push cancels the run of an older one on the same branch.
 # Screenshots and report: the run's "ux-report-<skin>" artifacts.
 on:
   push:
-    branches: [main, develop]
+    branches: [develop]
+    paths-ignore: ['**.md', 'factory/**', '.claude/**', 'extension/**', 'tools/ext/**']
   pull_request:
+    branches: [main]
+    paths-ignore: ['**.md', 'factory/**', '.claude/**', 'extension/**', 'tools/ext/**']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -29,11 +40,12 @@ jobs:
         run: python3 tools/site/seo_check.py | tee -a "$GITHUB_STEP_SUMMARY"
 
   ux:
+    needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        skin: [dance-floor, classic, street-party, flamenco-fair, board-game]
+        skin: ${{ fromJSON(github.event_name == 'push' && '["dance-floor"]' || '["dance-floor","classic","street-party","flamenco-fair","board-game"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

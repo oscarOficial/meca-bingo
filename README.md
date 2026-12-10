@@ -104,13 +104,14 @@ so the lyrics panel follows the music.
 
 To add a music player: add it to `extension/players.json`, build, test, release a `minor` version.
 
-## UX check (runs on every push)
+## UX check (runs in CI)
 
 `tools/ux/ux_check.py` plays a small game in a headless browser (host + player), takes screenshots
 of every screen on phone (portrait, small, landscape), tablet and desktop, and checks the layout:
 no sideways scroll, song names fit their cell and stay ≥ 9px, buttons ≥ 40px, the call button never
-covers the card, the photo moment appears. The GitHub Action `UX check` runs it on each push and
-attaches the screenshots + `report.md` to the run (artifact `ux-report`).
+covers the card, the photo moment appears. The GitHub Action `UX check` runs it with the default
+skin on each push to `develop`, with every skin on each pull request to `main` (or by hand: Actions →
+UX check → Run workflow), and attaches the screenshots + `report.md` to the run (artifacts `ux-report-<skin>`).
 
 ```bash
 pip install playwright && python -m playwright install chromium
