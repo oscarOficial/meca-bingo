@@ -207,7 +207,7 @@
     $('create').disabled = !(ok && c.prizes.length);
     songsOk = ok; drawSteps(); drawMode();
   }
-  // the setup in steps: 1 music and how to play, 2 photos and messages, 3 prizes, 4 extras and start. Next needs the step's check,
+  // the setup in steps: 1 music, players and how to play, 2 photos and messages, 3 prizes, 4 extras and start. Next needs the step's check,
   // and moving never lands past a step whose check fails (e.g. a saved step after the playlist changed)
   const STEPS = 4;
   let songsOk = false;
@@ -650,7 +650,7 @@
   $('plChange').onclick = () => { S.playlist = null; S.setupStep = 1; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
   $('plForm').onsubmit = e => { e.preventDefault(); importPlaylist(); };
   $('maxPlayers').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 30) { S.cfg.maxPlayers = v; save(); drawSetup(); } };
-  $('maxPlayers').onchange = e => { S.cfg.maxPlayers = Math.max(1, Math.min(30, +e.target.value || 30)); e.target.value = S.cfg.maxPlayers; save(); drawSetup(); if (!songsOk) goStep(1); };   // too many players for the songs: back to the check
+  $('maxPlayers').onchange = e => { S.cfg.maxPlayers = Math.max(1, Math.min(30, +e.target.value || 30)); e.target.value = S.cfg.maxPlayers; save(); drawSetup(); };
   $('gameName').oninput = e => { S.cfg.gameName = e.target.value.slice(0, 40); save(); };
   $('gameName').onchange = e => { e.target.value = S.cfg.gameName = e.target.value.trim().slice(0, 40); save(); };
   ['msgWait', 'msgWin', 'msgLose'].forEach(id => $(id).onchange = () => { readMsgs(); save(); });

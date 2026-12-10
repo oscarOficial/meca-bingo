@@ -31,7 +31,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 | Lyrics | A button on the game screen opens the lyrics of the song playing, big enough for a TV (it gives the song away, so it stays closed until the host opens it). In time with the music, line by line, with the extension and a web player; otherwise the whole lyrics |
 | Photos & messages | Any number of photos (kept only in the host's browser) and three lists of messages |
 | Language | English, Spanish, French, German, Italian, Dutch (also for Flemish), Polish, Slovak. App texts in `js/i18n.js`, landing texts in `site/landing.i18n.json` |
-| Look ("Pick your mood") | Five skins: Dance floor (default), Street party, Flamenco fair, Board game, Classic. The host's skin is sent to every player. One folder per skin in `site/skins/` (how to add, change, hide or remove one: `site/skins/README.md`); `python3 tools/site/build_skins.py` builds them, `python3 tools/site/screenshots.py` remakes their screenshots |
+| Look ("Pick your mood") | Five skins: Dance floor (default), Street party, Flamenco fair, Board game, Classic. The host's skin is sent to every player. One folder per skin in `site/skins/` (how to add, change, hide or remove one: `site/skins/README.md`); `python3 tools/site/build_skins.py` builds them, `python3 tools/site/screenshots.py` remakes their screenshots (one set per language; `--lang xx` for some) |
 | Special event | An optional seasonal layer over any mood: an animated background and effects for marking, valid and wrong calls and the photo moment. Suggested on its dates, chosen by the host under "Pick your mood" and sent to every player. One folder per event in `site/events/` (`site/events/README.md`), built by `python3 tools/site/build_events.py`. Ships with Christmas (snow, a twinkling tree and a present, a night sky with shooting stars and a peeking reindeer and snowman; suggested 1 Dec – 6 Jan) |
 
 Songs and players go together (from simulations: first-line ties ≤ 20 %, full-card ties ≤ 25 %):
@@ -149,11 +149,19 @@ After editing either file run `python3 tools/site/build_site.py` and commit the 
 `public/<lang>/index.html` (CI fails if you forget). `python3 tools/site/seo_check.py` checks
 titles, descriptions, canonical, hreflang, images and structured data.
 
+The share image (`og:image`) is one per language, `public/img/og/<lang>.jpg` (1200×630: logo,
+`heroTitle` and a phone with the default skin's `player.jpg` of the page's language, from
+`public/img/skins/<default>/<lang>/`). After changing `heroTitle`, the logo or those shots (rerun it
+after `screenshots.py` for the default skin), run `python3 tools/site/og_images.py` (Playwright and
+Pillow, like `screenshots.py`; add a language code to make only that one) and commit the images. The build
+fails if a language has no image.
+
 `/` sends visitors to their browser's language (`/es/` or `/en/`). Each page has its own
 canonical address, `hreflang` links to the other languages, Open Graph tags and structured data
 (WebApplication, FAQ, HowTo). The sitemap lists both languages with their alternates.
 
-To add a language: add a block to `site/landing.i18n.json` (same keys), run the build, and the
+To add a language: add a block to `site/landing.i18n.json` (same keys), make its share image
+(`python3 tools/site/og_images.py <lang>`), run the build, and the
 Worker, sitemap and language links pick it up. The game itself (host and player screens) gets
 its texts from `public/js/i18n.js`.
 

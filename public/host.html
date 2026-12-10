@@ -147,6 +147,7 @@
 @media (max-width:560px){.pasterow{flex-direction:column}.pastebox{margin-top:2vh}}
 /* ---- setup step 2 ---- */
 .plbar b{font-size:18px}
+.plbar .players{display:flex;align-items:center;gap:12px;margin-top:12px}.plbar .players .lbl{margin:0}.plbar .players input{width:96px;min-height:44px}   /* songs and players go together: both in step 1 */
 .prizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pz{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 12px 14px;border-radius:16px;border:var(--border-w) solid var(--border);background:var(--surface-2);cursor:pointer;text-align:center;color:var(--text);min-height:180px}
 .pz:hover,.pz:focus-visible{border-color:var(--selected)}
@@ -238,11 +239,12 @@
       </details>
     </div>
 
-    <!-- the game settings, one step at a time: 1 music and how to play, 2 photos and messages, 3 prizes, 4 extras and start -->
+    <!-- the game settings, one step at a time: 1 music, players and how to play, 2 photos and messages, 3 prizes, 4 extras and start -->
     <div id="step2" class="hidden">
       <div data-step="1">
         <div class="card plbar">
           <div class="row"><b id="plTitle"></b><span class="pill" id="plCount"></span><a class="pill hidden" id="plOpen" target="_blank" rel="noopener" style="color:var(--text-accent);text-decoration:none"></a><button class="btn" id="plChange" style="margin-left:auto"></button></div>
+          <div class="players"><label class="lbl" id="tMax" for="maxPlayers"></label><input type="number" id="maxPlayers" min="1" max="30" inputmode="numeric"></div>
           <p id="plCheck" class="mut" style="margin-top:8px"></p>
           <details style="margin-top:6px"><summary class="mut" id="tSongList" style="cursor:pointer"></summary><div class="tracks" id="plTracks"></div></details>
         </div>
@@ -302,7 +304,6 @@
           <div class="grid3">
             <div><label class="lbl" id="tClip"></label><details class="dd" id="clip"><summary></summary><div class="dd-pop"></div></details></div>
             <div><label class="lbl" id="tGap"></label><details class="dd" id="gap"><summary></summary><div class="dd-pop"></div></details></div>
-            <div><label class="lbl" id="tMax"></label><input type="number" id="maxPlayers" min="1" max="30"></div>
             <div><label class="lbl" id="tMoment"></label><details class="dd" id="momentSecs"><summary></summary><div class="dd-pop"></div></details></div>
           </div>
         </details>

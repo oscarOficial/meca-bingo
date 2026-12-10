@@ -39,12 +39,12 @@
 /* the player's card */
 --board-bg:transparent;--board-border:0;--board-radius:0;--board-pad:0;--board-shadow:0 0 #0000;--board-label:var(--text-muted);
 --cell-bg:var(--surface);--cell-text:var(--text);--cell-muted:var(--text-muted);--cell-border:var(--border);--cell-border-w:var(--border-w);--cell-radius:10px;
---cell-on-bg:linear-gradient(135deg,#c81d63,#d4461c);--cell-on-text:#fff;--cell-on-muted:var(--cell-on-text);--cell-on-border:transparent;
+--cell-on-bg:linear-gradient(135deg,#c81d63,#bd3a15);--cell-on-text:#fff;--cell-on-muted:var(--cell-on-text);--cell-on-border:transparent;
 --cell-on-shadow:inset 0 0 0 2px #ffffffd9,0 4px 14px #ff3d9a44;--cell-glow:0px;
 /* optional per-tile colours (4-colour cycle); each falls back to --cell-on-bg */
 --lit-1:var(--cell-on-bg);--lit-2:var(--cell-on-bg);--lit-3:var(--cell-on-bg);--lit-4:var(--cell-on-bg);
-/* optional stamp ring drawn over a marked song */
---mark:none;--mark-border:3px solid var(--accent);--mark-widths:3px;--mark-rotate:0deg}
+/* optional stamp ring behind a marked song; --mark-halo (the marked cell's colour) keeps it off the letters */
+--mark:none;--mark-border:3px solid var(--accent);--mark-widths:3px;--mark-rotate:0deg;--mark-halo:transparent}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overflow-x:hidden}
 body{background:var(--page);color:var(--text);font-family:var(--font-body);font-weight:var(--body-weight);min-height:100vh;background-image:var(--page-image);background-size:var(--page-image-size);background-position:var(--page-image-pos);background-attachment:var(--page-image-attach)}

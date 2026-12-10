@@ -7,8 +7,11 @@
 
 A server left running keeps files in .wrangler/state open, which blocks `git worktree remove`
 on Windows. The PID and the log live in .wrangler/ (gitignored).
+
+WRANGLER_VERSION=4.170.0 pins the wrangler that npx runs (default: the latest). Useful when a new
+release's workerd.exe won't start, e.g. Windows Smart App Control blocks it until it has reputation.
 """
-import argparse, os, shutil, signal, subprocess, sys, time, urllib.request
+import argparse, os, re, shutil, signal, subprocess, sys, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, '.wrangler')
@@ -66,10 +69,14 @@ def start(port):
     npx = shutil.which('npx')
     if not npx:
         sys.exit('npx not found: install Node.js.')
+    ver = os.environ.get('WRANGLER_VERSION', '').strip()
+    if ver and not re.fullmatch(r'[0-9A-Za-z.\-]+', ver):
+        sys.exit(f'WRANGLER_VERSION={ver!r} is not a version (e.g. 4.170.0).')
+    wrangler = f'wrangler@{ver}' if ver else 'wrangler'
     os.makedirs(DIR, exist_ok=True)
     log = open(LOG, 'w', encoding='utf-8')
     kw = {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP} if WIN else {'start_new_session': True}
-    p = subprocess.Popen([npx, 'wrangler', 'dev', '--port', str(port)], cwd=ROOT, stdout=log,
+    p = subprocess.Popen([npx, wrangler, 'dev', '--port', str(port)], cwd=ROOT, stdout=log,
                          stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **kw)
     with open(PID, 'w', encoding='utf-8') as f:
         f.write(f'{p.pid} {port}')
@@ -77,7 +84,7 @@ def start(port):
         if p.poll() is not None:
             break
         if answers(port):
-            print(f'wrangler dev running on http://localhost:{port} (PID {p.pid}). Log: {LOG}')
+            print(f'{wrangler} dev running on http://localhost:{port} (PID {p.pid}). Log: {LOG}')
             print('Stop it before you finish: python tools/dev_server.py stop')
             return
         time.sleep(0.5)

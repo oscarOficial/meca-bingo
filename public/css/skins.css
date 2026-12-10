@@ -146,14 +146,15 @@ html[data-skin=street-party]{
   --chip-text:var(--selected);
   --cell-radius:0;
   --cell-border:#e2d6c1;
-  --cell-on-bg:#fffbf2;
+  --cell-on-bg:#f6d6c8;
   --cell-on-text:var(--text);
-  --cell-on-muted:var(--text-muted);
-  --cell-on-border:#e2d6c1;
+  --cell-on-muted:var(--text);
+  --cell-on-border:var(--accent);
   --cell-on-shadow:0 0 #0000;
   --mark:block;
   --mark-border:3px solid #9a3119;
   --mark-widths:3px 3px 2px 4px;
+  --mark-halo:var(--cell-on-bg);
   font-synthesis:none;
   color-scheme:light
 }
@@ -227,7 +228,7 @@ html[data-skin=flamenco-fair]{
   --cell-muted:#5a4a44;
   --cell-border-w:0px;
   --cell-radius:4px;
-  --cell-on-bg:radial-gradient(circle,#9c0e25 0 68%,#fff6ec 69%);
+  --cell-on-bg:radial-gradient(circle,#9c0e25 0 68%,var(--board-bg) 69%);
   --cell-on-text:#fff6ec;
   --cell-on-shadow:0 0 #0000;
   font-synthesis:none;
@@ -330,7 +331,7 @@ html[data-skin=board-game]{
   --cell-bg:#fff;
   --cell-text:#111;
   --cell-border:#111;
-  --cell-on-bg:radial-gradient(circle,#c6f432 0 29%,#111 30% 34%,#fff 35%);
+  --cell-on-bg:radial-gradient(circle,#c6f432 0 55%,#9cc51e 56% 62%,#fff 63%);
   --cell-on-text:#111;
   --cell-on-border:#111;
   --cell-on-shadow:inset 0 -4px 0 #0000001f;

@@ -20,8 +20,8 @@
 --modal-radius:4px;
 --chip-border:var(--border-w) solid var(--selected);--chip-text:var(--selected);
 
-/* the card: ruled paper squares; a marked song gets a red rubber stamp */
+/* the card: ruled paper squares; a marked song is inked pink and gets a red rubber stamp behind its words */
 --cell-radius:0;--cell-border:#e2d6c1;
---cell-on-bg:#fffbf2;--cell-on-text:var(--text);--cell-on-muted:var(--text-muted);--cell-on-border:#e2d6c1;--cell-on-shadow:0 0 #0000;
---mark:block;--mark-border:3px solid #9a3119;--mark-widths:3px 3px 2px 4px;
+--cell-on-bg:#f6d6c8;--cell-on-text:var(--text);--cell-on-muted:var(--text);--cell-on-border:var(--accent);--cell-on-shadow:0 0 #0000;
+--mark:block;--mark-border:3px solid #9a3119;--mark-widths:3px 3px 2px 4px;--mark-halo:var(--cell-on-bg);
 font-synthesis:none;

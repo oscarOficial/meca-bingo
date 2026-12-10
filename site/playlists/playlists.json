@@ -1,0 +1,12 @@
+{
+ "80s": {"name": "All Out 80s", "provider": "Spotify", "url": "https://open.spotify.com/playlist/37i9dQZF1DX4UtSsGT1Sbe", "players": 30,
+  "slugs": {"en": "80s-music-bingo", "es": "bingo-musical-anos-80", "fr": "bingo-musical-annees-80", "de": "musik-bingo-80er", "it": "bingo-musicale-anni-80", "nl": "muziekbingo-jaren-80", "pl": "muzyczne-bingo-lata-80", "sk": "hudobne-bingo-80-roky"}},
+ "90s": {"name": "All Out 90s", "provider": "Spotify", "url": "https://open.spotify.com/playlist/37i9dQZF1DXbTxeAdrVG2l", "players": 30,
+  "slugs": {"en": "90s-music-bingo", "es": "bingo-musical-anos-90", "fr": "bingo-musical-annees-90", "de": "musik-bingo-90er", "it": "bingo-musicale-anni-90", "nl": "muziekbingo-jaren-90", "pl": "muzyczne-bingo-lata-90", "sk": "hudobne-bingo-90-roky"}},
+ "2000s": {"name": "All Out 2000s", "provider": "Spotify", "url": "https://open.spotify.com/playlist/37i9dQZF1DX4o1oenSJRJd", "players": 30,
+  "slugs": {"en": "2000s-music-bingo", "es": "bingo-musical-anos-2000", "fr": "bingo-musical-annees-2000", "de": "musik-bingo-2000er", "it": "bingo-musicale-anni-2000", "nl": "muziekbingo-jaren-2000", "pl": "muzyczne-bingo-lata-2000", "sk": "hudobne-bingo-nulte-roky"}},
+ "reggaeton": {"name": "Old School Reggaeton", "provider": "Spotify", "url": "https://open.spotify.com/playlist/37i9dQZF1DX8SfyqmSFDwe", "players": 12,
+  "slugs": {"en": "reggaeton-music-bingo", "es": "bingo-musical-reggaeton", "fr": "bingo-musical-reggaeton", "de": "musik-bingo-reggaeton", "it": "bingo-musicale-reggaeton", "nl": "muziekbingo-reggaeton", "pl": "muzyczne-bingo-reggaeton", "sk": "hudobne-bingo-reggaeton"}},
+ "christmas": {"name": "Christmas Hits", "provider": "Spotify", "url": "https://open.spotify.com/playlist/37i9dQZF1DX0Yxoavh5qJV", "players": 30, "occasion": "christmas",
+  "slugs": {"en": "christmas-hits-music-bingo", "es": "bingo-musical-exitos-navidad", "fr": "bingo-musical-tubes-noel", "de": "musik-bingo-weihnachtshits", "it": "bingo-musicale-successi-natale", "nl": "muziekbingo-kersthits", "pl": "muzyczne-bingo-hity-swiateczne", "sk": "hudobne-bingo-vianocne-hity"}}
+}
