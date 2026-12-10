@@ -61,9 +61,11 @@ export default {
       return new Response(r.body, { status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' } });
     }
     if (url.pathname === '/robots.txt') {
-      // Only the canonical domain is indexed; copies on other domains are not
-      if (url.hostname !== CANONICAL) return text('User-agent: *\nDisallow: /\n', 'text/plain');
-      return text(`User-agent: *\nAllow: /\nDisallow: /play.html\nDisallow: /download/\nSitemap: https://${CANONICAL}/sitemap.xml\n`, 'text/plain');
+      // workers.dev copies (previews) are never crawled. Old custom domains are, without a sitemap:
+      // they are never redirected, so Google must read their canonical tags to move them to CANONICAL.
+      if (url.hostname.endsWith('.workers.dev')) return text('User-agent: *\nDisallow: /\n', 'text/plain');
+      const rules = 'User-agent: *\nAllow: /\nDisallow: /play.html\nDisallow: /download/\n';
+      return text(url.hostname === CANONICAL ? `${rules}Sitemap: https://${CANONICAL}/sitemap.xml\n` : rules, 'text/plain');
     }
     if (url.pathname === '/sitemap.xml') {
       // one <url> per language version, every version as an alternate (x-default: "/" for the landing, the English page for the others)
