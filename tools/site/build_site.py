@@ -44,13 +44,18 @@ def head(lang, t, langs, site):
     alts = '\n'.join(f'<link rel="alternate" hreflang="{l}" href="https://{site}/{l}/">' for l in langs)
     alts += f'\n<link rel="alternate" hreflang="x-default" href="https://{site}/">'
     app = {
-        '@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'Meca Bingo', 'url': url,
+        '@context': 'https://schema.org', '@type': 'WebApplication', 'name': 'Meca Bingo', 'alternateName': 'MecaBingo', 'url': url,
         'description': t['metaDesc'], 'inLanguage': lang, 'applicationCategory': 'GameApplication',
         'operatingSystem': 'Any (web browser)', 'isAccessibleForFree': True,
         'image': f'https://{site}/img/og/{lang}.jpg', 'screenshot': f'https://{site}/img/host.jpg',
         'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
     }
-    return meta(lang, t, langs, url, alts, site, (app, faq_ld(lang, t), howto_ld(lang, t)))
+    # the site's name for Google (site name, brand searches): people also write it as one word
+    web = {
+        '@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Meca Bingo',
+        'alternateName': ['MecaBingo', site], 'url': f'https://{site}/', 'inLanguage': lang,
+    }
+    return meta(lang, t, langs, url, alts, site, (web, app, faq_ld(lang, t), howto_ld(lang, t)))
 
 
 def faq_ld(lang, t):

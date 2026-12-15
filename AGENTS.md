@@ -62,8 +62,8 @@ Run what matches the area you changed. All of them must pass.
 
 Inside a task, run the UX check **once**, default skin, plus `SKIN=`/`EVENT=` only when the
 change is specific to one, and `UX_ONLY=` when it touches only one area (CI always runs
-everything). Don't repeat it to gain confidence: CI runs the full check on every
-push to `develop` and every pull request to `main`. To run the Worker, prefer
+everything). Don't repeat it to gain confidence: CI runs it with the default skin on every
+push to `develop` and with every skin on every pull request to `main`. To run the Worker, prefer
 `python tools/dev_server.py start` / `stop` (it never leaves a server running).
 
 Manual play in one browser: `npx wrangler dev`, then `http://localhost:8787/host.html?net=local` and
