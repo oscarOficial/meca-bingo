@@ -1,6 +1,6 @@
 // Host screen: set up the game, then run it. All game state lives in this browser.
 (function () {
-  const { $, icon, toast, pick, esc, store } = FX;
+  const { $, icon, toast, pick, esc, short, store } = FX;
   const toggleFullscreen = () => FX.toggleFullscreen(() => t.noFullscreen);
   const KEY = 'meca-host';
   const DEFAULT_CFG = { fmt: 'us', prizes: MB.defaultPrizes('us'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6, gameName: '' };
@@ -58,7 +58,6 @@
   }
   const extToast = (r, ctx) => toast(extError(r, ctx), 8000, 'triangle-exclamation-point');
   const playerName = () => t.providers[S.playlist && S.playlist.provider] || '';
-  const isAmazon = u =>/^https?:\/\/music\.amazon\./i.test(u || '');
   // the extension only runs on music.youtube.com, so YouTube links open there; it only opens https player addresses
   function openUrl(pl) {
     if (pl.provider !== 'youtube') return pl.url.replace(/^http:/i, 'https:');
@@ -143,6 +142,7 @@
     set('tabGal', t.patGallery); seti('tabDraw', 'pencil', t.patDraw); set('dClear', t.clear); set('dInvert', t.invert); set('dAll', t.all); seti('shRemove', 'trash', t.remove); set('shDone', t.done); set('shTitle', t.prizeNameLbl);
     set('tClip', t.clip); set('tGap', t.gapLbl); set('tMax', t.maxPlayers); set('tMoment', t.momentLbl); seti('tPhotos', 'camera', t.photosMsgs); set('tPhotosWhy', t.photosWhy); set('tPhotosHint', t.photosHint); set('tAddPhotos', t.addPhotos); set('clearPhotos', t.removeAll);
     set('tMsgWait', t.msgWait); set('tMsgWin', t.msgWin); set('tMsgLose', t.msgLose); set('tOnePerLine', t.onePerLine); set('create', t.create);
+    set('paperLink', t.paperLink);
     set('stepBack', '← ' + t.back); set('stepNext', t.next + ' →');
     document.querySelectorAll('#stepper [data-go]').forEach(b => { const s = t.stepNames[b.dataset.go - 1]; b.querySelector('.sl').textContent = s; b.setAttribute('aria-label', s); });
     set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo); seti('lyricsBtn', 'mic', t.lyrics); $('lyricsBtn').title = t.lyricsHint;
@@ -363,33 +363,24 @@
     S.msgs = { wait: rd('msgWait'), win: rd('msgWin'), lose: rd('msgLose') };
     ['wait', 'win', 'lose'].forEach(k => { if (!S.msgs[k].length) S.msgs[k] = [...t.defaults[k]]; });
   }
-  const fail = f => Object.assign(new Error(f()), { text: f });
+  async function readAmazon(url) {
+    if (!EXT.on) throw PLAYLISTS.fail(() => t.needExtension);
+    const r = await extCall('import', { url });
+    if (!r.ok || !r.tracks || !r.tracks.length) throw PLAYLISTS.fail(extError(r, 'import'), 'amazon', r.error || 'empty');
+    return { title: r.title || 'Amazon Music', provider: 'amazon', tracks: r.tracks, url };
+  }
   async function importPlaylist() {
     const url = $('plUrl').value.trim(); if (!url) return;
     $('importBtn').disabled = true; $('importBtn').textContent = t.importing;
     try {
-      if (isAmazon(url)) {
-        if (!EXT.on) throw fail(() => t.needExtension);
-        const r = await extCall('import', { url });
-        if (!r.ok || !r.tracks || !r.tracks.length) { STATS.track('import', { provider: 'amazon', ok: false, error: r.error || 'empty' }); throw fail(extError(r, 'import')); }
-        S.playlist = { title: r.title || 'Amazon Music', provider: 'amazon', tracks: r.tracks, url };
-        STATS.track('import', { provider: 'amazon', ok: true, songs: r.tracks.length });
-        save(); drawSetup(); return;
-      }
-      let r, d;
-      try { r = await fetch('/api/playlist?url=' + encodeURIComponent(url)); d = await r.json(); } catch (e) { throw fail(() => t.errNetwork); }
-      if (!r.ok) {
-        const prov = () => t.providers[d.provider] || '';
-        if (d.detail) console.warn('playlist import:', d.detail);
-        STATS.track('import', { provider: d.provider || 'unknown', ok: false, error: d.error || 'failed' });
-        throw fail(() => d.error === 'unsupported' ? t.errUnsupported : d.error === 'empty' ? t.errEmpty(prov()) : t.errFailed(prov()));
-      }
-      S.playlist = { title: d.title, provider: d.provider, tracks: d.tracks, note: d.note, url: d.url || url };
-      scrollTo(0, 0);
-      STATS.track('import', { provider: d.provider, ok: true, songs: d.tracks.length });
+      const pl = await PLAYLISTS.load(url, () => t, readAmazon);
+      S.playlist = pl; scrollTo(0, 0);
+      STATS.track('import', { provider: pl.provider, ok: true, songs: pl.tracks.length });
       save(); drawSetup();
-    } catch (e) { toast(e.text || e.message, 8000, 'triangle-exclamation-point'); }
-    finally { $('importBtn').disabled = false; $('importBtn').textContent = t.import; }
+    } catch (e) {
+      if (e.provider) STATS.track('import', { provider: e.provider, ok: false, error: e.code });
+      toast(e.text || e.message, 8000, 'triangle-exclamation-point');
+    } finally { $('importBtn').disabled = false; $('importBtn').textContent = t.import; }
   }
 
   // ---------------- game ----------------
@@ -601,8 +592,6 @@
   function hideMoment() { const m = $('moment'); if (!m.classList.contains('on')) return; m.classList.add('out'); clearTimeout(mT); mT = setTimeout(() => m.classList.remove('on', 'out'), 650); }
   function shuffleSnap() { const s = $('snap'); $('snapImg').src = rndPhoto(); $('snapCap').textContent = pick(S.msgs.wait); s.classList.remove('flip'); void s.offsetWidth; s.classList.add('flip'); }
   let stT = null, stD = null;
-  // Shorter names on the card (same rule as play.js): drop "(From the film…)", "[feat. …]", "feat. …"
-  const short = s => String(s || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim() || String(s || '');
   function drawStage() {
     const { ok, p, prize, fmt, cells, marks, wrong, lines } = stD;
     $('stWho').textContent = `${p.name} · #${p.card + 1} · ${prizeLabel(prize)}`; $('stage').querySelector('.stamp').textContent = ok ? t.valid : t.nope;

@@ -17,7 +17,7 @@ Exit code 1 if a check fails, so CI marks the commit.
     UX_ONLY=player python3 tools/ux/ux_check.py  # only one area: host, player or landing (default: all);
                                               # the host is still driven to make the player's game
 """
-import datetime, functools, http.server, json, os, sys, threading, time
+import datetime, functools, http.server, json, os, re, sys, threading, time
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
@@ -320,6 +320,40 @@ def lyrics_checks(browser, base):
     check('host lyrics: a song marked by hand while the extension plays another leaves the lyrics on the heard one (2+ s)', all(r['on'] and r['timed'] and r['cur'] >= 0 for r in (r1, r2)) and len(asked) == n, f"{r1} {r2} asked={asked[n:]}")
     lc.close()
 
+def paper_checks(browser, base):
+    """Paper cards (cards.html): from the playlist to the PDF, without a game."""
+    ctx = skinned(off_season(browser.new_context(viewport={'width': 1100, 'height': 900}, locale='en-US'))); pg = watch(ctx.new_page())
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
+    pg.goto(base + '/host.html?net=local'); ready(pg); pg.click('#paperLink'); pg.wait_for_url('**/cards.html'); ready(pg, 'window.FX && document.getElementById("printBtn").textContent')
+    page_checks(pg, 'paper cards: playlist'); shot(pg, 'paper-start')
+    ctx.route('**/api/playlist*', lambda r: r.fulfill(status=404, json={'error': 'empty', 'provider': 'spotify'}))
+    pg.fill('#plUrl', 'https://open.spotify.com/playlist/x'); pg.click('#importBtn'); settle(pg, "document.getElementById('toast').classList.contains('on')")
+    check('paper cards: a playlist that cannot be read says so', pg.is_visible('#start') and len(pg.inner_text('#toast')) > 10, pg.inner_text('#toast'))
+    songs = [dict(zip(('title', 'artist'), l.split(' - ', 1))) for l in SONG_LIST.splitlines() if ' - ' in l]
+    ctx.unroute('**/api/playlist*'); ctx.route('**/api/playlist*', lambda r: r.fulfill(json={'title': 'Paper <b>list</b>', 'provider': 'spotify', 'tracks': songs, 'url': 'https://open.spotify.com/playlist/x'}))
+    pg.click('#importBtn'); settle(pg, VISIBLE % 'setup')
+    check('paper cards: the playlist title is shown as text', pg.inner_text('#plTitle') == 'Paper <b>list</b>', pg.inner_text('#plTitle'))
+    pg.fill('#name', '<i>Eloi</i>'); pg.fill('#count', '7'); pg.press('#count', 'Tab'); pg.evaluate('document.fonts.ready.then(() => 1)'); time.sleep(0.3)
+    look = """(() => { const over = c => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1, all = q => [...document.querySelectorAll(q)];
+      const cards = all('.pcard').map(p => [...p.querySelectorAll('.tt')].map(e => e.textContent));
+      return { cards: cards.length, cells: cards.every(c => c.length === 25 && new Set(c).size === 25), alike: cards.length - new Set(cards.map(c => [...c].sort().join('|'))).size, first: cards[0].join('|'),
+        cut: all('.cell').filter(over).map(c => c.innerText), small: Math.min(...all('.cell .tt').map(e => parseFloat(getComputedStyle(e).fontSize))), names: all('.pcard .pgame').every(e => e.textContent === '<i>Eloi</i>'),
+        songs: all('.songs div').length, sheets: all('.sheet').length, spill: all('.sheet').filter(s => s.scrollHeight > s.clientHeight + 1).length }; })()"""
+    pages = lambda: len(re.findall(rb'/Type\s*/Page\b', pg.pdf(prefer_css_page_size=True)))
+    r = pg.evaluate(look); n = pages()
+    check('paper cards: 7 different cards of 25 songs, with the name', r['cards'] == 7 and r['cells'] and not r['alike'] and r['names'], str({k: r[k] for k in ('cards', 'cells', 'alike', 'names')}))
+    check('paper cards: every song fits its square (≥ 10px)', not r['cut'] and r['small'] >= 10, f"{r['cut']} smallest {r['small']}px")
+    check("paper cards: the host's sheet lists every song", r['songs'] == len(songs) and not r['spill'], f"{r['songs']} of {len(songs)}, {r['spill']} sheets spill")
+    check('paper cards: the PDF has one page per sheet (4 of cards + 1)', n == r['sheets'] == 5, f"{n} pages, {r['sheets']} sheets")
+    page_checks(pg, 'paper cards: options (desktop)'); shot(pg, 'paper-cards', full=True)
+    pg.reload(); ready(pg, "document.querySelector('.pcard')"); time.sleep(0.2); check('paper cards: reloading keeps the same cards', pg.evaluate(look)['first'] == r['first'])
+    pg.click('#newBtn'); check('paper cards: "Different cards" changes them', pg.evaluate(look)['first'] != r['first'])
+    pg.click('[data-per="1"]'); r = pg.evaluate(look); n = pages(); check('paper cards: one card per page', n == r['sheets'] == 8 and not r['cut'], f"{n} pages, {r['sheets']} sheets, {r['cut']}")
+    pg.check('#ink'); low = pg.evaluate(CHIP_CONTRAST_JS.replace("'.svc, .pill'", "'.pgame, .pno, .plogo, .cell .tt, .cell .ar'")); check('paper cards: saving ink keeps every text readable', not low, str(low))
+    pg.uncheck('#ink'); pg.fill('#count', '99'); pg.press('#count', 'Tab'); check('paper cards: no more cards than the playlist allows', pg.input_value('#count') == '30' and pg.evaluate(look)['cards'] == 30, pg.input_value('#count'))
+    w, h = DEVICES['phone-small']; pg.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2); page_checks(pg, 'paper cards: options (phone-small)'); shot(pg, 'paper-phone')
+    check('paper cards: no errors on the page', not errors, str(errors)); ctx.close()
+
 def shot(page, name, full=False):
     if on(section): page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
 
@@ -552,6 +586,7 @@ def run():
                 pg.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.3); shot(pg, 'host-game-clip-phone'); page_checks(pg, 'host game with clip timer (phone-portrait)')
                 pg.close()
                 lyrics_checks(browser, base)
+                paper_checks(browser, base)
             host.click('#create'); time.sleep(0.6)
             if on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")

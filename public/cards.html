@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b1a">
+<title>Meca Bingo · Cards</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/skins.css">
+<link rel="stylesheet" href="css/events.css">
+<script src="js/skin.js"></script>
+<script src="js/events.js"></script>
+<style>
+@page{size:A4 portrait;margin:0}
+.wrap{padding-bottom:20px}
+.top{margin-bottom:14px}.top h1{font-size:26px;color:var(--logo-color);text-shadow:var(--logo-shadow)}.top a{color:inherit;text-decoration:none}
+.pastebox{max-width:760px;margin:4vh auto 0;text-align:center}
+.pastebox h2{font-size:clamp(32px,6vw,54px);line-height:1.05;font-family:var(--sign-font);font-weight:var(--sign-weight);color:var(--sign-color);text-shadow:var(--sign-shadow)}
+.pastebox>p{margin:12px 0 22px;font-size:17px}
+.pasterow{display:flex;gap:10px}.pasterow input{flex:1;min-width:0;font-size:18px;padding:16px 18px;border-radius:16px}
+@media (max-width:560px){.pasterow{flex-direction:column}}
+.info{margin-top:16px;text-align:left;background:var(--surface);border:var(--border-w) solid var(--border);border-radius:14px;padding:12px 16px}
+.info summary{cursor:pointer;font-weight:600;color:var(--text-muted);min-height:28px}.info textarea{margin-top:10px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 20px;margin:16px 0}
+.fields #count{width:110px;min-height:44px}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.moods button{padding:9px 14px}.moods .mthumb,.moods small{display:none}.moods button[aria-pressed=true]::after{display:none}
+#eventWrap{margin-bottom:16px}
+.opts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:14px}
+.opts .seg button{min-width:52px}.opts .per{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600}
+.opts .ink{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}.opts .ink input{width:22px;height:22px;accent-color:var(--selected)}
+#printBtn{width:100%;white-space:normal}
+#sum{margin-top:10px;font-weight:600}
+
+/* the sheets: A4 paper in mm, so the print is what the screen shows; --z only shrinks the preview on a small screen */
+#sheets{display:flex;flex-direction:column;align-items:center;gap:16px;padding-bottom:40px}
+.nocard{flex:1 1 0}
+.sheet{width:210mm;height:296.8mm;overflow:hidden;position:relative;display:flex;flex-direction:column;color:var(--text);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pcard{flex:1 1 0;min-height:0;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:2.5mm;padding:8mm 10mm;color:var(--text);background:var(--page);background-image:var(--page-image);background-size:var(--page-image-size);background-position:var(--page-image-pos)}
+.pcard+.pcard{border-top:1px dashed var(--text-muted)}   /* cut here */
+.pcard .lanterns{flex:none;height:14mm!important;margin:-8mm -10mm 0}   /* room for whole lanterns: the phone's string is shorter */
+.phead{display:flex;align-items:center;gap:5mm;min-height:13mm}
+.pname{flex:1;min-width:0}
+.plogo{font:var(--heading-weight) 25px/1.2 var(--font-display);letter-spacing:var(--heading-tracking);color:var(--logo-color);text-shadow:var(--logo-shadow)}
+.pgame{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pno{font:var(--heading-weight) 22px/1.2 var(--font-display);white-space:nowrap}
+.evprint{display:none}   /* special event slot: a layer.css shows it (site/events/README.md) */
+.board{flex:1;min-height:0;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(5,minmax(0,1fr));gap:1.5mm;background:var(--board-bg);border:var(--board-border);border-radius:var(--board-radius);padding:var(--board-pad)}
+.cell{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:4px;text-align:center;line-height:1.12;border-radius:var(--cell-radius);background:var(--cell-bg);color:var(--cell-text);border:var(--cell-border-w) solid var(--cell-border)}
+.cell .tt{font-weight:700;max-width:100%}.cell .ar{font-size:.8em;font-weight:500;color:var(--cell-muted);max-width:100%}
+.cell.noar .ar{display:none}
+.cell.clip .tt{overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3}
+/* a pen has to show on the squares: a dark skin keeps its colours around them, but they are printed as paper */
+.darkskin .cell{--cell-bg:var(--paper);--cell-text:var(--page);--cell-muted:var(--border)}
+/* save ink, and always the host's sheet: black on white, only the skin's fonts and shapes stay */
+.plain{--page:#fff;--page-image:none;--text:#111;--text-muted:#444;--border:#111;--logo-color:#111;--logo-shadow:0 0 #0000;--heading-color:#111;
+--brand-bg:none;--brand-clip:border-box;--brand-color:#111;--brand-border:0;--brand-pad:0;--brand-shadow:0 0 #0000;--brand-rotate:0deg;
+--board-bg:transparent;--board-border:0;--board-pad:0;--cell-border-w:1px}
+.plain .cell{--cell-bg:#fff;--cell-text:#111;--cell-muted:#444;--cell-border:#111}
+.plain .lanterns{display:none!important}
+
+/* the host's sheet: how to play and every song, to tick as it plays */
+.hostsheet{color:var(--text);background:var(--page);padding:10mm;gap:3mm}
+.hostsheet h2{font-size:26px;color:var(--text)}
+.hostsheet ol{margin-left:18px;font-size:14px;line-height:1.45}
+.songs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-auto-rows:5.6mm;column-gap:8mm}
+.songs div{display:flex;align-items:center;gap:2mm;font-size:12px;border-bottom:1px solid #ccc;min-width:0}
+.songs i{flex:none;width:3.6mm;height:3.6mm;border:1.5px solid #111;border-radius:1px}
+.songs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media screen{.sheet{zoom:var(--z,1);box-shadow:0 2px 14px #0005}}
+@media print{
+html,body{overflow:visible;background:none!important}
+.noprint,.evbg,body>.lanterns,#toast{display:none!important}
+#sheets{display:block;padding:0}
+.sheet{break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}
+*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap noprint">
+  <div class="top"><h1><a id="homeLink" href="/en/">Meca <span class="grad">Bingo</span></a></h1></div>
+
+  <!-- 1: the playlist -->
+  <section id="start" class="pastebox hidden">
+    <h2 id="tTitle"></h2>
+    <p class="mut" id="tDesc"></p>
+    <form class="pasterow" id="plForm"><input type="url" id="plUrl" autocomplete="off" required><button class="btn big cy" id="importBtn"></button></form>
+    <details class="info"><summary id="tOrPaste"></summary>
+      <textarea id="paste" placeholder="Toxic - Britney Spears&#10;Hey Ya! - Outkast"></textarea>
+      <button class="btn" id="useList" type="button" style="margin-top:8px"></button>
+    </details>
+  </section>
+
+  <!-- 2: how many cards and how they look, over the preview -->
+  <section id="setup" class="card hidden">
+    <div class="row"><b id="plTitle"></b><span class="pill" id="plCount"></span><button class="btn" id="plChange" type="button" style="margin-left:auto"></button></div>
+    <div class="fields">
+      <div><label class="lbl" id="tCount" for="count"></label><input type="number" id="count" min="1" max="30" inputmode="numeric"><p class="mut" id="tMax" style="margin-top:6px"></p></div>
+      <div><label class="lbl" id="tName" for="name"></label><input type="text" id="name" maxlength="40" autocomplete="off"></div>
+    </div>
+    <label class="lbl" data-prefs-t="mood"></label><div class="moods" data-skin-cards></div>
+    <div id="eventWrap"><label class="lbl" id="tEvent"></label><div class="seg" id="events" role="group" aria-labelledby="tEvent"></div></div>
+    <div class="opts">
+      <div class="per"><span id="tPer"></span><div class="seg" id="per" role="group" aria-labelledby="tPer"><button type="button" data-per="1">1</button><button type="button" data-per="2">2</button></div></div>
+      <label class="ink"><input type="checkbox" id="ink"><span id="tInk"></span></label>
+      <button type="button" class="btn" id="newBtn"></button>
+    </div>
+    <button type="button" class="btn big" id="printBtn"></button>
+    <p id="sum" role="status"></p>
+    <p class="mut" id="tTip" style="margin-top:4px"></p>
+  </section>
+</div>
+<div id="sheets"></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/game.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/playlists.js"></script>
+<script src="js/cards.js"></script>
+</body>
+</html>

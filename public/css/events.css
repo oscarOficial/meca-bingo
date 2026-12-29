@@ -19,6 +19,10 @@ html[data-event=christmas] .evbg>i:nth-child(1)::after{inset:0;background-image:
 html[data-event=christmas] .evbg>i:nth-child(1)::before{left:-40px;bottom:-2px;width:54px;height:54px;background-image:url(../img/events/christmas/present.svg);transform-origin:50% 100%;animation:evxmas-jiggle 14s ease-in-out infinite}
 @keyframes evxmas-twinkle{from{opacity:.25}to{opacity:1}}
 @keyframes evxmas-jiggle{0%,90%,100%{transform:none}92%{transform:translateY(-4px) rotate(-7deg)}94%{transform:translateY(-6px) rotate(6deg)}96%{transform:rotate(-4deg)}98%{transform:rotate(2deg)}}
+/* printed cards: the tree with its lights and the present beside the card's number, and still snow behind the card (none when saving ink) */
+html[data-event=christmas] .evprint{display:block;flex:none;width:25mm;height:14mm;background:url(../img/events/christmas/tree-lights.svg) right center/auto 100% no-repeat,url(../img/events/christmas/tree.svg) right center/auto 100% no-repeat,url(../img/events/christmas/present.svg) 5mm bottom/auto 55% no-repeat,url(../img/events/christmas/star.svg) left top/auto 40% no-repeat}
+html[data-event=christmas] .evprint::before{content:'';position:absolute;inset:0;z-index:-1;--_ring:color-mix(in srgb,var(--text-muted) 55%,transparent);background:radial-gradient(circle at 30px 40px,#fff 0 3px,var(--_ring) 3.5px 4px,transparent 4.5px),radial-gradient(circle at 150px 110px,#fff 0 2.5px,var(--_ring) 3px 3.5px,transparent 4px),radial-gradient(circle at 95px 190px,#fff 0 3.5px,var(--_ring) 4px 4.5px,transparent 5px);background-size:240px 240px}
+html[data-event=christmas] .plain .evprint::before{display:none}
 /* the show: two scenes share one 50 s cycle (same duration, delays 3/28 s), each parked out of sight outside its window,
    so only one plays at a time: night sky 3-16 s, peeking critters 28-40 s, snow only in between.
    The parked state is also the base state (reduced motion). */
@@ -68,6 +72,8 @@ html[data-event=test] .evbg::before{left:-30vmax;top:-30vmax;background:radial-g
 html[data-event=test] .evbg::after{right:-30vmax;bottom:-30vmax;background:radial-gradient(circle,var(--accent) 0,transparent 65%);animation-direction:alternate-reverse}
 @keyframes evtest-drift{from{transform:translate(0,0)}to{transform:translate(30vw,25vh)}}
 @media (max-width:560px){html[data-event=test] .evbg::after{display:none}}
+/* printed cards: a plain square */
+html[data-event=test] .evprint{display:block;width:12mm;height:12mm;background:var(--accent)}
 /* effects: a ring around the screen (win, nope, moment) or the marked cell (mark) that fades out */
 html[data-event=test] .evfx{border:6px solid var(--highlight);animation:evtest-ring 1.2s ease-out forwards}
 html[data-event=test] .evfx[data-fx=nope]{border-color:var(--accent)}

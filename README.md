@@ -15,6 +15,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
   - `public/index.html` – landing page (host or join)
   - `public/host.html` – set up and run a game
   - `public/play.html` – player's card
+  - `public/cards.html` – paper cards of a playlist, to print or save as PDF from the browser (no game is created)
   - `src/playlist.js` – reads a public playlist (no login) and returns its songs
   - `src/lyrics.js` – the lyrics of the song playing, from [LRCLIB](https://lrclib.net), for the host's lyrics panel
 
