@@ -1,6 +1,6 @@
 // Host screen: set up the game, then run it. All game state lives in this browser.
 (function () {
-  const { $, icon, toast, pick, esc, short, store } = FX;
+  const { $, icon, toast, pick, esc, store } = FX; const short = MB.shortName;
   const toggleFullscreen = () => FX.toggleFullscreen(() => t.noFullscreen);
   const KEY = 'meca-host';
   const DEFAULT_CFG = { fmt: 'us', prizes: MB.defaultPrizes('us'), clip: 0, gap: 'next', maxPlayers: 30, moment: 6, gameName: '' };

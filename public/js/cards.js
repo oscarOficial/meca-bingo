@@ -1,7 +1,7 @@
 // Paper cards: paste a playlist, choose how many cards and print them (or save them as PDF) from the browser,
 // plus a sheet for the host. No game is created: the host plays the music and ticks the songs by hand.
 (function () {
-  const { $, esc, short, store, toast } = FX;
+  const { $, esc, store, toast } = FX; const short = MB.shortName;
   const FMT = 'us', A4 = 210 * 96 / 25.4, ROW = 5.6;   // px, mm
   let lang = store.get('meca-lang') || (navigator.language || 'en').slice(0, 2); if (!I18N.T[lang]) lang = 'en';
   const t = I18N.get(lang);
@@ -47,7 +47,7 @@
 
   // the host's songs in alphabetical order, on as many sheets as they need
   function hostSheets() {
-    const songs = [...P.playlist.tracks].sort((a, b) => a.title.localeCompare(b.title, lang)).map(s => `<div><i></i><span><b>${esc(s.title)}</b>${s.artist ? ' – ' + esc(s.artist) : ''}</span></div>`);
+    const songs = [...P.playlist.tracks].sort((a, b) => a.title.localeCompare(b.title, lang)).map(s => `<div><i></i><span><b>${esc(short(s.title))}</b>${s.artist ? ' – ' + esc(short(s.artist)) : ''}</span></div>`);
     for (let first = true; songs.length; first = false) {
       const d = document.createElement('div'); d.className = 'sheet hostsheet plain';
       d.innerHTML = head('') + (first ? `<h2>${esc(t.paperHost)}</h2><ol>${t.paperSteps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '') + '<div class="songs"></div>';
