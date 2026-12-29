@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        skin: ${{ fromJSON(github.event_name == 'push' && '["dance-floor"]' || '["dance-floor","classic","street-party","flamenco-fair","board-game"]') }}
+        skin: ${{ fromJSON(github.event_name == 'push' && '["dance-floor"]' || '["dance-floor","street-party","flamenco-fair","board-game"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

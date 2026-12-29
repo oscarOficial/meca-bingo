@@ -1,7 +1,7 @@
 /* ============================ DESIGN TOKENS ============================
    Every page reads these. Skins (site/skins/<id>/tokens.css, built into css/skins.css)
-   override them on <html data-skin="…">. The values here are the "Classic" look and the
-   fallback when no skin is set. Full list and rules: site/skins/README.md.
+   override them on <html data-skin="…">. The values here are the
+   fallback for what a skin does not set. Full list and rules: site/skins/README.md.
    Shadow-valued tokens never use `none` (use `0 0 #0000`) so they can be combined. */
 :root{
 /* colour roles */

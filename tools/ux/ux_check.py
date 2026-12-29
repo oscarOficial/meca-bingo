@@ -385,8 +385,10 @@ def run():
                 old.goto(base + '/host.html?net=local'); ready(old)
                 got = old.evaluate("[document.documentElement.dataset.skin, localStorage.getItem('meca-skin')]")
                 check('skin: an old saved id (pista) migrates to dance-floor and is saved again', got == ['dance-floor', 'dance-floor'], str(got))
-                got = old.evaluate("['pista', 'verbena', 'feria', 'mesa', 'clasico'].map(Skin.id)")
-                check('skin: Skin.id maps the old ids to the new ones', got == ['dance-floor', 'street-party', 'flamenco-fair', 'board-game', 'classic'], str(got))
+                got = old.evaluate("['pista', 'verbena', 'feria', 'mesa'].map(Skin.id)")
+                check('skin: Skin.id maps the old ids to the new ones', got == ['dance-floor', 'street-party', 'flamenco-fair', 'board-game'], str(got))
+                got = old.evaluate("['classic', 'clasico'].map(s => Skin.set(s, false))")
+                check('skin: a removed skin (classic) falls back to the default', got == ['dance-floor', 'dance-floor'], str(got))
                 old.close()
                 # first screen: only "paste your playlist", the indicator on step 1 of 4, no Next
                 for dev in ('desktop', 'phone-small'):

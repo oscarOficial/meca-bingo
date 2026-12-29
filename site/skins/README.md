@@ -39,7 +39,7 @@ a font file does not exist, `tokens.css` sets something that is not a token (typ
 
 ## Tokens
 
-Defined, with the Classic values, in `public/css/app.css` (`:root`). A skin overrides only
+Defined, with fallback values, in `public/css/app.css` (`:root`). A skin overrides only
 what it changes. Shadow tokens never use `none` (write `0 0 #0000`) because they are combined.
 A skin may also define private helpers named `--_something` (e.g. `--_glow-pink`).
 
