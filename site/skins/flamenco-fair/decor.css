@@ -1,23 +1,4 @@
-/* Landing art direction and lanterns for Flamenco fair. `:skin` becomes html[data-skin=flamenco-fair] when built. */
-/* steps: white cards with a coloured top edge and a round number */
-:skin .steps .card{border-top:6px solid var(--k,#9c0e25)}
-:skin .steps .card::before{background:var(--k,#9c0e25);color:var(--kt,#fff6ec);font:400 20px var(--font-display);width:40px;height:40px;top:-20px}
-:skin .steps .card:nth-child(4n+2){--k:#0a5440}
-:skin .steps .card:nth-child(4n+3){--k:#e9b44c;--kt:#1a1414}
-:skin .steps .card:nth-child(4n){--k:#1a1414}
-:skin .final{background:var(--success);color:var(--page);border-radius:6px;padding:44px 24px;margin-top:60px}
-:skin .final h2{color:var(--page)}
-:skin .final .lead{color:#e3efe9}
-:skin .final .btn.big{background:var(--highlight);color:#1a1414}
-/* hero on a red polka-dot band, text on a red panel, ruffles under it */
-:skin .hero{position:relative;isolation:isolate;padding-bottom:56px}
-:skin .hero::before{content:'';position:absolute;z-index:-1;top:20px;bottom:0;left:calc(50% - 50vw);width:100vw;background:var(--_polka-dots)}
-:skin .hero>div:first-child{background:#9c0e25;color:#fff6ec;padding:28px 30px;border-radius:6px}
-:skin .hero h1{color:#fff6ec}
-:skin .hero .lead,:skin .hero .plbl,:skin .hero .join{color:#fff6ec}
-:skin .hero .btn.big{background:#fff6ec;color:#9c0e25}
-:skin .hero .btn.cy{background:#1a1414;color:#fff6ec}
-:skin .ruffle{display:block;height:46px;margin:0 calc(50% - 50vw);background:radial-gradient(circle at 24px 0,#9c0e25 0 24px,transparent 25px) 0 0/48px 28px repeat-x,radial-gradient(circle at 18px 0,#1a1414 0 18px,transparent 19px) 0 24px/36px 22px repeat-x}
+/* Lanterns for Flamenco fair. `:skin` becomes html[data-skin=flamenco-fair] when built. */
 /* string of swinging paper lanterns (js/skin.js puts .lanterns on top of every page) */
 :skin .lanterns{display:flex;justify-content:space-around;position:relative;height:62px;padding:0 10px;overflow:hidden;pointer-events:none}
 :skin .lanterns::before{content:'';position:absolute;left:0;right:0;top:10px;height:2px;background:#1a1414}

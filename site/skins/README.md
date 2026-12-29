@@ -10,20 +10,23 @@ site/skins/
   skins.json          default skin + the order shown in "Pick your mood"
   <id>/skin.json      names and descriptions (every site language), theme colour, colour scheme, fonts
   <id>/tokens.css     token values: declarations only, no selectors
-  <id>/decor.css      optional: decorations and landing art direction (rules start with :skin)
+  <id>/decor.css      optional: decorations (rules start with :skin)
 ```
 
 ## Add, change, hide or remove a skin
 
 | I want to… | Do this, then run `python3 tools/site/build_skins.py` |
 |---|---|
-| **Add** a skin | Copy a folder (e.g. `street-party/`), rename it (`a-z`, `0-9`, `-`), edit its three files, add the id to `order` in `skins.json`. Then `python3 tools/site/screenshots.py <id>` for its thumbnail and landing screenshots (every language). |
+| **Add** a skin | Copy a folder (e.g. `street-party/`), rename it (`a-z`, `0-9`, `-`), edit its files, add the id to `order` in `skins.json`. Then `python3 tools/site/screenshots.py <id>` for its thumbnail and landing screenshots (every language). |
 | **Change** a skin | Edit its `tokens.css` (colours, fonts, shapes) or `decor.css` (decorations). |
 | **Hide** a skin | Remove its id from `order` (the folder can stay). Players sent a hidden skin get the default. |
 | **Remove** a skin | Remove it from `order`, delete its folder and `public/img/skins/<id>/`. Delete font files no other skin uses. |
 | **Change the default** | Set `default` in `skins.json` (it must be in `order`), then remake the screenshots: `python3 tools/site/screenshots.py`, and the landing pages (their hero shows the default skin): `python3 tools/site/build_site.py`. |
 
-The landing screenshots (hero and "Pick your mood" thumbnails) are in
+Skins dress the game (host and player screens, extension and privacy pages). The landing, playlist and
+occasion pages have their own look, `public/css/site.css`: there a skin only changes the screenshots.
+
+The screenshots (landing and the host's "Pick your mood" thumbnails) are in
 `public/img/skins/<id>/<lang>/host|player.(jpg|webp)`, one folder per site language, so the game
 text in them matches the page. `python3 tools/site/screenshots.py [<id> ...] [--lang <lang> ...]`
 remakes them (default: every skin and language); the default skin's English ones are also copied
@@ -39,7 +42,7 @@ a font file does not exist, `tokens.css` sets something that is not a token (typ
 
 ## Tokens
 
-Defined, with the Classic values, in `public/css/app.css` (`:root`). A skin overrides only
+Defined, with fallback values, in `public/css/app.css` (`:root`). A skin overrides only
 what it changes. Shadow tokens never use `none` (write `0 0 #0000`) because they are combined.
 A skin may also define private helpers named `--_something` (e.g. `--_glow-pink`).
 
@@ -60,18 +63,12 @@ buttons), `--selected` is "this one is chosen" (tabs, toggles), `--highlight` is
 
 ## Decorations
 
-`decor.css` can switch on these slots (they are hidden by default) and restyle landing
-sections. Write every rule with `:skin` first; it becomes `html[data-skin=<id>]`.
+`decor.css` can switch on this slot (hidden by default). Write every rule with `:skin` first; it
+becomes `html[data-skin=<id>]`.
 
 | Slot | Where | Used by |
 |---|---|---|
-| `.ball` (`i`, two `b`) | landing, above the title | dance-floor |
-| `.neon` (`span` for line 2) | landing, above the title | dance-floor |
-| `.topband` | landing, top of the page (shows the "free · no accounts" line) | street-party |
-| `.sticker` | landing, corner of the screenshots | street-party |
-| `.ruffle` | landing, under the hero | flamenco-fair |
-| `.lanterns` (14 `i`; `.small` on the player's phone) | every page, at the top (added by `js/skin.js`) | flamenco-fair |
+| `.lanterns` (14 `i`; `.small` on the player's phone) | every game page, at the top (added by `js/skin.js`) | flamenco-fair |
 
-Landing sections a decor may restyle: `.hero`, `.steps .card`, `.final`, `#how`, `#mood`, `.shots`.
 Keep decorations `aria-hidden` and make every animation stop with `prefers-reduced-motion`
 (app.css already does this for all of them).

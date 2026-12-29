@@ -8,7 +8,7 @@ Sources (one folder per skin, see site/skins/README.md):
   site/skins/skins.json        default skin and the order shown to people
   site/skins/<id>/skin.json    names and descriptions per language, theme colour, colour scheme, fonts
   site/skins/<id>/tokens.css   token values (declarations only)
-  site/skins/<id>/decor.css    optional: decorations and landing art direction; `:skin` = this skin
+  site/skins/<id>/decor.css    optional: decorations; `:skin` = this skin
 
 Writes:
   public/css/skins.css   every skin, scoped to html[data-skin=<id>]
