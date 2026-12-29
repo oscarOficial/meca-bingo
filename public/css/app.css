@@ -153,12 +153,8 @@ dialog.modal{border:0;margin:0;width:auto;height:auto;max-width:none;max-height:
 .patsvg .pon{fill:var(--accent)}
 .patsvg .poff{fill:var(--tint-strong)}
 .patpic{display:inline-block;line-height:0}
-/* the landing's language menu (a .dd; js/skin.js fills the labels) */
-.prefs .dd-pop{width:230px;padding:12px}
-.prefs .cap{font-size:11.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-muted)}
-.prefs .cap+*{margin-bottom:6px}
-/* decoration slots: hidden unless a skin's decor.css turns them on (site/skins/README.md) */
-.ball,.neon,.topband,.sticker,.lanterns,.ruffle{display:none}
+/* decoration slot: hidden unless a skin's decor.css turns it on (site/skins/README.md) */
+.lanterns{display:none}
 /* special event slots: .evbg a background an event's layer.css shows, .evfx a short effect over the page (site/events/README.md) */
 .evbg{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .evfx{position:fixed;pointer-events:none;z-index:36}

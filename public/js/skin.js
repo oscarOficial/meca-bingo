@@ -44,7 +44,7 @@
   function apply(s) {
     s = valid(s) ? id(s) : DEF;
     root.dataset.skin = s;
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = SKINS[s].color;
+    const m = document.querySelector('meta[name=theme-color]:not([data-fixed])'); if (m) m.content = SKINS[s].color;
     pictures(s); pressed(s);
     return s;
   }

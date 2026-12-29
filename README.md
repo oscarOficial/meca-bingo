@@ -145,6 +145,8 @@ The landing is plain HTML per language at `/en/` and `/es/`, built from:
 
 - `site/landing.template.html`: layout (elements with `data-t="key"` get the text)
 - `site/landing.i18n.json`: all texts, including the page title and description per language
+- `public/css/site.css`: its look, shared with the playlist and occasion pages. Skins do not change it: they
+  dress the game, and here only swap the screenshots
 
 After editing either file run `python3 tools/site/build_site.py` and commit the generated
 `public/<lang>/index.html` (CI fails if you forget). `python3 tools/site/seo_check.py` checks
