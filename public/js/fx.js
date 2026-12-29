@@ -50,8 +50,6 @@
   const mark = el => hook('mark', el), moment = () => hook('moment');
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // shorter names on a card: drop "(From the film…)", "[feat. …]", "feat. …"
-  const short = s => String(s || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim() || String(s || '');
   const store = {
     get(k, d = null) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
@@ -77,5 +75,5 @@
     if (!d.open) d.showModal();
     bNo.focus();
   }
-  G.FX = { $, icon, toast, retoast, flash, confetti, win, nope, mark, moment, pick, esc, short, store, toggleFullscreen, ask };
+  G.FX = { $, icon, toast, retoast, flash, confetti, win, nope, mark, moment, pick, esc, store, toggleFullscreen, ask };
 })(window);

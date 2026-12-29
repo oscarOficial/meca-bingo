@@ -46,6 +46,16 @@ ok(n5.fmt === 'us' && n5.prizes[0].preset === 'line' && n5.vertical === undefine
 let t = Date.now(); const su = MB.simulate('us', 55, 30, MB.PRESETS.us.map(p => ({ pat: p.pat })));
 console.log('  us medians', MB.PRESETS.us.map((p, i) => p.id + ':' + su[i].median).join(' '), `(${Date.now() - t} ms)`);
 ok(su[0].median < su[su.length - 1].median, 'us sim: line before full');
+// shorter names on the cards: the version after a dash goes, any other dash stays
+const names = {
+  'Hungry Like the Wolf - 2009 Remaster': 'Hungry Like the Wolf', '1979 - Remastered 2012': '1979', 'Smooth Operator - Single Version': 'Smooth Operator', "Jingle Bell Rock - Daryl's Version": 'Jingle Bell Rock',
+  'Fairytale of New York (feat. Kirsty MacColl) - Edit': 'Fairytale of New York', 'Wonderful Christmastime - Edited Version / Remastered 2011': 'Wonderful Christmastime', 'Little Saint Nick - 1991 Remix': 'Little Saint Nick',
+  'It Must Have Been Love - From the Film "Pretty Woman"': 'It Must Have Been Love', 'My Heart Will Go On - Love Theme from "Titanic"': 'My Heart Will Go On', 'O Holy Night - Spotify Singles Holiday': 'O Holy Night',
+  "Santa Claus Is Comin' to Town - Live at C.W. Post College, Greenvale, NY - December 1975": "Santa Claus Is Comin' to Town", 'Corazón Partío - En Vivo': 'Corazón Partío', 'Ella Y Yo - Featuring Don Omar': 'Ella Y Yo',
+  'Queen - Bohemian Rhapsody - Remastered 2011': 'Queen - Bohemian Rhapsody', 'Oasis - Live Forever': 'Oasis - Live Forever', 'Portugal. The Man - Live in the Moment': 'Portugal. The Man - Live in the Moment', 'Mi Gente - J Balvin': 'Mi Gente - J Balvin',
+  'Ob-La-Di, Ob-La-Da': 'Ob-La-Di, Ob-La-Da', '(Remix)': '(Remix)', 'Crazy feat. Someone': 'Crazy', 'Video Killed the Radio Star': 'Video Killed the Radio Star' };
+for (const [a, b] of Object.entries(names)) ok(MB.shortName(a) === b, `short name: ${a} → ${MB.shortName(a)}`);
+ok(MB.shortName(null) === '', 'short name: nothing gives an empty text');
 // LRC lyrics parser of the Worker (src/lyrics.js is an ES module: loaded as one through a data: URL)
 const lyricsSrc = require('fs').readFileSync(require('path').join(__dirname, '../src/lyrics.js'));
 import('data:text/javascript;base64,' + lyricsSrc.toString('base64')).then(({ parseLrc }) => {

@@ -188,5 +188,21 @@
     }).filter(t => t.title);
   }
 
-  G.MB = { FORMATS, MAX_PLAYERS, MAX_PRIZES, GRID, PRESETS, presetById, defaultPrizes, migratePrizes, normalizeCfg, shapesFor, prizeDone, minSongs, maxPlayersFor, makeCards, lines, checkClaim, simulate, roomCode, parsePasted, mulberry32, hashStr };
+  // Shorter names on a card: drop "(From the film…)", "[feat. …]", "feat. …" and the version that
+  // services add after a dash ("- 2009 Remaster", "- Radio Edit"). Only known endings: in some
+  // playlists the title is "Artist - Song", and there the dash must stay
+  const WORDS = '(?:(?!\\s[-–—]\\s).)*';   // up to the next dash, so "Artist - Song - 2011 Remaster" only loses its end
+  const VERSION = new RegExp('\\s[-–—]\\s+(?:' + [
+    WORDS + '\\bremaster(?:ed|izad[oa])?\\b.*', WORDS + '\\b(?:version|versión|edit)\\b[\\s\\d]*',
+    '(?:(?:\\d{4}|original|extended|club|radio|single|album|stereo|mono)\\s+)*(?:mix|remix|mono|stereo)[\\s\\d]*',
+    '(?:live|en vivo|en directo|ao vivo)(?:\\W*\\d{4}|\\s(?:at|from|desde)\\b.*|\\sin\\b.*\\d{4}.*)?',
+    '(?:(?:love\\s)?theme\\s)?from\\s(?:["“«\']|the\\s(?:film|movie|motion|original|soundtrack)).*',
+    '(?:feat\\.?|ft\\.?|featuring)\\s.*', 'spotify singles.*', 'bonus track', '(?:instrumental|vocal|acoustic|acústic[oa]|demo)'
+  ].join('|') + ')$', 'i');
+  function shortName(s) {
+    const full = String(s || '');
+    return full.replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').trim().replace(VERSION, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim() || full;
+  }
+
+  G.MB = { FORMATS, MAX_PLAYERS, MAX_PRIZES, GRID, PRESETS, presetById, defaultPrizes, migratePrizes, normalizeCfg, shapesFor, prizeDone, minSongs, maxPlayersFor, makeCards, lines, checkClaim, simulate, roomCode, parsePasted, shortName, mulberry32, hashStr };
 })(typeof window !== 'undefined' ? window : globalThis);

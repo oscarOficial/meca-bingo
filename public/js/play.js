@@ -1,6 +1,6 @@
 // Player screen: join with a code, get a card, mark songs, call prizes.
 (function () {
-  const { $, icon, toast, esc, short, store } = FX;
+  const { $, icon, toast, esc, store } = FX; const short = MB.shortName;
   const params = new URLSearchParams(location.search);
   let code = (params.get('r') || '').toUpperCase();
   let lang = store.get('meca-lang') || (navigator.language || 'en').slice(0, 2); if (!I18N.T[lang]) lang = 'en';
