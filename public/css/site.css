@@ -84,6 +84,7 @@ input::placeholder{color:var(--ink-soft);opacity:1}
 .join{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .join input{width:112px;height:48px;font-weight:700;text-transform:uppercase}
 .small{font-size:15px}
+.paper{display:inline-block;padding:9px 0;font-weight:700}
 
 /* tickets */
 .first{padding:4px 0 56px}
