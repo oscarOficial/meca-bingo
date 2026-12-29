@@ -15,6 +15,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
   - `public/index.html` – landing page (host or join)
   - `public/host.html` – set up and run a game
   - `public/play.html` – player's card
+  - `public/cards.html` – paper cards of a playlist, to print or save as PDF from the browser (no game is created)
   - `src/playlist.js` – reads a public playlist (no login) and returns its songs
   - `src/lyrics.js` – the lyrics of the song playing, from [LRCLIB](https://lrclib.net), for the host's lyrics panel
 
@@ -31,7 +32,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 | Lyrics | A button on the game screen opens the lyrics of the song playing, big enough for a TV (it gives the song away, so it stays closed until the host opens it). In time with the music, line by line, with the extension and a web player; otherwise the whole lyrics |
 | Photos & messages | Any number of photos (kept only in the host's browser) and three lists of messages |
 | Language | English, Spanish, French, German, Italian, Dutch (also for Flemish), Polish, Slovak. App texts in `js/i18n.js`, landing texts in `site/landing.i18n.json` |
-| Look ("Pick your mood") | Five skins: Dance floor (default), Street party, Flamenco fair, Board game, Classic. The host's skin is sent to every player. One folder per skin in `site/skins/` (how to add, change, hide or remove one: `site/skins/README.md`); `python3 tools/site/build_skins.py` builds them, `python3 tools/site/screenshots.py` remakes their screenshots (one set per language; `--lang xx` for some) |
+| Look ("Pick your mood") | Four skins: Dance floor (default), Street party, Flamenco fair, Board game. The host's skin is sent to every player. One folder per skin in `site/skins/` (how to add, change, hide or remove one: `site/skins/README.md`); `python3 tools/site/build_skins.py` builds them, `python3 tools/site/screenshots.py` remakes their screenshots (one set per language; `--lang xx` for some) |
 | Special event | An optional seasonal layer over any mood: an animated background and effects for marking, valid and wrong calls and the photo moment. Suggested on its dates, chosen by the host under "Pick your mood" and sent to every player. One folder per event in `site/events/` (`site/events/README.md`), built by `python3 tools/site/build_events.py`. Ships with Christmas (snow, a twinkling tree and a present, a night sky with shooting stars and a peeking reindeer and snowman; suggested 1 Dec – 6 Jan) |
 
 Songs and players go together (from simulations: first-line ties ≤ 20 %, full-card ties ≤ 25 %):
@@ -145,6 +146,8 @@ The landing is plain HTML per language at `/en/` and `/es/`, built from:
 
 - `site/landing.template.html`: layout (elements with `data-t="key"` get the text)
 - `site/landing.i18n.json`: all texts, including the page title and description per language
+- `public/css/site.css`: its look, shared with the playlist and occasion pages. Skins do not change it: they
+  dress the game, and here only swap the screenshots
 
 After editing either file run `python3 tools/site/build_site.py` and commit the generated
 `public/<lang>/index.html` (CI fails if you forget). `python3 tools/site/seo_check.py` checks

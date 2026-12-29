@@ -6,6 +6,8 @@
 :event .evbg::after{right:-30vmax;bottom:-30vmax;background:radial-gradient(circle,var(--accent) 0,transparent 65%);animation-direction:alternate-reverse}
 @keyframes evtest-drift{from{transform:translate(0,0)}to{transform:translate(30vw,25vh)}}
 @media (max-width:560px){:event .evbg::after{display:none}}
+/* printed cards: a plain square */
+:event .evprint{display:block;width:12mm;height:12mm;background:var(--accent)}
 /* effects: a ring around the screen (win, nope, moment) or the marked cell (mark) that fades out */
 :event .evfx{border:6px solid var(--highlight);animation:evtest-ring 1.2s ease-out forwards}
 :event .evfx[data-fx=nope]{border-color:var(--accent)}

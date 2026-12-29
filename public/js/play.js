@@ -1,6 +1,6 @@
 // Player screen: join with a code, get a card, mark songs, call prizes.
 (function () {
-  const { $, icon, toast, esc, store } = FX;
+  const { $, icon, toast, esc, store } = FX; const short = MB.shortName;
   const params = new URLSearchParams(location.search);
   let code = (params.get('r') || '').toUpperCase();
   let lang = store.get('meca-lang') || (navigator.language || 'en').slice(0, 2); if (!I18N.T[lang]) lang = 'en';
@@ -48,8 +48,6 @@
   const prizeLabel = p => (state.prizes && state.prizes[p] && state.prizes[p].name) || I18N.prizeName(t, p);
   const hasPrize = () => state.prize !== null && state.prize !== undefined;
 
-  // Shorter names on the card: drop "(From the film…)", "[feat. …]", "feat. …"
-  const short = s => String(s || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim() || String(s || '');
   const cellHtml = (s, i, M) => s
     ? `<div class="cell ${M.has(i) ? 'on' : ''}" data-i="${i}" title="${esc(s[0] + (s[1] ? ' — ' + s[1] : ''))}"><span class="tt">${esc(short(s[0]))}</span>${s[1] ? `<span class="ar">${esc(short(s[1]))}</span>` : ''}</div>`
     : '';

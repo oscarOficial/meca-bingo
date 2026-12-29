@@ -82,7 +82,7 @@ def meta(lang, t, langs, url, alts, site, lds):
 {alts}
 <link rel="icon" href="/favicon.png">
 <link rel="apple-touch-icon" href="/img/logo.png">
-<meta name="theme-color" content="#0d0b1a">
+<meta name="theme-color" content="#ffffff" data-fixed>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Meca Bingo">
 <meta property="og:url" content="{url}">
@@ -98,15 +98,12 @@ def meta(lang, t, langs, url, alts, site, lds):
 {ld}'''
 
 
-SERVICES = ['Spotify', 'Deezer', 'Apple Music', 'YouTube Music', 'Amazon Music']
-
-
 def langs_menu(lang, L, href):
     return ''.join(f'<a href="{href(l)}" hreflang="{l}" lang="{l}"' + (' aria-current="page"' if l == lang else '') + f'>{esc(L[l]["langName"])}</a>' for l in L)
 
 
 def faq_html(t):
-    return ''.join(f'<details class="q"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in t['faq'])
+    return ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in t['faq'])
 
 
 # {{key}} and data-t="key" get the text ({{lang}}, {{skin}}: the language, the default skin), pictures get their WebP;
@@ -115,7 +112,6 @@ def fill(s, lang, t, where):
     s = re.sub(r'\{\{(\w+)\}\}', lambda m: esc({'lang': lang, 'skin': SKIN}.get(m.group(1)) or t[m.group(1)]), s)
     # data-t="key": fill the element's text
     s = re.sub(r'(<(\w+)\b[^>]*\bdata-t="(\w+)"[^>]*>)(</\2>)', lambda m: m.group(1) + esc(t[m.group(3)]) + m.group(4), s)
-    s = s.replace('<div id="faqList" style="margin-top:20px"></div>', '<div id="faqList" style="margin-top:20px">' + faq_html(t) + '</div>')
     # modern image format with the JPEG as fallback
     s = re.sub(r'<img ([^>]*?)src="(/img/(?:skins/[\w-]+/\w+/)?(?:host|player|moment))\.jpg"([^>]*)>',
                lambda m: f'<picture><source srcset="{m.group(2)}.webp" type="image/webp"><img {m.group(1)}src="{m.group(2)}.jpg"{m.group(3)}></picture>', s)
@@ -129,10 +125,9 @@ def render(lang, L, site, occ, pls):
     slugs, texts = occ
     s = open(TEMPLATE, encoding='utf-8').read()
     s = s.replace('{{HEAD}}', head(lang, t, list(L), site))
-    s = s.replace('{{SERVICES}}', ''.join(f'<span class="svc">{esc(n)}</span>' for n in SERVICES))
     s = s.replace('{{LANGS}}', langs_menu(lang, L, lambda l: f'/{l}/'))
-    s = s.replace('{{OCCASIONS}}', ''.join(f'<a class="btn" href="/{lang}/{slugs[o][lang]}/">{esc(texts[o][lang]["linkLabel"])}</a>' for o in slugs))
-    s = s.replace('{{PLAYLISTS}}', pl_links(lang, pls, pls[0]))
+    s = s.replace('{{OCCASIONS}}', ', '.join(f'<a href="/{lang}/{slugs[o][lang]}/">{esc(texts[o][lang]["linkLabel"])}</a>' for o in slugs))
+    s = s.replace('{{PLAYLISTS}}', pl_links(lang, t, pls, pls[0])).replace('{{FAQ}}', faq_html(t))
     return fill(s, lang, t, lang)
 
 
@@ -187,17 +182,22 @@ def load_playlists(langs, occ):
     return rows, texts
 
 
-def pl_links(lang, pls, ids):
-    return ''.join(f'<a class="btn" href="/{lang}/{pls[0][p]["slugs"][lang]}/">{esc(pls[1][p][lang]["linkLabel"])}</a>' for p in ids)
+# one line of a list of links (.rows): the name, big, and a short fact about it
+def row(href, name, fact=''):
+    return f'<a href="{href}"><b>{esc(name)}</b>' + (f'<span>{esc(fact)}</span>' if fact else '') + '</a>'
+
+
+def pl_links(lang, T, pls, ids):
+    return ''.join(row(f'/{lang}/{pls[0][p]["slugs"][lang]}/', pls[1][p][lang]['linkLabel'], T['playlistPlayers'].replace('{n}', str(pls[0][p]['players']))) for p in ids)
 
 
 def host_link(url):
     return '/host.html?playlist=' + urllib.parse.quote(url, safe="-_.!~*'()")   # = encodeURIComponent
 
 
-# a link block (title, lead, .occ buttons) between the page's sections
-def links_block(id_, title, lead, links):
-    return f'<section id="{id_}"><h2 class="t">{esc(title)}</h2><p class="lead">{esc(lead)}</p><div class="occ">{links}</div></section>' if links else ''
+# a link block (title, lead, .rows) between the page's sections; more: HTML after the list
+def links_block(id_, title, lead, links, more=''):
+    return f'<section class="ticket" id="{id_}"><div class="in"><h2 class="t">{esc(title)}</h2><p class="lead">{esc(lead)}</p><div class="rows">{links}</div>{more}</div></section>' if links else ''
 
 
 # occasion pages (kind "occasion") and playlist pages (kind "playlist") share the template
@@ -209,9 +209,9 @@ def render_page(kind, o, lang, L, site, occ, pls):
     t = {**T, **texts[o][lang], 'pageUrl': url, 'ctaHref': '/host.html'}   # the landing's shared strings (nav, footer, steps…), then the page's
     facts = open_ = note = ''
     if kind == 'occasion':
-        ideas = f'<section id="ideas"><h2 class="t">{esc(t["ideasTitle"])}</h2><div class="ideas">' + ''.join(
-            f'<div class="card"><h3>{esc(a)}</h3><p>{esc(b)}</p></div>' for a, b in t['ideas']) + '</div></section>'
-        related = links_block('playlists', T['playlistsTitle'], T['playlistsLead'], pl_links(lang, pls, [p for p, m in pls[0].items() if m.get('occasion') == o]))
+        ideas = f'<section class="ticket yellow" id="ideas"><div class="in"><h2 class="t">{esc(t["ideasTitle"])}</h2><div class="ideas">' + ''.join(
+            f'<div><h3>{esc(a)}</h3><p>{esc(b)}</p></div>' for a, b in t['ideas']) + '</div></div></section>'
+        related = links_block('playlists', T['playlistsTitle'], T['playlistsLead'], pl_links(lang, T, pls, [p for p, m in pls[0].items() if m.get('occasion') == o]))
     else:
         m, sub = pls[0][o], lambda k: T[k].replace('{provider}', m['provider']).replace('{name}', m['name']).replace('{n}', str(m['players']))
         t.update(cta=T['playlistPlay'], ctaHref=host_link(m['url']), faq=t['faq'] + [[sub('playlistFaqChangeQ'), sub('playlistFaqChangeA')], [sub('playlistFaqOtherQ'), sub('playlistFaqOtherA')]])
@@ -220,9 +220,9 @@ def render_page(kind, o, lang, L, site, occ, pls):
         note = f'<p class="note">{esc(sub("playlistNote"))}</p>'
         ideas = ''
         oc = m.get('occasion')
-        related = (links_block('occasion', T['occasionsTitle'], T['occasionsLead'], f'<a class="btn" href="/{lang}/{occ[0][oc][lang]}/">{esc(occ[1][oc][lang]["linkLabel"])}</a>') if oc else '') \
-            + links_block('playlists', T['playlistsTitle'], T['playlistsLead'], pl_links(lang, pls, [p for p in pls[0] if p != o])
-                          + f'<a class="btn" href="/{lang}/#playlists">{esc(T["playlistsBack"])}</a>')
+        related = (links_block('occasion', T['occasionsTitle'], T['occasionsLead'], row(f'/{lang}/{occ[0][oc][lang]}/', occ[1][oc][lang]['linkLabel'])) if oc else '') \
+            + links_block('playlists', T['playlistsTitle'], T['playlistsLead'], pl_links(lang, T, pls, [p for p in pls[0] if p != o]),
+                          f'<p class="party"><a href="/{lang}/#playlists">{esc(T["playlistsBack"])}</a></p>')
     alts = '\n'.join(f'<link rel="alternate" hreflang="{l}" href="https://{site}/{l}/{sl[l]}/">' for l in L)
     alts += f'\n<link rel="alternate" hreflang="x-default" href="https://{site}/{DEFAULT}/{sl[DEFAULT]}/">'
     crumbs = {

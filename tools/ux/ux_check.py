@@ -17,7 +17,7 @@ Exit code 1 if a check fails, so CI marks the commit.
     UX_ONLY=player python3 tools/ux/ux_check.py  # only one area: host, player or landing (default: all);
                                               # the host is still driven to make the player's game
 """
-import datetime, functools, http.server, json, os, sys, threading, time
+import datetime, functools, http.server, json, os, re, sys, threading, time
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
 
@@ -320,6 +320,40 @@ def lyrics_checks(browser, base):
     check('host lyrics: a song marked by hand while the extension plays another leaves the lyrics on the heard one (2+ s)', all(r['on'] and r['timed'] and r['cur'] >= 0 for r in (r1, r2)) and len(asked) == n, f"{r1} {r2} asked={asked[n:]}")
     lc.close()
 
+def paper_checks(browser, base):
+    """Paper cards (cards.html): from the playlist to the PDF, without a game."""
+    ctx = skinned(off_season(browser.new_context(viewport={'width': 1100, 'height': 900}, locale='en-US'))); pg = watch(ctx.new_page())
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
+    pg.goto(base + '/host.html?net=local'); ready(pg); pg.click('#paperLink'); pg.wait_for_url('**/cards.html'); ready(pg, 'window.FX && document.getElementById("printBtn").textContent')
+    page_checks(pg, 'paper cards: playlist'); shot(pg, 'paper-start')
+    ctx.route('**/api/playlist*', lambda r: r.fulfill(status=404, json={'error': 'empty', 'provider': 'spotify'}))
+    pg.fill('#plUrl', 'https://open.spotify.com/playlist/x'); pg.click('#importBtn'); settle(pg, "document.getElementById('toast').classList.contains('on')")
+    check('paper cards: a playlist that cannot be read says so', pg.is_visible('#start') and len(pg.inner_text('#toast')) > 10, pg.inner_text('#toast'))
+    songs = [dict(zip(('title', 'artist'), l.split(' - ', 1))) for l in SONG_LIST.splitlines() if ' - ' in l]
+    ctx.unroute('**/api/playlist*'); ctx.route('**/api/playlist*', lambda r: r.fulfill(json={'title': 'Paper <b>list</b>', 'provider': 'spotify', 'tracks': songs, 'url': 'https://open.spotify.com/playlist/x'}))
+    pg.click('#importBtn'); settle(pg, VISIBLE % 'setup')
+    check('paper cards: the playlist title is shown as text', pg.inner_text('#plTitle') == 'Paper <b>list</b>', pg.inner_text('#plTitle'))
+    pg.fill('#name', '<i>Eloi</i>'); pg.fill('#count', '7'); pg.press('#count', 'Tab'); pg.evaluate('document.fonts.ready.then(() => 1)'); time.sleep(0.3)
+    look = """(() => { const over = c => c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1, all = q => [...document.querySelectorAll(q)];
+      const cards = all('.pcard').map(p => [...p.querySelectorAll('.tt')].map(e => e.textContent));
+      return { cards: cards.length, cells: cards.every(c => c.length === 25 && new Set(c).size === 25), alike: cards.length - new Set(cards.map(c => [...c].sort().join('|'))).size, first: cards[0].join('|'),
+        cut: all('.cell').filter(over).map(c => c.innerText), small: Math.min(...all('.cell .tt').map(e => parseFloat(getComputedStyle(e).fontSize))), names: all('.pcard .pgame').every(e => e.textContent === '<i>Eloi</i>'),
+        songs: all('.songs div').length, sheets: all('.sheet').length, spill: all('.sheet').filter(s => s.scrollHeight > s.clientHeight + 1).length }; })()"""
+    pages = lambda: len(re.findall(rb'/Type\s*/Page\b', pg.pdf(prefer_css_page_size=True)))
+    r = pg.evaluate(look); n = pages()
+    check('paper cards: 7 different cards of 25 songs, with the name', r['cards'] == 7 and r['cells'] and not r['alike'] and r['names'], str({k: r[k] for k in ('cards', 'cells', 'alike', 'names')}))
+    check('paper cards: every song fits its square (≥ 10px)', not r['cut'] and r['small'] >= 10, f"{r['cut']} smallest {r['small']}px")
+    check("paper cards: the host's sheet lists every song", r['songs'] == len(songs) and not r['spill'], f"{r['songs']} of {len(songs)}, {r['spill']} sheets spill")
+    check('paper cards: the PDF has one page per sheet (4 of cards + 1)', n == r['sheets'] == 5, f"{n} pages, {r['sheets']} sheets")
+    page_checks(pg, 'paper cards: options (desktop)'); shot(pg, 'paper-cards', full=True)
+    pg.reload(); ready(pg, "document.querySelector('.pcard')"); time.sleep(0.2); check('paper cards: reloading keeps the same cards', pg.evaluate(look)['first'] == r['first'])
+    pg.click('#newBtn'); check('paper cards: "Different cards" changes them', pg.evaluate(look)['first'] != r['first'])
+    pg.click('[data-per="1"]'); r = pg.evaluate(look); n = pages(); check('paper cards: one card per page', n == r['sheets'] == 8 and not r['cut'], f"{n} pages, {r['sheets']} sheets, {r['cut']}")
+    pg.check('#ink'); low = pg.evaluate(CHIP_CONTRAST_JS.replace("'.svc, .pill'", "'.pgame, .pno, .plogo, .cell .tt, .cell .ar'")); check('paper cards: saving ink keeps every text readable', not low, str(low))
+    pg.uncheck('#ink'); pg.fill('#count', '99'); pg.press('#count', 'Tab'); check('paper cards: no more cards than the playlist allows', pg.input_value('#count') == '30' and pg.evaluate(look)['cards'] == 30, pg.input_value('#count'))
+    w, h = DEVICES['phone-small']; pg.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2); page_checks(pg, 'paper cards: options (phone-small)'); shot(pg, 'paper-phone')
+    check('paper cards: no errors on the page', not errors, str(errors)); ctx.close()
+
 def shot(page, name, full=False):
     if on(section): page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
 
@@ -385,8 +419,10 @@ def run():
                 old.goto(base + '/host.html?net=local'); ready(old)
                 got = old.evaluate("[document.documentElement.dataset.skin, localStorage.getItem('meca-skin')]")
                 check('skin: an old saved id (pista) migrates to dance-floor and is saved again', got == ['dance-floor', 'dance-floor'], str(got))
-                got = old.evaluate("['pista', 'verbena', 'feria', 'mesa', 'clasico'].map(Skin.id)")
-                check('skin: Skin.id maps the old ids to the new ones', got == ['dance-floor', 'street-party', 'flamenco-fair', 'board-game', 'classic'], str(got))
+                got = old.evaluate("['pista', 'verbena', 'feria', 'mesa'].map(Skin.id)")
+                check('skin: Skin.id maps the old ids to the new ones', got == ['dance-floor', 'street-party', 'flamenco-fair', 'board-game'], str(got))
+                got = old.evaluate("['classic', 'clasico'].map(s => Skin.set(s, false))")
+                check('skin: a removed skin (classic) falls back to the default', got == ['dance-floor', 'dance-floor'], str(got))
                 old.close()
                 # first screen: only "paste your playlist", the indicator on step 1 of 4, no Next
                 for dev in ('desktop', 'phone-small'):
@@ -550,6 +586,7 @@ def run():
                 pg.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.3); shot(pg, 'host-game-clip-phone'); page_checks(pg, 'host game with clip timer (phone-portrait)')
                 pg.close()
                 lyrics_checks(browser, base)
+                paper_checks(browser, base)
             host.click('#create'); time.sleep(0.6)
             if on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")
@@ -700,6 +737,8 @@ def run():
                 check(f'landing /{lang}/ ({dev}): language menu ≥ 24px from both edges, no sideways scroll', min(r['left'], r['right']) >= 24 and r['hscroll'] <= 1, f"left {r['left']}px, right {r['right']}px, scroll {r['hscroll']}px")
                 land.click('.prefs>summary'); settle(land, f"{rot} === {json.dumps(closed)} && !document.querySelector('.prefs').open && {MENU_IDLE}")
                 check(f'landing /{lang}/ ({dev}): language menu closes, arrow back', land.evaluate(rot) == closed and not land.evaluate("document.querySelector('.prefs').open"))
+                low = land.evaluate(CHIP_CONTRAST_JS.replace("'.svc, .pill'", "'h1, h2, h3, p, .song, .btn, .rows b, .rows span, .moods button, summary, label, footer a'"))
+                check(f'landing /{lang}/ ({dev}): text contrast ≥ 4.5:1', not low, str(low))
                 if lang == 'es':
                     r = land.evaluate("[...document.querySelectorAll('footer a, footer button')].filter(e => e.getClientRects().length).map(e => [e.textContent, Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] < 40)")
                     check(f'landing /es/ ({dev}): footer links and Share ≥ 40px tall', not r, str(r))
@@ -716,16 +755,44 @@ def run():
                 r = land.evaluate("[window.__copied, document.querySelector('#shareMsg>span').hidden, document.getElementById('shareMsg').textContent]")
                 check('landing /es/ Share without navigator.share: copies the link and says so in Spanish', r == ['https://mecabingo.es/es/', False, 'Enlace copiado'], str(r))
                 land.locator('footer').scroll_into_view_if_needed(); shot(land, 'landing-es-footer-shared'); land.close()
-        # chips readable on every skin: landing hero + final section, host paste screen
+        # every language: long words fit, also on the narrowest phone (and on a playlist and an occasion page)
+        for lang in (json.load(open(os.path.join(ROOT, 'site', 'landing.i18n.json'), encoding='utf-8')) if on('landing') else ()):
+            land = off_season(browser.new_page(viewport={'width': 320, 'height': 600})); land.goto(f'{base}/{lang}/')
+            more = land.evaluate("['#playlists .rows a', '#occasions a'].map(q => document.querySelector(q).getAttribute('href'))")
+            for name, path in (('landing', f'/{lang}/'), ('playlist page', more[0]), ('occasion page', more[1])):
+                for w in (320, 1100):
+                    land.set_viewport_size({'width': w, 'height': 800}); land.goto(base + path); land.evaluate('document.fonts.ready.then(() => 1)')
+                    r = land.evaluate("""({ side: document.documentElement.scrollWidth - innerWidth, cut: [...document.querySelectorAll('h1, h2, h3, p, .btn, .song, .rows b, .logo, label')]
+                      .filter(e => e.getClientRects().length && getComputedStyle(e).display !== 'inline' && (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth + 1)).map(e => e.textContent.trim().slice(0, 30)) })""")
+                    check(f'{name} /{lang}/ ({w}px): no text cut or past the edge', r['side'] <= 1 and not r['cut'], str(r))
+            land.close()
+        if on('landing'):
+            # the card: marking the last song of the row completes the line; a mood only changes the screenshots
+            land = off_season(browser.new_page(viewport={'width': 1366, 'height': 850})); land.goto(f'{base}/es/'); time.sleep(0.4)
+            msg = "[document.getElementById('lineMsg').textContent, document.getElementById('lineMsg').classList.contains('done')]"
+            r = [land.evaluate(msg)]
+            for song in ('Believe', 'Believe', 'Blue'): land.get_by_role('button', name=song).click(); r.append(land.evaluate(msg))
+            check('landing /es/ card: one to go, line, one to go, two to go', r == [['Te falta una para línea. ¿La tienes?', False], ['¡Línea! Así de fácil se juega.', True], ['Te falta una para línea. ¿La tienes?', False], ['Te faltan 2 para línea.', False]], str(r))
+            pics = "[...document.querySelectorAll('%s')].map(i => { const r = i.getBoundingClientRect(), g = i.closest('.shots, .offer').getBoundingClientRect(); return [r.left - g.left, r.top - g.top, r.width, g.right - r.right].map(Math.round) })"
+            r = land.evaluate(pics % '.shots img')
+            check('landing /es/ screenshots: side by side, host first and wider', len(r) == 2 and r[0][:2] == [0, 0] and r[1][1] == 0 and r[1][3] == 0 and r[0][2] > r[1][2] > 200, str(r))
+            look = "[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('h1')).fontFamily, document.querySelector('meta[name=theme-color]').content]"
+            before = land.evaluate(look); land.click('.moods [data-skin=flamenco-fair]')
+            r = land.evaluate("[...document.querySelectorAll('.shots img')].map(i => i.getAttribute('src')).concat(document.querySelector('.moods [aria-pressed=true]').dataset.skin, localStorage.getItem('meca-skin'))")
+            check('landing /es/ mood: swaps both screenshots and is saved', r == ['/img/skins/flamenco-fair/es/host.jpg', '/img/skins/flamenco-fair/es/player.jpg', 'flamenco-fair', 'flamenco-fair'], str(r))
+            check('landing /es/ mood: the page keeps its own look', land.evaluate(look) == before, f'{before} → {land.evaluate(look)}')
+            land.goto(base + land.evaluate("document.querySelector('#playlists .rows a').getAttribute('href')"))
+            r = land.evaluate(pics % '.offer img')
+            check('playlist page /es/ screenshot: to the right of the offer', len(r) == 1 and r[0][0] > 400 and r[0][1] <= 2 and r[0][3] <= 2, str(r))
+            land.close()
+        # chips readable on every skin: host paste screen
         skins = json.load(open(os.path.join(ROOT, 'site', 'skins', 'skins.json'), encoding='utf-8'))['order']
-        for skin in (skins if ONLY != 'player' else ()):
+        for skin in (skins if on('host') else ()):
             ctx = off_season(browser.new_context(viewport={'width': 1366, 'height': 850}))
             ctx.add_init_script(f"localStorage.setItem('meca-skin', {json.dumps(skin)})")
             pg = ctx.new_page()
-            for path, name, png, sec in (('/en/', 'landing /en/', 'landing', 'landing'), ('/host.html?net=local', 'host paste', 'host-paste', 'host')):
-                if not on(sec): continue
-                part(sec); pg.goto(base + path); time.sleep(0.4)
-                shot(pg, f'chips-{skin}-{png}', full=True); chip_contrast(pg, f'skin {skin} · {name} (desktop)')
+            part('host'); pg.goto(base + '/host.html?net=local'); time.sleep(0.4)
+            shot(pg, f'chips-{skin}-host-paste', full=True); chip_contrast(pg, f'skin {skin} · host paste (desktop)')
             ctx.close()
         browser.close()
     srv.shutdown()
