@@ -447,8 +447,8 @@ def karaoke_checks(browser, base):
     k.click('#karClose'); k.wait_for_timeout(1000); ctl = k.evaluate('__ctl')
     check('host karaoke: closing leaves the music paused, the host goes on by hand', ctl == ['pause'], str(ctl))
     k.click('#endBtn'); k.click('#mYes'); k.wait_for_timeout(800)
-    check('host karaoke: after the game the videos stay for the next one', k.is_visible('#create') and '59' in k.evaluate("document.getElementById('karCardSum').textContent"))
-    k.evaluate("document.getElementById('plChange').click()"); check('host karaoke: another playlist starts with no videos', not state('S.kar'))
+    r = k.evaluate("[localStorage.getItem('meca-host'), document.getElementById('plUrl').value]")
+    check('host: End game deletes the saved game and goes back to the first step', r == [None, ''] and k.is_visible('#plUrl') and not k.is_visible('#step2') and k.is_visible('#thanks'), str(r))
     kc.close()
 
 def shot(page, name, full=False):

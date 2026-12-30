@@ -671,12 +671,14 @@
   $('moment').onclick = hideMoment;
   // leaving keeps the saved game (reopening host.html resumes it), but players drop until then
   $('homeLink').onclick = e => { if (S.phase !== 'game') return; e.preventDefault(); ask(t.leaveTitle, t.leaveHost, () => location.href = $('homeLink').href); };
+  // the game's data (playlist, cards, players, karaoke, settings, messages) goes away with it; the photos (IndexedDB), the language and the skin stay
   $('endBtn').onclick = () => ask(t.endGame, t.endConfirm, () => {
     STATS.track('game_ended', { songs: S.played.length, players: Object.keys(S.players || {}).length, minutes: Math.round((Date.now() - (S.started || Date.now())) / 60000),
       prizesWon: Object.keys(S.awarded || {}).length, mode: S.mode || 'manual', claims: (S.claims || []).length, ext: EXT.on, provider: (S.playlist && S.playlist.provider) || 'unknown', fmt: S.cfg.fmt });
     net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500); roomLoading(false);
-    KARAOKE.close(); S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs, kar: S.kar }; save(); LYRICS.song(null); KARAOKE.song(-1);
-    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(4); drawExt();
+    KARAOKE.close(); S = { phase: 'setup', cfg: { ...DEFAULT_CFG, prizes: MB.defaultPrizes('us') }, playlist: null, msgs: { ...t.defaults } }; $('plUrl').value = $('paste').value = ''; LYRICS.song(null); KARAOKE.song(-1);
+    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(1); drawExt(); drawAmazonHint();
+    store.del(KEY);   // last: drawing the setup saves it
     $('thanks').classList.remove('hidden');
   });
   $('rateExt').href = extStoreUrl;
