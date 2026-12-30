@@ -13,6 +13,9 @@
   // settings saved by older versions (line/two/bingo switches, the removed 3×9 card) → a 5×5 config;
   // a game in progress on 3×9 cards or with a free centre (-2) can't go on, it goes back to setup
   if (S.phase !== 'setup' && (S.cfg && S.cfg.fmt !== 'us' || (S.cards || []).some(c => c.includes(-2)))) S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs };
+  // karaoke: the setup in progress (js/karaoke-setup.js); a playlist made there has karaoke: true and a YouTube video per song
+  const kar = () => S.kar || (S.kar = { open: false, songs: null, list: null, rows: [] });
+  const isKar = () => !!(S.playlist && S.playlist.karaoke);
   S.cfg = { ...DEFAULT_CFG, ...MB.normalizeCfg(S.cfg || {}) };
   const save = () => store.set(KEY, S);
 
@@ -39,7 +42,7 @@
     drawExt();
   }
   // getState always answers (no ok), so ok === false means the extension itself stopped answering
-  function syncExt() { if (!(S.phase === 'game' && EXT.on)) return; const at = ctlSeq; extCall('getState', {}, 5000).then(r => { const lost = r.ok === false; if (lost !== EXT.lost) { EXT.lost = lost; drawBanner(); } if (r.track) heard(r.track.title, r.track.artist); if (at === ctlSeq) applyState(r); }); }
+  function syncExt() { if (!(S.phase === 'game' && EXT.on) || isKar()) return; const at = ctlSeq; extCall('getState', {}, 5000).then(r => { const lost = r.ok === false; if (lost !== EXT.lost) { EXT.lost = lost; drawBanner(); } if (r.track) heard(r.track.title, r.track.artist); if (at === ctlSeq) applyState(r); }); }
   setInterval(syncExt, 2000);
   function extControl(action, ms) {
     ctlSeq++; ctlBusy++;
@@ -57,10 +60,11 @@
     return () => t.controlFailed;
   }
   const extToast = (r, ctx) => toast(extError(r, ctx), 8000, 'triangle-exclamation-point');
+  const openLabel = pl => t.openPlaylist(pl.karaoke ? 'YouTube' : t.providers[pl.provider] || '');
   const playerName = () => t.providers[S.playlist && S.playlist.provider] || '';
   // the extension only runs on music.youtube.com, so YouTube links open there; it only opens https player addresses
   function openUrl(pl) {
-    if (pl.provider !== 'youtube') return pl.url.replace(/^http:/i, 'https:');
+    if (pl.provider !== 'youtube' || pl.karaoke) return pl.url.replace(/^http:/i, 'https:');
     try { const l = new URL(pl.url).searchParams.get('list'); if (l) return 'https://music.youtube.com/playlist?list=' + encodeURIComponent(l); } catch (e) {}
     return pl.url;
   }
@@ -83,7 +87,7 @@
   // The lyrics follow it as the player names it (dur: its length, from newer extensions), even off the cards.
   let lastHeard = null;
   function heard(title, artist, dur) {
-    if (S.phase !== 'game') return; LYRICS.song(title, artist, dur, true);
+    if (S.phase !== 'game' || isKar()) return; LYRICS.song(title, artist, dur, true);
     const key = title + '|' + artist; if (key === lastHeard) return; lastHeard = key;
     const i = findTrack(title, artist);
     if (i >= 0 && !S.played.includes(i)) { markSong(i, true); const n = S.played.length; toast(t.autoMarked(n), undefined, 'headphones'); }
@@ -142,7 +146,7 @@
     set('tabGal', t.patGallery); seti('tabDraw', 'pencil', t.patDraw); set('dClear', t.clear); set('dInvert', t.invert); set('dAll', t.all); seti('shRemove', 'trash', t.remove); set('shDone', t.done); set('shTitle', t.prizeNameLbl);
     set('tClip', t.clip); set('tGap', t.gapLbl); set('tMax', t.maxPlayers); set('tMoment', t.momentLbl); seti('tPhotos', 'camera', t.photosMsgs); set('tPhotosWhy', t.photosWhy); set('tPhotosHint', t.photosHint); set('tAddPhotos', t.addPhotos); set('clearPhotos', t.removeAll);
     set('tMsgWait', t.msgWait); set('tMsgWin', t.msgWin); set('tMsgLose', t.msgLose); set('tOnePerLine', t.onePerLine); set('create', t.create);
-    set('paperLink', t.paperLink);
+    set('paperLink', t.paperLink); seti('karMode', 'mic', t.karMode); KARAOKE_SETUP.texts(); KARAOKE.draw();
     set('stepBack', '← ' + t.back); set('stepNext', t.next + ' →');
     document.querySelectorAll('#stepper [data-go]').forEach(b => { const s = t.stepNames[b.dataset.go - 1]; b.querySelector('.sl').textContent = s; b.setAttribute('aria-label', s); });
     set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo); seti('lyricsBtn', 'mic', t.lyrics); $('lyricsBtn').title = t.lyricsHint;
@@ -184,14 +188,14 @@
   // ---------------- setup ----------------
   const prizeTitle = (k, cfg = S.cfg) => I18N.prizeTitle(t, cfg.fmt, cfg.prizes[k]);
   function drawSetup() {
-    const c = S.cfg, pl = S.playlist;
-    $('step1').classList.toggle('hidden', !!pl); $('step2').classList.toggle('hidden', !pl);
+    const c = S.cfg, pl = S.playlist, k = !pl && kar().open;
+    $('step1').classList.toggle('hidden', !!pl || k); $('karSetup').classList.toggle('hidden', !k); $('stepNav').classList.toggle('hidden', k); if (k) KARAOKE_SETUP.draw(); $('step2').classList.toggle('hidden', !pl);
     drawMore(); $('maxPlayers').value = c.maxPlayers; $('gameName').value = c.gameName || '';
     $('msgWait').value = S.msgs.wait.join('\n'); $('msgWin').value = S.msgs.win.join('\n'); $('msgLose').value = S.msgs.lose.join('\n');
     let ok = false;
     if (pl) {
       $('plTitle').textContent = pl.provider === 'pasted' ? t.myList : pl.title; $('plCount').textContent = pl.tracks.length + ' ' + t.songs;
-      $('plOpen').classList.toggle('hidden', !pl.url); if (pl.url) { $('plOpen').href = openUrl(pl); $('plOpen').textContent = t.openPlaylist(t.providers[pl.provider] || ''); }
+      $('plOpen').classList.toggle('hidden', !pl.url); if (pl.url) { $('plOpen').href = openUrl(pl); $('plOpen').textContent = openLabel(pl); }
       // songs and players go together: more players need more songs
       const n = pl.tracks.length, players = +c.maxPlayers || 30, cap = MB.maxPlayersFor(c.fmt, n);
       const need = MB.minSongs(c.fmt, players) - n; ok = need <= 0;
@@ -227,14 +231,14 @@
     $('stepNext').disabled = !stepOk(cur);
   }
   // automatic (extension marks the songs, host can play) or manual (host marks; can play if they know every song)
-  const mode = () => S.cfg.mode || (EXT.on ? 'auto' : 'manual');
+  const mode = () => isKar() ? 'karaoke' : S.cfg.mode || (EXT.on ? 'auto' : 'manual');
   function drawMode() {
     if (!$('modePick')) return;
-    const m = mode();
+    const m = mode(), k = m === 'karaoke'; $('modePick').classList.toggle('hidden', k); $('karMode').classList.toggle('hidden', !k);
     [...$('modePick').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
     const st = $('extState'); if (EXT.on) st.textContent = '✓ ' + t.extReady; else st.innerHTML = icon('puzzle') + ' ' + esc(t.getExtBtn); st.className = 'pill ' + (EXT.on ? 'ok' : 'warn');
     $('extWarn').classList.toggle('hidden', !(m === 'auto' && !EXT.on));
-    $('stepsList').innerHTML = (m === 'auto' ? t.stepsAuto : t.stepsManual).map(x => `<li>${esc(x)}</li>`).join('');
+    $('stepsList').innerHTML = (k ? t.stepsKaraoke : m === 'auto' ? t.stepsAuto : t.stepsManual).map(x => `<li>${esc(x)}</li>`).join('');
   }
   function showHelp() {
     $('helpRules').innerHTML = t.rules.map(x => `<li>${esc(x)}</li>`).join('');
@@ -467,7 +471,7 @@
       if (s === 'blocked' && Date.now() - blockedAt > 30000) { blockedAt = Date.now(); toast(t.playerBlocked, 8000, 'triangle-exclamation-point'); }
       if (s === 'error' && e !== 'peer-unavailable') { console.warn('net', e); if (NET_DOWN.includes(e)) { netDown = true; drawBanner(); } }
     } });
-    shuffleSnap(); drawGame(); drawExt(); syncExt();
+    shuffleSnap(); drawGame(); drawExt(); syncExt(); KARAOKE.draw(); $('tLogHint').textContent = isKar() ? t.karLogHint : t.logHint;
   }
   // the room's connection: the peer reports an error (net.js retries by itself) or the browser goes offline
   const NET_DOWN = ['network', 'server-error', 'socket-error', 'browser-incompatible'];
@@ -479,18 +483,18 @@
   // the most important current problem, or the mode
   function drawBanner() {
     if (S.phase !== 'game') return;
-    const auto = S.mode === 'auto', mb = $('modeBanner');
+    const auto = S.mode === 'auto', k = isKar(), mb = $('modeBanner');
     const warn = netDown || offline ? t.roomOffline : !auto ? '' : !EXT.on ? t.autoNoExt : EXT.lost ? t.extNoAnswer
       : EXT.signedOut ? t.signInPlayer(t.providers[EXT.signedOut] || EXT.signedOut) : EXT.needPlay && EXT.player ? t.pressPlay(playerName()) : EXT.player === false && S.musicStarted ? t.playerClosed(playerName())
       : EXT.player === false && !startShown() ? t.noPlayer : '';
-    mb.className = 'modebanner ' + (warn ? 'warn' : auto ? 'auto' : 'manual');
-    mb.innerHTML = warn ? icon('triangle-exclamation-point') + ' ' + esc(warn) : auto ? icon('headphones') + ' ' + esc(t.autoBanner) : icon('hand') + ' ' + esc(t.manualBanner);
+    mb.className = 'modebanner ' + (warn ? 'warn' : auto || k ? 'auto' : 'manual');
+    mb.innerHTML = warn ? icon('triangle-exclamation-point') + ' ' + esc(warn) : k ? icon('mic') + ' ' + esc(t.karBanner) : auto ? icon('headphones') + ' ' + esc(t.autoBanner) : icon('hand') + ' ' + esc(t.manualBanner);
   }
   let q = '', lastSongCount = -1;
   function drawGame() {
     const N = S.playlist.tracks.length, P = S.played, Pset = new Set(P);
     const go = $('gameOpen'), pu = S.playlist && S.playlist.url;
-    go.classList.toggle('hidden', !pu); if (pu) { go.href = openUrl(S.playlist); go.textContent = t.openPlaylist(t.providers[S.playlist.provider] || ''); }
+    go.classList.toggle('hidden', !pu); if (pu) { go.href = openUrl(S.playlist); go.textContent = openLabel(S.playlist); }
     const names = Object.values(S.players);
     $('pCount').textContent = `${names.length}/${S.cards.length}`;
     $('chips').innerHTML = names.length ? names.map(p => `<span class="pill">${esc(p.name)} · #${p.card + 1}</span>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
@@ -500,6 +504,7 @@
     $('nowLbl').textContent = t.played(`${P.length} / ${N}`);
     $('nowTitle').innerHTML = P.length ? `${icon('eighth-notes')} ${esc(t.songN(P.length))}` : esc(t.waitingFirst);
     $('nowSub').textContent = P.length ? t.songHidden : '';
+    if (isKar() && P.length) { const tr = S.playlist.tracks[P[P.length - 1]]; $('nowSub').textContent = tr.title + (tr.artist ? ' — ' + tr.artist : ''); }   // everyone sees the video
     $('prog').style.width = (P.length / N * 100) + '%'; $('undo').disabled = !P.length;
     // song log
     const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -522,12 +527,13 @@
     save(); drawGame();
   }
   // the lyrics are for the last song marked (or the one the extension hears: see heard)
-  function lyricsSong() { const tr = S.playlist && S.playlist.tracks[S.played[S.played.length - 1]]; LYRICS.song(tr && tr.title, tr && tr.artist); }
+  function lyricsSong() { const tr = S.playlist && !isKar() && S.playlist.tracks[S.played[S.played.length - 1]]; LYRICS.song(tr && tr.title, tr && tr.artist); }
   // clip timer: reminds the host when it is time to change song
   let tId = null, clipLeft = 0, clipHeard = false;   // clipLeft outside the tick so a pause holds it; clipHeard: the extension saw this song play
   function drawTimerEnd(paused) { $('timer').innerHTML = paused ? icon('pause') + ' ' + t.timeUpPaused(icon('skip-forward')) : icon('skip-forward') + ' ' + esc(t.timeUp); }
   function startClip() {
-    clearInterval(tId); const secs = +S.cfg.clip; const el = $('timer'); el.className = 'timer'; el.textContent = '';
+    clearInterval(tId); if (isKar()) return;   // karaoke-player.js times the song by its video
+    const secs = +S.cfg.clip; const el = $('timer'); el.className = 'timer'; el.textContent = '';
     if (!secs) return; clipLeft = secs; clipHeard = false;
     el.innerHTML = `${icon('timer')} <span class="tl">${clipLeft}</span><button type="button" class="toff" title="${esc(t.timerOff)}" aria-label="${esc(t.timerOff)}">${icon('timer-off')}</button>`;
     const tl = el.querySelector('.tl'); el.querySelector('.toff').onclick = () => { clearInterval(tId); el.textContent = ''; };   // this song only: the next startClip() counts again
@@ -548,7 +554,7 @@
     $('rateExt').classList.toggle('hidden', !(EXT.on && extStore));   // rating needs it installed
     const bar = $('ctlbar'); if (!bar) return;
     const inGame = S.phase === 'game';
-    bar.classList.toggle('hidden', !(EXT.on && inGame));
+    bar.classList.toggle('hidden', !(EXT.on && inGame) || isKar());
     if (!inGame) return;
     const pre = startShown();
     bar.classList.toggle('pre', pre); drawBanner();
@@ -581,7 +587,7 @@
   const drawMoment = () => { $('mLbl').innerHTML = icon('eighth-notes') + ' ' + esc(t.songN(mN)); };
   function showMoment() {
     const secs = S.cfg.moment ?? 6; const m = $('moment');
-    if (!secs || !photos.length || $('stage').classList.contains('on')) return;
+    if (!secs || !photos.length || isKar() || $('stage').classList.contains('on')) return;
     clearTimeout(mT); m.classList.remove('out');
     $('mImg').src = $('snapImg').src; $('mCap').textContent = $('snapCap').textContent;
     const n = gameName(); $('mGame').textContent = n; $('mGame').classList.toggle('hidden', !n);
@@ -592,6 +598,7 @@
   }
   function hideMoment() { const m = $('moment'); if (!m.classList.contains('on')) return; m.classList.add('out'); clearTimeout(mT); mT = setTimeout(() => m.classList.remove('on', 'out'), 650); }
   function shuffleSnap() { const s = $('snap'); $('snapImg').src = rndPhoto(); $('snapCap').textContent = pick(S.msgs.wait); s.classList.remove('flip'); void s.offsetWidth; s.classList.add('flip'); }
+  const closeStage = () => { clearTimeout(stT); $('stage').classList.remove('on'); KARAOKE.release(); };
   let stT = null, stD = null;
   function drawStage() {
     const { ok, p, prize, fmt, cells, marks, wrong, lines } = stD;
@@ -610,7 +617,7 @@
   }
   addEventListener('resize', () => { if ($('stage').classList.contains('on')) fitStage(); });
   function showStage(ok, p, prize, r, marks) {
-    hideMoment(); const st = $('stage'); clearTimeout(stT);
+    hideMoment(); KARAOKE.hold(); const st = $('stage'); clearTimeout(stT);
     st.className = 'stage on ' + (ok ? 'win' : 'lose');
     const n = gameName(); $('stGame').textContent = n; $('stGame').classList.toggle('hidden', !n);
     const cells = S.cards[p.card].map(s => S.playlist.tracks[s].title);
@@ -618,7 +625,7 @@
     st.querySelector('img').src = rndPhoto();
     st.querySelector('.big p').textContent = ok ? pick(S.msgs.win) : pick(S.msgs.lose);
     ok ? FX.win() : FX.nope();
-    stT = setTimeout(() => st.classList.remove('on'), ok ? 8000 : 6000);
+    stT = setTimeout(closeStage, ok ? 8000 : 6000);
   }
   const ask = (title, text, fn) => FX.ask(title, text, t.cancel, t.confirm, fn);
 
@@ -637,7 +644,7 @@
   $('modePick').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; S.cfg.mode = b.dataset.mode; save(); drawMode(); };
   $('helpBtn').onclick = showHelp; $('helpOk').onclick = () => $('help').classList.remove('on');
   $('help').onclick = e => { if (e.target === $('help')) $('help').classList.remove('on'); };
-  $('plChange').onclick = () => { S.playlist = null; S.setupStep = 1; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
+  $('plChange').onclick = () => { const k = isKar(); if (k) kar().open = true; S.playlist = null; S.setupStep = 1; save(); drawSetup(); if (!k) setTimeout(() => $('plUrl').focus(), 50); };
   $('plForm').onsubmit = e => { e.preventDefault(); importPlaylist(); };
   $('plUrl').oninput = drawAmazonHint;
   $('maxPlayers').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 30) { S.cfg.maxPlayers = v; save(); drawSetup(); } };
@@ -655,7 +662,7 @@
   $('relock').onclick = () => { $('lock').classList.remove('hidden'); $('logBody').classList.add('hidden'); q = ''; $('q').value = ''; drawGame(); };
   $('q').oninput = e => { q = e.target.value; drawGame(); };
   let relockT = null;
-  $('todo').onclick = $('done').onclick = e => { const r = e.target.closest('[data-s]'); if (!r) return; markSong(+r.dataset.s); clearTimeout(relockT); relockT = setTimeout(() => $('relock').click(), 4000); };
+  $('todo').onclick = $('done').onclick = e => { const r = e.target.closest('[data-s]'); if (!r) return; const i = +r.dataset.s; if (isKar() && !S.played.includes(i)) { KARAOKE.play(i); scrollTo({ top: 0, behavior: 'smooth' }); } else markSong(i); clearTimeout(relockT); relockT = setTimeout(() => $('relock').click(), 4000); };
   $('undo').onclick = () => { S.played.pop(); lyricsSong(); save(); drawGame(); };
   $('snap').onclick = shuffleSnap;
   document.querySelectorAll('[data-ctl]').forEach(b => {
@@ -664,7 +671,7 @@
       ctl(b.dataset.ctl); };
     b.onanimationend = () => b.classList.remove('tap');
   });
-  $('stage').onclick = () => $('stage').classList.remove('on');
+  $('stage').onclick = closeStage;
   $('moment').onclick = hideMoment;
   // leaving keeps the saved game (reopening host.html resumes it), but players drop until then
   $('homeLink').onclick = e => { if (S.phase !== 'game') return; e.preventDefault(); ask(t.leaveTitle, t.leaveHost, () => location.href = $('homeLink').href); };
@@ -672,7 +679,7 @@
     STATS.track('game_ended', { songs: S.played.length, players: Object.keys(S.players || {}).length, minutes: Math.round((Date.now() - (S.started || Date.now())) / 60000),
       prizesWon: Object.keys(S.awarded || {}).length, mode: S.mode || 'manual', claims: (S.claims || []).length, ext: EXT.on, provider: (S.playlist && S.playlist.provider) || 'unknown', fmt: S.cfg.fmt });
     net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500); roomLoading(false);
-    S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save(); LYRICS.song(null);
+    KARAOKE.stop(); S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs, kar: S.kar }; save(); LYRICS.song(null); KARAOKE.draw();
     $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(4); drawExt();
     $('thanks').classList.remove('hidden');
   });
@@ -683,13 +690,15 @@
     else navigator.clipboard?.writeText(url).then(() => toast(t.shareCopied), () => {});
   };
 
+  KARAOKE_SETUP.init({ state: kar, save, readAmazon, redraw: drawSetup, done(pl) { S.playlist = pl; S.setupStep = 1; save(); drawSetup(); scrollTo(0, 0); STATS.track('import', { provider: pl.provider, ok: true, songs: pl.tracks.length }); } });
+  KARAOKE.init({ on: () => S.phase === 'game' && isKar(), tracks: () => S.playlist.tracks, played: () => S.played, mark: i => { if (!S.played.includes(i)) markSong(i, true); }, clip: () => +S.cfg.clip || 0, pauseAtEnd: () => S.cfg.gap === 'pause' });
   if (window.Events) Events.restore();
   texts(); loadPhotos();
   if (S.phase === 'game' && S.code) startGame(); else {
     S.phase = 'setup'; drawSetup(); goStep(S.setupStep);
     // link pasted on the landing page: /host.html?playlist=…
     const fromLanding = new URLSearchParams(location.search).get('playlist');
-    if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; S.playlist = null; drawSetup(); drawAmazonHint();
+    if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; S.playlist = null; kar().open = false; drawSetup(); drawAmazonHint();
       // Amazon Music needs its window, and browsers only open one on a click
       if (PLAYLISTS.isAmazon(fromLanding.trim())) $('importBtn').focus(); else importPlaylist(); }
   }

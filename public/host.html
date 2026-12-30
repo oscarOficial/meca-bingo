@@ -177,6 +177,33 @@
 .stepper [aria-current=step]{color:var(--text)}.stepper [aria-current=step] .sn{background:var(--selected);border-color:var(--selected);color:var(--on-selected)}
 @media (max-width:720px){.stepper button:not([aria-current]) .sl{display:none}.stepper button:not([aria-current]){padding:4px 6px}.stepper button{gap:6px;padding-left:4px;padding-right:4px}.stepper li:not(:last-child)::after{min-width:4px;margin:0 2px}
   .stepper .sl{white-space:normal;line-height:1.15;font-size:13px}}   /* the one name shown may take two lines on a small phone */
+/* ---- karaoke: setup ---- */
+.kars{text-align:left;padding-bottom:20px}.kars>h2,.kars>p{text-align:center}.kars>h2 .icon{width:.8em;height:.8em}
+.kars h3{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:19px}
+.kars .sn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent-fill);color:var(--on-accent);font:800 14px var(--font-display)}
+.kars .pasterow{margin-top:12px}#karTerms a{color:var(--text-accent)}
+.kargot{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.kargot .row{margin-top:10px}.kargot .btn,.kre .btn{text-decoration:none}
+.kargot ol{margin:12px 0 0 20px;color:var(--text-muted);line-height:1.6;font-size:14.5px}
+.kargot textarea{margin-top:10px}
+.kr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.kr .kst{width:22px;text-align:center;color:var(--text-accent)}.kr.fix .kst{color:var(--text-highlight)}
+.krt b,.krt small{display:block;overflow-wrap:anywhere}.krt small{color:var(--text-muted)}
+.krb{display:flex;gap:4px}.krb .btn{padding:0;width:40px;height:40px}
+.krm{grid-column:1/-1;font-size:14px;line-height:1.5;color:var(--text-highlight);overflow-wrap:anywhere}.krm a{color:var(--text-accent);display:inline-block;padding:10px 0}
+.krm .btn{margin-left:6px}.krm.ex{color:var(--text-muted)}
+.kre{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.kre input{flex:1 1 200px;width:auto;min-width:0;min-height:44px}
+#karOkList summary,#karMore summary{cursor:pointer;font-weight:700;min-height:44px;padding:12px 0}
+#karOut{margin-top:10px}#karAddForm{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}#karAdd{min-height:84px;margin-bottom:8px}
+@media (max-width:480px){.kr{grid-template-columns:auto minmax(0,1fr)}.krb{grid-column:1/-1;justify-content:flex-end}}
+/* ---- karaoke: the video on the game screen (nothing may cover it, YouTube's rules) ---- */
+.kvid{padding:12px}
+body.kar .reel{display:none}   /* room for the video and its buttons on one screen */
+.kframe{width:min(100%,calc((100vh - 220px)*16/9));min-width:min(100%,320px);aspect-ratio:16/9;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}.kframe iframe{display:block;width:100%;height:100%;border:0}
+.kposter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:28px 16px;border-radius:12px;background:var(--surface-2)}   /* low: the QR is right under it while people join */
+.kposter .btn{font-size:clamp(18px,2.4vw,28px)}
+.kbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px}.kbar .know{flex:1 1 180px;min-width:0}
+.kbar .know b{display:block;font-size:clamp(18px,2vw,28px);overflow-wrap:anywhere}.kbar .btn{min-width:48px;min-height:48px}
 /* prize editor sheet */
 .sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:#000a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .sheet.on{display:flex}
@@ -238,7 +265,39 @@
         <textarea id="paste" placeholder="Toxic - Britney Spears&#10;Hey Ya! - Outkast"></textarea>
         <button class="btn" id="useList" style="margin-top:8px"></button>
       </details>
-      <p style="margin-top:14px"><a class="btn" id="paperLink" href="cards.html" style="display:inline-block;text-decoration:none;white-space:normal"></a></p>
+      <p style="margin-top:14px"><button type="button" class="btn cy" id="karLink" style="white-space:normal"></button></p>
+      <p style="margin-top:10px"><a class="btn" id="paperLink" href="cards.html" style="display:inline-block;text-decoration:none;white-space:normal"></a></p>
+    </div>
+
+    <!-- karaoke (js/karaoke-setup.js), instead of the paste box: 1 the host's songs, to copy into a converter; 2 the karaoke playlist it makes; 3 each song with its video -->
+    <div id="karSetup" class="pastebox kars hidden">
+      <h2 id="karTitle"></h2>
+      <p class="mut" id="karSub"></p>
+      <div class="card">
+        <h3><span class="sn">1</span><span id="karS1"></span></h3>
+        <p class="mut" id="karS1Hint"></p>
+        <form class="pasterow" id="karSongsForm"><input type="url" id="karSongsUrl" autocomplete="off"><button class="btn big cy" id="karSongsBtn"></button></form>
+        <div class="kargot hidden" id="karGot">
+          <p id="karCount"></p>
+          <div class="row"><button type="button" class="btn big" id="karCopy"></button><a class="btn" id="karTmm" target="_blank" rel="noopener"></a></div>
+          <textarea id="karLines" class="hidden" readonly></textarea>
+          <ol id="karHow"></ol>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="sn">2</span><span id="karS2"></span></h3>
+        <p class="mut" id="karS2Hint"></p>
+        <form class="pasterow" id="karListForm"><input type="url" id="karListUrl" autocomplete="off"><button class="btn big cy" id="karListBtn"></button></form>
+      </div>
+      <div class="card" id="karReview">
+        <h3><span class="sn">3</span><span id="karS3"></span></h3>
+        <p id="karSum" aria-live="polite"></p>
+        <p class="mut hidden" id="karOut"></p>
+        <div id="karRows"></div>
+        <form id="karAddForm"><label class="lbl" id="karAddLbl" for="karAdd"></label><textarea id="karAdd"></textarea><button class="btn" id="karAddBtn"></button></form>
+      </div>
+      <p class="mut" id="karTerms"></p>
+      <div class="createbar"><button class="btn" id="karBack" type="button"></button><button class="btn big" id="karGo" type="button"></button></div>
     </div>
 
     <!-- the game settings, one step at a time: 1 music, players and how to play, 2 photos and messages, 3 prizes, 4 extras and start -->
@@ -257,6 +316,7 @@
         </div>
         <div class="card">
           <label class="lbl" id="tModeTitle"></label>
+          <p id="karMode" class="hidden"></p>
           <div class="modes" id="modePick">
             <button type="button" data-mode="auto"><span class="mh"><b id="tModeAuto"></b><span class="pill" id="extState"></span></span><span class="md" id="tModeAutoDesc"></span><ul id="modeAutoFacts"></ul></button>
             <button type="button" data-mode="manual"><span class="mh"><b id="tModeManual"></b></span><span class="md" id="tModeManualDesc"></span><ul id="modeManualFacts"></ul></button>
@@ -318,6 +378,12 @@
   <section id="game" class="hidden">
     <h2 class="gtitle hidden" id="gameTitle"></h2>
     <div class="reel" aria-hidden="true"><div class="track" id="reel"></div></div>
+    <!-- karaoke (js/karaoke-player.js): the video, or START before there is one -->
+    <div class="card kvid hidden" id="karCard">
+      <div class="kframe hidden" id="karFrame"><div id="karPlayer"></div></div>
+      <div class="kposter" id="karPoster"><button type="button" class="btn big" id="karStart"></button><p class="mut" id="karMsg"></p></div>
+      <div class="kbar hidden" id="karBar"><div class="know"><b id="karNow"></b><span class="mut" id="karBy"></span></div><span class="timer" id="karTimer"></span><button type="button" class="btn" id="karToggle"></button><button type="button" class="btn" id="karNext"></button></div>
+    </div>
     <div class="card join">
       <div class="qr" id="qr"></div>
       <div><div class="mut" id="tScan"></div><div class="code" id="codeBig"></div><div class="mut"><span id="tGoTo"></span> <a id="joinUrl" target="_blank" rel="noopener"></a></div>
@@ -383,6 +449,9 @@
 <script src="js/stores.js"></script>
 <script src="js/lyrics.js"></script>
 <script src="js/playlists.js"></script>
+<script src="js/karaoke-match.js"></script>
+<script src="js/karaoke-setup.js"></script>
+<script src="js/karaoke-player.js"></script>
 <script src="js/host.js"></script>
 </body>
 </html>
