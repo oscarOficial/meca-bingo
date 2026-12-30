@@ -93,7 +93,8 @@ is passed to the players through the join link and QR.
 One code base in `extension/` for Chrome/Edge, Firefox and Safari. It marks the song that is
 playing and adds play / pause / next to the host screen with the Spotify, Amazon Music, Deezer,
 YouTube Music and Apple Music web players (list in `extension/players.json`). With Amazon Music
-(no public API) it also imports the playlist and starts the round in shuffle. During a game the player tab is
+(no public API) it also imports the playlist and starts the round in shuffle. The import opens Amazon Music in a window of its own
+(`public/js/playlists.js`): Amazon only draws the songs on screen, so in a hidden tab a long list would stop after a few. During a game the player tab is
 covered and its title hidden, so the song isn't given away. It also tells the host page where in the song the music is,
 so the lyrics panel follows the music.
 

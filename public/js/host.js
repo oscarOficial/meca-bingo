@@ -92,7 +92,7 @@
   window.addEventListener('message', e => {
     const m = e.data; if (e.source !== window || !m || !m.__mbExt) return;
     if (m.id && extWait[m.id]) { const f = extWait[m.id]; delete extWait[m.id]; f(m); }
-    if (m.type === 'ready') { EXT.on = true; EXT.version = m.version; EXT.open = !!m.open; drawExt(); if (S.phase !== 'game') drawMode(); else drawGame(); syncExt(); }
+    if (m.type === 'ready') { EXT.on = true; EXT.version = m.version; EXT.open = !!m.open; drawExt(); drawAmazonHint(); if (S.phase !== 'game') drawMode(); else drawGame(); syncExt(); }
     else if (m.type === 'state' && !m.id) applyState(m);   // pushed by the player; replies to getState go through syncExt
     else if (m.type === 'track') { heard(m.title, m.artist, m.dur); LYRICS.pos(m); }
     else if (m.type === 'pos') LYRICS.pos(m);
@@ -131,7 +131,7 @@
     const seti = (id, ic, s) => { const e = $(id); if (e) e.innerHTML = icon(ic) + ' ' + esc(s); };
     dropdown('lang', t.language, I18N.langs.map(l => [l, I18N.T[l].langName]), lang, setLang);
     set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('tWorksWith', t.worksWith);
-    set('tHowImport', t.howImport); $('importInfo').innerHTML = t.importInfo.map(x => `<li>${esc(x)}</li>`).join(''); seti('extLink', 'puzzle', t.getExt);
+    drawAmazonHint(); set('tHowImport', t.howImport); $('importInfo').innerHTML = t.importInfo.map(x => `<li>${esc(x)}</li>`).join(''); seti('extLink', 'puzzle', t.getExt);
     set('tOrPaste', t.orPaste); set('useList', t.useList); set('plChange', '↺ ' + t.change); set('tSongList', t.songList || t.songs);
     set('tGameName', t.gameNameLbl); set('tGameNameHint', t.gameNameHint); $('gameName').placeholder = t.gameNamePh;
     set('tModeTitle', t.modeTitle); seti('tModeAuto', 'headphones', t.modeAuto); seti('tModeManual', 'hand', t.modeManual); set('tModeAutoDesc', t.modeAutoDesc); set('tModeManualDesc', t.modeManualDesc);
@@ -199,7 +199,7 @@
       if (ok) msg = `<span class="ok">✓ ${esc(t.enoughFor(n, players))}</span>` + (cap > players ? ` <span class="mut">${esc(t.upTo(cap))}</span>` : '');
       else if (cap > 0) msg = `<span class="bad">✗ ${esc(t.needFor(players, MB.minSongs(c.fmt, players), need))}</span><br><span class="warn">${esc(t.orLower(cap))}</span> <button class="btn" id="useCap" style="padding:6px 12px;margin-top:6px">${esc(t.setPlayers(cap))}</button>`;
       else msg = `<span class="bad">✗ ${esc(t.needMore(MB.minSongs(c.fmt, 1) - n))}</span>`;
-      $('plCheck').innerHTML = msg + (pl.note === 'spotify100' ? `<br>${esc(t.spotifyNote)}` : '');
+      $('plCheck').innerHTML = msg + (pl.note === 'spotify100' ? `<br>${esc(t.spotifyNote)}` : pl.provider === 'amazon' ? `<br>${esc(t.amazonNote)}` : '');
       const u = $('useCap'); if (u) u.onclick = () => { S.cfg.maxPlayers = cap; save(); drawSetup(); };
       $('plTracks').innerHTML = pl.tracks.map((s, i) => `<div>${i + 1}. ${esc(s.title)}${s.artist ? ' — ' + esc(s.artist) : ''}</div>`).join('');
     }
@@ -365,10 +365,11 @@
   }
   async function readAmazon(url) {
     if (!EXT.on) throw PLAYLISTS.fail(() => t.needExtension);
-    const r = await extCall('import', { url });
+    const r = await PLAYLISTS.askAmazon(url, () => t, extCall);
     if (!r.ok || !r.tracks || !r.tracks.length) throw PLAYLISTS.fail(extError(r, 'import'), 'amazon', r.error || 'empty');
     return { title: r.title || 'Amazon Music', provider: 'amazon', tracks: r.tracks, url };
   }
+  const drawAmazonHint = () => { $('amazonHint').textContent = t.amazonHint; $('amazonHint').classList.toggle('hidden', !(EXT.on && PLAYLISTS.isAmazon($('plUrl').value.trim()))); };
   async function importPlaylist() {
     const url = $('plUrl').value.trim(); if (!url) return;
     $('importBtn').disabled = true; $('importBtn').textContent = t.importing;
@@ -638,6 +639,7 @@
   $('help').onclick = e => { if (e.target === $('help')) $('help').classList.remove('on'); };
   $('plChange').onclick = () => { S.playlist = null; S.setupStep = 1; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
   $('plForm').onsubmit = e => { e.preventDefault(); importPlaylist(); };
+  $('plUrl').oninput = drawAmazonHint;
   $('maxPlayers').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 30) { S.cfg.maxPlayers = v; save(); drawSetup(); } };
   $('maxPlayers').onchange = e => { S.cfg.maxPlayers = Math.max(1, Math.min(30, +e.target.value || 30)); e.target.value = S.cfg.maxPlayers; save(); drawSetup(); };
   $('gameName').oninput = e => { S.cfg.gameName = e.target.value.slice(0, 40); save(); };
@@ -687,6 +689,8 @@
     S.phase = 'setup'; drawSetup(); goStep(S.setupStep);
     // link pasted on the landing page: /host.html?playlist=…
     const fromLanding = new URLSearchParams(location.search).get('playlist');
-    if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; S.playlist = null; drawSetup(); importPlaylist(); }
+    if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; S.playlist = null; drawSetup(); drawAmazonHint();
+      // Amazon Music needs its window, and browsers only open one on a click
+      if (PLAYLISTS.isAmazon(fromLanding.trim())) $('importBtn').focus(); else importPlaylist(); }
   }
 })();

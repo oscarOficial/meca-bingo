@@ -73,26 +73,30 @@
   let extOn = false; const waiting = {};
   addEventListener('message', e => {
     const m = e.data; if (e.source !== window || !m || !m.__mbExt) return;
-    if (m.type === 'ready') extOn = true;
+    if (m.type === 'ready') { extOn = true; drawAmazonHint(); }
     if (waiting[m.id]) { waiting[m.id](m); delete waiting[m.id]; }
   });
   postMessage({ __mbPage: true, type: 'hello' }, '*');
+  function drawAmazonHint() { $('amazonHint').classList.toggle('hidden', !(extOn && PLAYLISTS.isAmazon($('plUrl').value.trim()))); }
+  let seq = 0;
+  const ask = (type, data, ms = 120000) => new Promise(res => { const id = 'p' + (++seq); waiting[id] = res; setTimeout(res, ms, { error: 'timeout' }); postMessage({ __mbPage: true, type, id, lang, ...data }, '*'); });
   async function readAmazon(url) {
     if (!extOn) throw PLAYLISTS.fail(() => t.needExtension);
-    const id = 'p' + Date.now(), r = await new Promise(res => { waiting[id] = res; setTimeout(res, 120000, { error: 'timeout' }); postMessage({ __mbPage: true, type: 'import', id, lang, url }, '*'); });
+    const r = await PLAYLISTS.askAmazon(url, () => t, ask);
     if (!r.ok || !r.tracks || !r.tracks.length) throw PLAYLISTS.fail(() => ({ timeout: t.extNoAnswer, failed: t.extNoAnswer, noscript: t.playerNoAnswer, notab: t.tabClosed })[r.error] || t.errAmazonEmpty);
     return { title: r.title || 'Amazon Music', provider: 'amazon', tracks: r.tracks, url };
   }
   $('plForm').onsubmit = async e => {
     e.preventDefault(); const b = $('importBtn'); b.disabled = true; b.textContent = t.importing;
-    try { use(await PLAYLISTS.load($('plUrl').value.trim(), () => t, readAmazon)); } catch (x) { toast(x.text || x.message, 8000, 'triangle-exclamation-point'); }
+    try { const pl = await PLAYLISTS.load($('plUrl').value.trim(), () => t, readAmazon); use(pl); if (pl.provider === 'amazon' && P.playlist === pl) toast(pl.tracks.length + ' ' + t.songs + '. ' + t.amazonNote, 12000); } catch (x) { toast(x.text || x.message, 8000, 'triangle-exclamation-point'); }
     b.disabled = false; b.textContent = t.import;
   };
+  $('plUrl').oninput = drawAmazonHint;
   $('useList').onclick = () => { const tr = MB.parsePasted($('paste').value); if (tr.length) use({ title: '', provider: 'pasted', tracks: tr }); };
   $('plChange').onclick = () => { P.playlist = null; save(); draw(); $('plUrl').focus(); };
 
   // ---- texts and choices ----
-  for (const [id, s] of Object.entries({ tTitle: t.paperTitle, tDesc: t.paperDesc, importBtn: t.import, tOrPaste: t.orPaste, useList: t.useList, plChange: '↺ ' + t.change, tCount: t.paperCount, tName: t.gameNameLbl,
+  for (const [id, s] of Object.entries({ tTitle: t.paperTitle, tDesc: t.paperDesc, amazonHint: t.amazonHint, importBtn: t.import, tOrPaste: t.orPaste, useList: t.useList, plChange: '↺ ' + t.change, tCount: t.paperCount, tName: t.gameNameLbl,
     tEvent: t.specialEvent, tPer: t.paperPer, tInk: t.paperInk, newBtn: t.paperNew, printBtn: t.paperPrint, tTip: t.paperTip })) $(id).textContent = s;
   $('homeLink').href = '/' + lang + '/'; $('plUrl').placeholder = t.pastePh; $('plUrl').setAttribute('aria-label', t.pasteTitle); $('name').placeholder = t.gameNamePh; $('name').value = P.name;
   function drawEvents() {

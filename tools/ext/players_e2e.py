@@ -2,9 +2,9 @@
 """End-to-end test of the extension with fake music players.
 
     python3 tools/build_extension.py && python3 tools/ext/players_e2e.py
-    (set CHROME=/path/to/chrome to use an installed Chrome)
+    (set CHROME=/path/to/chrome to use an installed Chrome; ONLY=<player id> for one player, ONLY=import for the Amazon import alone)
 
-For each supported player (except Amazon import/start, which needs the real site) it opens a
+For each supported player (except starting an Amazon playlist, which needs the real site) it opens a
 page that behaves like the player (Media Session title/artist + media-key handlers) on the
 player's real address, opens the host page, and checks that the host page sees the player,
 receives the song that is playing (with where in it the music is, for the lyrics: `pos` on play and pause), follows play/pause (a muted video playing does not count),
@@ -16,10 +16,14 @@ and so does the music starting if it was revealed while paused.
 For the players START can only open (all but Amazon): the bridge's "ready" says open: true, and with no player
 tab open, "open" opens the player's address in a tab and brings the host page back to the front;
 opening it again (the next game) reuses that tab.
+Amazon import: a fake 48-song list that, like Amazon's, only draws the songs on screen. The host page (also with a
+link from the landing page, which must wait for a click) and the paper cards page must read all 48 through a window
+they open on top and close it afterwards. Offline, so nothing reaches the real site.
 getState never reports signedOut for the fake player. For Spotify and Deezer, a second page with the real
 signed-out marker (their log-in button, no media) must report signedOut = the player id and show the sign-in cover text.
 """
 import base64, json, os, struct, sys, tempfile, time
+from urllib.parse import quote
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXT = os.path.join(ROOT, 'dist', 'chrome')
@@ -43,6 +47,30 @@ show(); v.muted=true; v.play(); a.play(); navigator.mediaSession.playbackState='
 # the top bar log-in button of a signed-out page, as the real players show it (see SIGNED_OUT in extension/provider.js)
 SIGNED_OUT = {'spotify': '<button data-testid="login-button">Log in</button>',
               'deezer': '<a id="topbar-login-button" href="https://account.deezer.com/en/login?redirect_uri=https%3A%2F%2Fwww.deezer.com%2Fen%2F">Log in</a>'}
+# a long Amazon playlist: 48 songs, only the 10 on screen are in the page
+AMAZON_LIST = '''<!doctype html><title>Party on Amazon Music</title><body style="margin:0"><div id=box style="height:600px;overflow-y:auto"><div id=rows style="position:relative;height:2880px"></div></div><script>
+function draw(){ const f=Math.floor(box.scrollTop/60), o=[]; for(let i=f;i<Math.min(48,f+10);i++) o.push(`<div data-testid="ListItem" style="position:absolute;top:${i*60}px;height:60px"><div>${i+1}</div><div>Song ${i+1}</div><div>Artist ${i+1}</div></div>`); rows.innerHTML=o.join(''); }
+box.addEventListener('scroll',()=>requestAnimationFrame(draw)); draw();
+</script>'''
+def amazon_import(ctx):
+    link, base, res = 'https://music.amazon.es/user-playlists/test?ref=share', f'https://{SITE}', {}
+    ctx.route('https://music.amazon.es/**', lambda r: r.fulfill(status=200, body=AMAZON_LIST, headers={'content-type': 'text/html'}))
+    ctx.route(base + '/**', serve_site)
+    windows = lambda: sum('music.amazon' in pg.url for pg in ctx.pages)
+    def read(pg):
+        pg.click('#importBtn'); pg.wait_for_selector('#plTitle', timeout=40000)   # visible once this list is read
+        for _ in range(20):
+            if not windows(): break
+            time.sleep(0.1)
+        return [int(pg.inner_text('#plCount').split()[0]), windows()]
+    hint = "!document.getElementById('amazonHint').classList.contains('hidden')"
+    pg = ctx.new_page(); pg.goto(base + '/host.html'); pg.fill('#plUrl', link); pg.wait_for_function(hint, timeout=5000); res['host'] = read(pg)
+    res['note'] = pg.evaluate("document.getElementById('plCheck').textContent.includes(I18N.get(document.documentElement.lang).amazonNote)"); pg.close()
+    pg = ctx.new_page(); pg.goto(base + '/host.html?playlist=' + quote(link, safe='')); pg.wait_for_function(hint, timeout=5000); time.sleep(1)
+    res['landing waits'] = windows() == 0 and pg.is_visible('#importBtn') and pg.is_enabled('#importBtn'); res['landing'] = read(pg)
+    pg.close(); pg = ctx.new_page(); pg.goto(base + '/cards.html'); pg.fill('#plUrl', link); pg.wait_for_function(hint, timeout=5000); res['cards'] = read(pg); pg.close()
+    good = res['note'] and res['landing waits'] and all(res[k] == [48, 0] for k in ('host', 'landing', 'cards'))
+    return good, res
 def serve_site(route):
     path = '/' + route.request.url.split('/', 3)[3].split('?')[0]
     path = path if path != '/' else '/index.html'
@@ -54,7 +82,7 @@ def serve_site(route):
     route.fulfill(status=200, body=body, headers={'content-type': ct})
 ok = True
 with sync_playwright() as p:
-    for pl_cfg in PLAYERS:
+    for pl_cfg in [x for x in PLAYERS if os.environ.get('ONLY') in (None, '', x['id'])]:
         name, url = pl_cfg['name'], pl_cfg['matches'][0].replace('*', 'test')
         args = [f'--disable-extensions-except={EXT}', f'--load-extension={EXT}', '--autoplay-policy=no-user-gesture-required']
         if os.environ.get('CHROME'):
@@ -136,5 +164,11 @@ with sync_playwright() as p:
         ok &= bool(good)
         print(('OK ' if good else 'FAIL'), name, '| state', st, '| signedOut', st.get('signedOut'), '| signed-out page', signed, '| playing at start', start, '| paused after toggle (muted video playing)', paused, '| playing after toggle', resumed, '| next', nx.get('ok'), '| tracks', tracks, '| position with the song, on pause and play', timed, '| player log', log, '| late host song', late, '| covered in game', hidden, '| button >= 40px', tall, '| revealed', revealed, '| covered on next song', recovered, '| covered when play starts', covered_on_play, '| cover in game language', in_lang, '| START opens', opened)
         ctx.close()
+    args = [f'--disable-extensions-except={EXT}', f'--load-extension={EXT}', '--host-resolver-rules=MAP * ~NOTFOUND']
+    kw = dict(executable_path=os.environ['CHROME'], headless=False, args=['--headless=new'] + args) if os.environ.get('CHROME') else dict(channel='chromium', headless=True, args=args)
+    ctx = p.chromium.launch_persistent_context(tempfile.mkdtemp(), **kw)
+    try: good, res = amazon_import(ctx)
+    except Exception as e: good, res = False, str(e).splitlines()[0]
+    ok &= bool(good); print('OK ' if good else 'FAIL', 'Amazon import | [songs of 48, windows left open]', res); ctx.close()
 print('all players OK' if ok else 'SOME PLAYERS FAILED')
 sys.exit(0 if ok else 1)
