@@ -133,7 +133,7 @@
     dropdown('lang', t.language, I18N.langs.map(l => [l, I18N.T[l].langName]), lang, setLang);
     set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('tWorksWith', t.worksWith);
     drawAmazonHint(); set('tHowImport', t.howImport); $('importInfo').innerHTML = t.importInfo.map(x => `<li>${esc(x)}</li>`).join(''); seti('extLink', 'puzzle', t.getExt);
-    set('tOrPaste', t.orPaste); set('useList', t.useList); set('plChange', '↺ ' + t.change); set('tSongList', t.songList || t.songs);
+    set('tOrPaste', t.orPaste); set('useList', t.useList); seti('plChange', 'refresh', t.change); set('tSongList', t.songList || t.songs);
     set('tGameName', t.gameNameLbl); set('tGameNameHint', t.gameNameHint); $('gameName').placeholder = t.gameNamePh;
     set('tModeTitle', t.modeTitle); seti('tModeAuto', 'headphones', t.modeAuto); seti('tModeManual', 'hand', t.modeManual); set('tModeAutoDesc', t.modeAutoDesc); set('tModeManualDesc', t.modeManualDesc);
     const facts = (id, l, ics) => $(id).innerHTML = l.map((x, i) => `<li>${icon(ics[i])} ${esc(x)}</li>`).join('');
@@ -146,7 +146,7 @@
     set('paperLink', t.paperLink); KARAOKE_SETUP.texts(); KARAOKE.texts();
     set('stepBack', '← ' + t.back); set('stepNext', t.next + ' →');
     document.querySelectorAll('#stepper [data-go]').forEach(b => { const s = t.stepNames[b.dataset.go - 1]; b.querySelector('.sl').textContent = s; b.setAttribute('aria-label', s); });
-    set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo); seti('lyricsBtn', 'mic', t.lyrics); $('lyricsBtn').title = t.lyricsHint;
+    set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); seti('undo', 'undo', t.undo); seti('lyricsBtn', 'quotes', t.lyrics); $('lyricsBtn').title = t.lyricsHint;
     $('roomLoadingLines').innerHTML = t.roomLoading.map(s => `<span>${esc(s)}</span>`).join(''); set('roomLoadingLabel', t.roomLoading[0]);
     set('tLogHidden', t.logHidden); set('tLogHint', t.logHint); set('unlock', t.showLog); seti('relock', 'lock', t.hide); $('q').placeholder = t.find;
     set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
