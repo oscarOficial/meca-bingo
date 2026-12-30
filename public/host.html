@@ -177,6 +177,32 @@
 .stepper [aria-current=step]{color:var(--text)}.stepper [aria-current=step] .sn{background:var(--selected);border-color:var(--selected);color:var(--on-selected)}
 @media (max-width:720px){.stepper button:not([aria-current]) .sl{display:none}.stepper button:not([aria-current]){padding:4px 6px}.stepper button{gap:6px;padding-left:4px;padding-right:4px}.stepper li:not(:last-child)::after{min-width:4px;margin:0 2px}
   .stepper .sl{white-space:normal;line-height:1.15;font-size:13px}}   /* the one name shown may take two lines on a small phone */
+/* ---- karaoke: setup ---- */
+.kars{text-align:left;padding-bottom:20px}.kars>h2,.kars>p{text-align:center}#karManual{margin:8px 0 14px;font-weight:700}.kars>h2 .icon{width:.8em;height:.8em}
+.kars h3{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:19px}
+.kars .sn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent-fill);color:var(--on-accent);font:800 14px var(--font-display)}
+.kars .pasterow{margin-top:12px}#karTerms a{color:var(--text-accent)}
+.kargot .row{margin-top:10px}.kargot .btn,.kre .btn{text-decoration:none}
+.kargot ol{margin:12px 0 0 20px;color:var(--text-muted);line-height:1.6;font-size:14.5px}
+.kargot textarea{margin-top:10px}
+.kr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.kr .kst{width:22px;text-align:center;color:var(--text-accent)}.kr.fix .kst{color:var(--text-highlight)}
+.krt b,.krt small{display:block;overflow-wrap:anywhere}.krt small{color:var(--text-muted)}
+.krb{display:flex;gap:4px}.krb .btn{padding:0;width:40px;height:40px}
+.krm{grid-column:1/-1;font-size:14px;line-height:1.5;color:var(--text-highlight);overflow-wrap:anywhere}.krm a{color:var(--text-accent);display:inline-block;padding:10px 0}
+.krm .btn{margin-left:6px}
+.kre{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.kre select{flex:1 1 100%;min-width:0;min-height:44px;padding:0 10px;font:inherit;font-size:14px;background:var(--surface-2);color:var(--text);border:var(--border-w) solid var(--border);border-radius:10px}.kre input{flex:1 1 200px;width:auto;min-width:0;min-height:44px}
+#karOkList summary,#karNoneList summary{cursor:pointer;font-weight:700;min-height:44px;padding:12px 0}
+#karOut{margin-top:10px}#karAddForm{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}#karAdd{min-height:84px;margin-bottom:8px}
+@media (max-width:480px){.kr{grid-template-columns:auto minmax(0,1fr)}.krb{grid-column:1/-1;justify-content:flex-end}}
+/* ---- karaoke: the video over the game (nothing of ours may cover it, YouTube's rules) ---- */
+.karp{position:fixed;inset:0;z-index:22;display:none;flex-direction:column;gap:12px;background:var(--page);padding:clamp(10px,2vh,20px) clamp(12px,3vw,40px)}   /* over the music controls, under the verdict of a call */
+.karp.on{display:flex}
+.karhead{display:flex;align-items:center;gap:12px;width:100%}.karhead>div{flex:1;min-width:0}
+.karhead b{display:block;font-size:clamp(18px,2vw,28px);line-height:1.2;overflow-wrap:anywhere}.karhead .btn{flex:none;width:50px;height:50px;padding:0}
+.karhead #karNote:not(:empty){color:var(--text-highlight);font-weight:700}
+.karframe{width:min(100%,calc((100vh - 130px)*16/9));aspect-ratio:16/9;margin:auto;border-radius:12px;overflow:hidden;background:#000}.karframe iframe{display:block;width:100%;height:100%;border:0}
+.karmsg{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;background:var(--surface-2);font-weight:700}.karmsg .btn{text-decoration:none}
 /* prize editor sheet */
 .sheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:#000a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .sheet.on{display:flex}
@@ -242,6 +268,33 @@
     </div>
 
     <!-- the game settings, one step at a time: 1 music, players and how to play, 2 photos and messages, 3 prizes, 4 extras and start -->
+    <!-- karaoke (js/karaoke-setup.js), instead of the steps while open: 1 the songs, to copy into a converter; 2 the karaoke playlist it makes; 3 each song with its video -->
+    <div id="karSetup" class="pastebox kars hidden">
+      <h2 id="karTitle"></h2>
+      <p class="mut" id="karSub"></p>
+      <p id="karManual"></p>
+      <div class="card kargot">
+        <h3><span class="sn">1</span><span id="karS1"></span></h3>
+        <div class="row"><button type="button" class="btn big" id="karCopy"></button><a class="btn" id="karTmm" target="_blank" rel="noopener"></a></div>
+        <textarea id="karLines" class="hidden" readonly></textarea>
+        <ol id="karHow"></ol>
+      </div>
+      <div class="card">
+        <h3><span class="sn">2</span><span id="karS2"></span></h3>
+        <p class="mut" id="karS2Hint"></p>
+        <form class="pasterow" id="karListForm"><input type="url" id="karListUrl" autocomplete="off"><button class="btn big cy" id="karListBtn"></button></form>
+      </div>
+      <div class="card" id="karReview">
+        <h3><span class="sn">3</span><span id="karS3"></span></h3>
+        <p id="karSum" aria-live="polite"></p>
+        <p class="mut hidden" id="karOut"></p>
+        <div id="karRows"></div>
+        <form id="karAddForm"><label class="lbl" id="karAddLbl" for="karAdd"></label><textarea id="karAdd"></textarea><button class="btn" id="karAddBtn"></button></form>
+      </div>
+      <p class="mut" id="karTerms"></p>
+      <div class="createbar"><button class="btn big" id="karDone" type="button"></button></div>
+    </div>
+
     <div id="step2" class="hidden">
       <div data-step="1">
         <div class="card plbar">
@@ -249,6 +302,11 @@
           <div class="players"><label class="lbl" id="tMax" for="maxPlayers"></label><input type="number" id="maxPlayers" min="1" max="30" inputmode="numeric"></div>
           <p id="plCheck" class="mut" style="margin-top:8px"></p>
           <details style="margin-top:6px"><summary class="mut" id="tSongList" style="cursor:pointer"></summary><div class="tracks" id="plTracks"></div></details>
+        </div>
+        <div class="card">
+          <label class="lbl" id="karCardTitle"></label>
+          <p class="mut" id="karCardText"></p>
+          <div class="row" style="margin-top:10px"><button type="button" class="btn" id="karLink"></button><span id="karCardSum"></span></div>
         </div>
         <div class="card">
           <label class="lbl" id="tGameName" for="gameName"></label>
@@ -331,7 +389,7 @@
         <div class="card now">
           <div><div class="lbl2" id="nowLbl"></div><h2 class="title" id="nowTitle"></h2><div class="mut" id="nowSub"></div>
             <div class="bar"><i id="prog"></i></div>
-            <div class="row"><button class="btn" id="undo"></button><button class="btn hidden" id="lyricsBtn" type="button"></button><span class="timer" id="timer"></span></div></div>
+            <div class="row"><button class="btn" id="undo"></button><button class="btn hidden" id="lyricsBtn" type="button"></button><button class="btn hidden" id="karaokeBtn" type="button"></button><span class="timer" id="timer"></span></div></div>
           <div class="pol snap" id="snap"><img id="snapImg" alt=""><p id="snapCap"></p></div>
         </div>
         <div class="card">
@@ -354,6 +412,7 @@
 </div>
 
 <div class="ctlbar hidden" id="ctlbar"><button data-ctl="prev"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-back"/></svg></button><button data-ctl="toggle" id="ctlToggle" class="main"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#play"/></svg></button><button data-ctl="next"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-forward"/></svg></button></div>
+<div class="karp" id="karaoke" role="dialog" aria-modal="true" aria-labelledby="karNow" aria-hidden="true"><div class="karhead"><div><b id="karNow"></b><span class="mut" id="karBy"></span><p id="karNote" aria-live="polite"></p></div><button class="btn" id="karClose" type="button">✕</button></div><div class="karframe" id="karFrame"></div></div>
 <div class="lyr" id="lyrics" role="dialog" aria-modal="true" aria-labelledby="lyrTitle" aria-hidden="true"><div class="lyrhead"><h2 id="lyrTitle"></h2><p class="mut" id="lyrNote"></p><button class="btn" id="lyrClose" type="button">✕</button><p class="mut hidden" id="lyrWarn"></p></div><div class="lyrbody" id="lyrBody"></div></div>
 <div class="moment" id="moment"><div class="mlbl" id="mLbl"></div><div class="mpol"><div class="mimg"><img id="mImg" alt=""></div><p id="mCap"></p></div><div class="mgame hidden" id="mGame"></div></div>
 <div class="stage" id="stage"><div class="sgame hidden" id="stGame"></div><div class="who" id="stWho"></div><div class="sbody"><div class="scw"><div class="scard" id="stCard"></div></div><div class="big"><img alt=""><p></p><div class="stamp"></div></div></div></div>
@@ -383,6 +442,9 @@
 <script src="js/stores.js"></script>
 <script src="js/lyrics.js"></script>
 <script src="js/playlists.js"></script>
+<script src="js/karaoke-match.js"></script>
+<script src="js/karaoke-setup.js"></script>
+<script src="js/karaoke-player.js"></script>
 <script src="js/host.js"></script>
 </body>
 </html>

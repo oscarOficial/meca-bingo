@@ -2,14 +2,24 @@
 // Reads a PUBLIC playlist from a music provider (no login needed) and returns
 // { provider, title, tracks: [{ title, artist }], url? } (url: the canonical playlist page, when share links use another host).
 // Every provider is "best effort": they can change their pages at any time.
+// With &videos=1 a YouTube playlist returns its videos instead (karaoke): { provider, title, videos: [{ id, name, channel }], url }.
+//
+// GET /api/videos?ids=<id>,<id>…  (up to 25)
+// Asks YouTube about single videos: { videos: [{ id, name, channel, state }] }, state: 'ok', 'blocked' (its owner only
+// allows it on youtube.com), 'gone' (removed or private) or 'unknown' (YouTube did not answer).
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36';
 
 export async function handlePlaylist(request) {
-  const u = new URL(request.url).searchParams.get('url') || '';
+  const q = new URL(request.url).searchParams, u = q.get('url') || '';
   try {
     const link = new URL(u.trim());
     const host = link.hostname.replace(/^www\./, '');
+    if (q.get('videos')) {
+      if (!host.endsWith('youtube.com') && host !== 'youtu.be') return json({ error: 'unsupported' }, 400);
+      const { title, videos, url } = await youtubeVideos(link);
+      return videos.length ? json({ provider: 'youtube', title, videos, url }) : json({ error: 'empty', provider: 'youtube' }, 422);
+    }
     let out;
     if (host.endsWith('spotify.com')) out = await spotify(link);
     else if (host.endsWith('deezer.com') || host === 'deezer.page.link' || host === 'link.deezer.com') out = await deezer(link);
@@ -138,38 +148,54 @@ function walk(o, fn, depth = 0) {
 
 // ---------- YouTube / YouTube Music ----------
 async function youtube(link) {
+  const { title, videos } = await youtubeVideos(link);
+  // "Artist - Song (Official Video)" → artist + clean title
+  const clean = t => t.replace(/\s*[\(\[](official|video|lyric|audio|hd|4k|remaster)[^\)\]]*[\)\]]/ig, '').trim();
+  const tracks = videos.map(({ name, channel }) => {
+    const parts = name.split(/\s[-–—]\s/);
+    return parts.length >= 2 ? { artist: parts[0].trim(), title: clean(parts.slice(1).join(' - ')) }
+      : { title: clean(name), artist: channel.replace(/ - Topic$/, '').replace(/VEVO$/, '').trim() };
+  });
+  return { provider: 'youtube', title, tracks };
+}
+async function youtubeVideos(link) {
   const list = link.searchParams.get('list');
   if (!list) throw new Error('Not a YouTube playlist link (missing list=)');
-  const html = await get(`https://www.youtube.com/playlist?list=${list}&hl=en`);
+  const html = await get(`https://www.youtube.com/playlist?list=${encodeURIComponent(list)}&hl=en`);
   const m = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/);
   if (!m) throw new Error('YouTube page format changed');
-  const data = JSON.parse(m[1]);
-  const tracks = [];
+  const videos = [];
   let title = 'YouTube playlist';
-  // "Artist - Song (Official Video)" → artist + clean title
-  const add = (name, channel) => {
-    const clean = t => t.replace(/\s*[\(\[](official|video|lyric|audio|hd|4k|remaster)[^\)\]]*[\)\]]/ig, '').trim();
-    const parts = (name || '').split(/\s[-–—]\s/);
-    if (parts.length >= 2) tracks.push({ artist: parts[0].trim(), title: clean(parts.slice(1).join(' - ')) });
-    else if (name) tracks.push({ title: clean(name), artist: (channel || '').replace(/ - Topic$/, '').replace(/VEVO$/, '').trim() });
-  };
-  walk(data, o => {
+  const add = (id, name, channel) => { if (name) videos.push({ id: id || '', name, channel: channel || '' }); };
+  walk(JSON.parse(m[1]), o => {
     // older page layout
     if (o.playlistVideoRenderer) {
       const v = o.playlistVideoRenderer;
-      add(v.title && (v.title.simpleText || (v.title.runs || []).map(r => r.text).join('')), v.shortBylineText && (v.shortBylineText.runs || []).map(r => r.text).join(''));
+      add(v.videoId, v.title && (v.title.simpleText || (v.title.runs || []).map(r => r.text).join('')), v.shortBylineText && (v.shortBylineText.runs || []).map(r => r.text).join(''));
     }
     // current page layout (2026)
     if (o.lockupViewModel && o.lockupViewModel.contentType === 'LOCKUP_CONTENT_TYPE_VIDEO') {
       const md = o.lockupViewModel.metadata && o.lockupViewModel.metadata.lockupMetadataViewModel;
       const rows = md && md.metadata && md.metadata.contentMetadataViewModel && md.metadata.contentMetadataViewModel.metadataRows;
       const channel = rows && rows[0] && rows[0].metadataParts && rows[0].metadataParts[0] && rows[0].metadataParts[0].text && rows[0].metadataParts[0].text.content;
-      add(md && md.title && md.title.content, channel);
+      add(o.lockupViewModel.contentId, md && md.title && md.title.content, channel);
     }
     if (o.playlistHeaderRenderer && o.playlistHeaderRenderer.title) title = o.playlistHeaderRenderer.title.simpleText || title;
     if (o.microformatDataRenderer && o.microformatDataRenderer.title) title = o.microformatDataRenderer.title;
   });
-  return { provider: 'youtube', title, tracks };
+  return { title, videos, url: `https://www.youtube.com/playlist?list=${encodeURIComponent(list)}` };
+}
+export async function handleVideos(request) {
+  const ids = [...new Set((new URL(request.url).searchParams.get('ids') || '').split(','))].filter(id => /^[\w-]{11}$/.test(id)).slice(0, 25);   // 25: a Worker request may only make 50 of its own
+  if (!ids.length) return json({ error: 'bad' }, 400);
+  return json({ videos: await Promise.all(ids.map(videoInfo)) });
+}
+async function videoInfo(id) {
+  try {
+    const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), { headers: { 'user-agent': UA } });
+    if (r.ok) { const d = await r.json(); return { id, name: d.title || '', channel: d.author_name || '', state: 'ok' }; }
+    return { id, name: '', channel: '', state: r.status === 401 ? 'blocked' : [400, 403, 404].includes(r.status) ? 'gone' : 'unknown' };
+  } catch (e) { return { id, name: '', channel: '', state: 'unknown' }; }
 }
 
 // ---------- Amazon Music: no public API; try the page's structured data ----------

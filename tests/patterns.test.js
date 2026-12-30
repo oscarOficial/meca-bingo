@@ -66,5 +66,6 @@ import('data:text/javascript;base64,' + lyricsSrc.toString('base64')).then(({ pa
   ok(L[2].text === '' && L[3].text === '[Chorus] stays' && L[5].text === 'Word sync', 'lyrics: empty line kept as a break, brackets in the words kept, word timings dropped');
   ok(same(parseLrc(''), []) && same(parseLrc('[ar:x]\nplain words'), []), 'lyrics: nothing timed gives no lines');
 }, e => ok(false, 'lyrics: src/lyrics.js loads (' + e.message + ')')).then(() => {
+  require('./karaoke.test.js')(ok);
   console.log(fails ? `${fails} FAILED` : 'all pattern tests passed'); process.exit(fails ? 1 : 0);
 });

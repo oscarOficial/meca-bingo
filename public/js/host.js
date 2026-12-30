@@ -15,6 +15,7 @@
   if (S.phase !== 'setup' && (S.cfg && S.cfg.fmt !== 'us' || (S.cards || []).some(c => c.includes(-2)))) S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs };
   S.cfg = { ...DEFAULT_CFG, ...MB.normalizeCfg(S.cfg || {}) };
   const save = () => store.set(KEY, S);
+  const kar = () => S.kar || (S.kar = { open: false, list: null, rows: [] });   // karaoke videos of this playlist (js/karaoke-setup.js)
 
   // ---------------- Meca Bingo Sync (browser extension, optional) ----------------
   const EXT = { on: false, version: null, open: false, playing: false, player: null, signedOut: null, lost: false, needPlay: false };   // player: null until the first getState; signedOut: id of a signed-out player; lost: it stopped answering; needPlay: we opened a player tab that has not played yet
@@ -84,8 +85,8 @@
   let lastHeard = null;
   function heard(title, artist, dur) {
     if (S.phase !== 'game') return; LYRICS.song(title, artist, dur, true);
+    const i = findTrack(title, artist); KARAOKE.song(i);
     const key = title + '|' + artist; if (key === lastHeard) return; lastHeard = key;
-    const i = findTrack(title, artist);
     if (i >= 0 && !S.played.includes(i)) { markSong(i, true); const n = S.played.length; toast(t.autoMarked(n), undefined, 'headphones'); }
     else if (i < 0) toast(t.notOnCards, 4000, 'headphones');
   }
@@ -132,7 +133,7 @@
     dropdown('lang', t.language, I18N.langs.map(l => [l, I18N.T[l].langName]), lang, setLang);
     set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('tWorksWith', t.worksWith);
     drawAmazonHint(); set('tHowImport', t.howImport); $('importInfo').innerHTML = t.importInfo.map(x => `<li>${esc(x)}</li>`).join(''); seti('extLink', 'puzzle', t.getExt);
-    set('tOrPaste', t.orPaste); set('useList', t.useList); set('plChange', '↺ ' + t.change); set('tSongList', t.songList || t.songs);
+    set('tOrPaste', t.orPaste); set('useList', t.useList); seti('plChange', 'refresh', t.change); set('tSongList', t.songList || t.songs);
     set('tGameName', t.gameNameLbl); set('tGameNameHint', t.gameNameHint); $('gameName').placeholder = t.gameNamePh;
     set('tModeTitle', t.modeTitle); seti('tModeAuto', 'headphones', t.modeAuto); seti('tModeManual', 'hand', t.modeManual); set('tModeAutoDesc', t.modeAutoDesc); set('tModeManualDesc', t.modeManualDesc);
     const facts = (id, l, ics) => $(id).innerHTML = l.map((x, i) => `<li>${icon(ics[i])} ${esc(x)}</li>`).join('');
@@ -142,10 +143,10 @@
     set('tabGal', t.patGallery); seti('tabDraw', 'pencil', t.patDraw); set('dClear', t.clear); set('dInvert', t.invert); set('dAll', t.all); seti('shRemove', 'trash', t.remove); set('shDone', t.done); set('shTitle', t.prizeNameLbl);
     set('tClip', t.clip); set('tGap', t.gapLbl); set('tMax', t.maxPlayers); set('tMoment', t.momentLbl); seti('tPhotos', 'camera', t.photosMsgs); set('tPhotosWhy', t.photosWhy); set('tPhotosHint', t.photosHint); set('tAddPhotos', t.addPhotos); set('clearPhotos', t.removeAll);
     set('tMsgWait', t.msgWait); set('tMsgWin', t.msgWin); set('tMsgLose', t.msgLose); set('tOnePerLine', t.onePerLine); set('create', t.create);
-    set('paperLink', t.paperLink);
+    set('paperLink', t.paperLink); KARAOKE_SETUP.texts(); KARAOKE.texts();
     set('stepBack', '← ' + t.back); set('stepNext', t.next + ' →');
     document.querySelectorAll('#stepper [data-go]').forEach(b => { const s = t.stepNames[b.dataset.go - 1]; b.querySelector('.sl').textContent = s; b.setAttribute('aria-label', s); });
-    set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); set('undo', '↶ ' + t.undo); seti('lyricsBtn', 'mic', t.lyrics); $('lyricsBtn').title = t.lyricsHint;
+    set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); seti('undo', 'undo', t.undo); seti('lyricsBtn', 'quotes', t.lyrics); $('lyricsBtn').title = t.lyricsHint;
     $('roomLoadingLines').innerHTML = t.roomLoading.map(s => `<span>${esc(s)}</span>`).join(''); set('roomLoadingLabel', t.roomLoading[0]);
     set('tLogHidden', t.logHidden); set('tLogHint', t.logHint); set('unlock', t.showLog); seti('relock', 'lock', t.hide); $('q').placeholder = t.find;
     set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
@@ -184,8 +185,9 @@
   // ---------------- setup ----------------
   const prizeTitle = (k, cfg = S.cfg) => I18N.prizeTitle(t, cfg.fmt, cfg.prizes[k]);
   function drawSetup() {
-    const c = S.cfg, pl = S.playlist;
-    $('step1').classList.toggle('hidden', !!pl); $('step2').classList.toggle('hidden', !pl);
+    const c = S.cfg, pl = S.playlist, k = !!pl && kar().open;
+    $('step1').classList.toggle('hidden', !!pl); $('step2').classList.toggle('hidden', !pl || k);
+    $('karSetup').classList.toggle('hidden', !k); $('stepNav').classList.toggle('hidden', k); if (pl) KARAOKE_SETUP.draw();
     drawMore(); $('maxPlayers').value = c.maxPlayers; $('gameName').value = c.gameName || '';
     $('msgWait').value = S.msgs.wait.join('\n'); $('msgWin').value = S.msgs.win.join('\n'); $('msgLose').value = S.msgs.lose.join('\n');
     let ok = false;
@@ -521,8 +523,8 @@
     else { S.played.push(i); shuffleSnap(); showMoment(); startClip(); q = ''; $('q').value = ''; if (!byExt) lyricsSong(); }
     save(); drawGame();
   }
-  // the lyrics are for the last song marked (or the one the extension hears: see heard)
-  function lyricsSong() { const tr = S.playlist && S.playlist.tracks[S.played[S.played.length - 1]]; LYRICS.song(tr && tr.title, tr && tr.artist); }
+  // the lyrics and the karaoke are for the last song marked (or the one the extension hears: see heard)
+  function lyricsSong() { const i = S.played[S.played.length - 1], tr = S.playlist && S.playlist.tracks[i]; LYRICS.song(tr && tr.title, tr && tr.artist); KARAOKE.song(tr ? i : -1); }
   // clip timer: reminds the host when it is time to change song
   let tId = null, clipLeft = 0, clipHeard = false;   // clipLeft outside the tick so a pause holds it; clipHeard: the extension saw this song play
   function drawTimerEnd(paused) { $('timer').innerHTML = paused ? icon('pause') + ' ' + t.timeUpPaused(icon('skip-forward')) : icon('skip-forward') + ' ' + esc(t.timeUp); }
@@ -531,7 +533,7 @@
     if (!secs) return; clipLeft = secs; clipHeard = false;
     el.innerHTML = `${icon('timer')} <span class="tl">${clipLeft}</span><button type="button" class="toff" title="${esc(t.timerOff)}" aria-label="${esc(t.timerOff)}">${icon('timer-off')}</button>`;
     const tl = el.querySelector('.tl'); el.querySelector('.toff').onclick = () => { clearInterval(tId); el.textContent = ''; };   // this song only: the next startClip() counts again
-    tId = setInterval(() => { if (EXT.playing) clipHeard = true; else if (EXT.on && clipHeard) return;   // a real pause holds the clip; music the extension can't see (TV, no player tab) still counts
+    tId = setInterval(() => { if (KARAOKE.isOpen()) return; if (EXT.playing) clipHeard = true; else if (EXT.on && clipHeard) return;   // a real pause holds the clip; music the extension can't see (TV, no player tab) still counts
       clipLeft--; tl.textContent = clipLeft; if (clipLeft <= 0) { clearInterval(tId); el.className = 'timer end'; if (!(EXT.on && EXT.playing)) { drawTimerEnd(); toast(t.timeUp, undefined, 'timer'); }
       else if (S.cfg.gap !== 'pause') { drawTimerEnd(); LYRICS.close(); extControl('next', 5000); }
       else { drawTimerEnd(true); EXT.playing = false; drawExt(); extControl('pause', 5000).then(r => { if (!r.ok) EXT.signedOut ? signInToast() : extToast(r, 'control'); }); } } }, 1000);
@@ -581,7 +583,7 @@
   const drawMoment = () => { $('mLbl').innerHTML = icon('eighth-notes') + ' ' + esc(t.songN(mN)); };
   function showMoment() {
     const secs = S.cfg.moment ?? 6; const m = $('moment');
-    if (!secs || !photos.length || $('stage').classList.contains('on')) return;
+    if (!secs || !photos.length || KARAOKE.isOpen() || $('stage').classList.contains('on')) return;
     clearTimeout(mT); m.classList.remove('out');
     $('mImg').src = $('snapImg').src; $('mCap').textContent = $('snapCap').textContent;
     const n = gameName(); $('mGame').textContent = n; $('mGame').classList.toggle('hidden', !n);
@@ -593,6 +595,7 @@
   function hideMoment() { const m = $('moment'); if (!m.classList.contains('on')) return; m.classList.add('out'); clearTimeout(mT); mT = setTimeout(() => m.classList.remove('on', 'out'), 650); }
   function shuffleSnap() { const s = $('snap'); $('snapImg').src = rndPhoto(); $('snapCap').textContent = pick(S.msgs.wait); s.classList.remove('flip'); void s.offsetWidth; s.classList.add('flip'); }
   let stT = null, stD = null;
+  const closeStage = () => { clearTimeout(stT); $('stage').classList.remove('on'); KARAOKE.release(); };
   function drawStage() {
     const { ok, p, prize, fmt, cells, marks, wrong, lines } = stD;
     $('stWho').textContent = `${p.name} · #${p.card + 1} · ${prizeLabel(prize)}`; $('stage').querySelector('.stamp').textContent = ok ? t.valid : t.nope;
@@ -610,7 +613,7 @@
   }
   addEventListener('resize', () => { if ($('stage').classList.contains('on')) fitStage(); });
   function showStage(ok, p, prize, r, marks) {
-    hideMoment(); const st = $('stage'); clearTimeout(stT);
+    hideMoment(); KARAOKE.hold(); const st = $('stage'); clearTimeout(stT);
     st.className = 'stage on ' + (ok ? 'win' : 'lose');
     const n = gameName(); $('stGame').textContent = n; $('stGame').classList.toggle('hidden', !n);
     const cells = S.cards[p.card].map(s => S.playlist.tracks[s].title);
@@ -618,7 +621,7 @@
     st.querySelector('img').src = rndPhoto();
     st.querySelector('.big p').textContent = ok ? pick(S.msgs.win) : pick(S.msgs.lose);
     ok ? FX.win() : FX.nope();
-    stT = setTimeout(() => st.classList.remove('on'), ok ? 8000 : 6000);
+    stT = setTimeout(closeStage, ok ? 8000 : 6000);
   }
   const ask = (title, text, fn) => FX.ask(title, text, t.cancel, t.confirm, fn);
 
@@ -637,7 +640,7 @@
   $('modePick').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; S.cfg.mode = b.dataset.mode; save(); drawMode(); };
   $('helpBtn').onclick = showHelp; $('helpOk').onclick = () => $('help').classList.remove('on');
   $('help').onclick = e => { if (e.target === $('help')) $('help').classList.remove('on'); };
-  $('plChange').onclick = () => { S.playlist = null; S.setupStep = 1; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
+  $('plChange').onclick = () => { S.playlist = null; S.kar = null; S.setupStep = 1; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
   $('plForm').onsubmit = e => { e.preventDefault(); importPlaylist(); };
   $('plUrl').oninput = drawAmazonHint;
   $('maxPlayers').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 30) { S.cfg.maxPlayers = v; save(); drawSetup(); } };
@@ -664,16 +667,18 @@
       ctl(b.dataset.ctl); };
     b.onanimationend = () => b.classList.remove('tap');
   });
-  $('stage').onclick = () => $('stage').classList.remove('on');
+  $('stage').onclick = closeStage;
   $('moment').onclick = hideMoment;
   // leaving keeps the saved game (reopening host.html resumes it), but players drop until then
   $('homeLink').onclick = e => { if (S.phase !== 'game') return; e.preventDefault(); ask(t.leaveTitle, t.leaveHost, () => location.href = $('homeLink').href); };
+  // the game's data (playlist, cards, players, karaoke, settings, messages) goes away with it; the photos (IndexedDB), the language and the skin stay
   $('endBtn').onclick = () => ask(t.endGame, t.endConfirm, () => {
     STATS.track('game_ended', { songs: S.played.length, players: Object.keys(S.players || {}).length, minutes: Math.round((Date.now() - (S.started || Date.now())) / 60000),
       prizesWon: Object.keys(S.awarded || {}).length, mode: S.mode || 'manual', claims: (S.claims || []).length, ext: EXT.on, provider: (S.playlist && S.playlist.provider) || 'unknown', fmt: S.cfg.fmt });
     net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500); roomLoading(false);
-    S = { phase: 'setup', cfg: S.cfg, playlist: S.playlist, msgs: S.msgs }; save(); LYRICS.song(null);
-    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(4); drawExt();
+    KARAOKE.close(); S = { phase: 'setup', cfg: { ...DEFAULT_CFG, prizes: MB.defaultPrizes('us') }, playlist: null, msgs: { ...t.defaults } }; $('plUrl').value = $('paste').value = ''; LYRICS.song(null); KARAOKE.song(-1);
+    $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(1); drawExt(); drawAmazonHint();
+    store.del(KEY);   // last: drawing the setup saves it
     $('thanks').classList.remove('hidden');
   });
   $('rateExt').href = extStoreUrl;
@@ -683,13 +688,20 @@
     else navigator.clipboard?.writeText(url).then(() => toast(t.shareCopied), () => {});
   };
 
+  KARAOKE_SETUP.init({ state: kar, tracks: () => S.playlist ? S.playlist.tracks : [], save, redraw: drawSetup });
+  // pause: false when the music can't be paused from here (no extension, no player tab): the host does it
+  KARAOKE.init({ track: i => S.playlist.tracks[i], video: KARAOKE_SETUP.video, async pause() {
+    if (!EXT.on || EXT.player === false) return false;
+    if (!EXT.playing) return true;
+    EXT.playing = false; drawExt(); return (await extControl('pause', 5000)).ok !== false;
+  } });
   if (window.Events) Events.restore();
   texts(); loadPhotos();
   if (S.phase === 'game' && S.code) startGame(); else {
     S.phase = 'setup'; drawSetup(); goStep(S.setupStep);
     // link pasted on the landing page: /host.html?playlist=…
     const fromLanding = new URLSearchParams(location.search).get('playlist');
-    if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; S.playlist = null; drawSetup(); drawAmazonHint();
+    if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; S.playlist = null; S.kar = null; drawSetup(); drawAmazonHint();
       // Amazon Music needs its window, and browsers only open one on a click
       if (PLAYLISTS.isAmazon(fromLanding.trim())) $('importBtn').focus(); else importPlaylist(); }
   }
