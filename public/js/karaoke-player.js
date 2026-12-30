@@ -27,6 +27,8 @@
     $('karNow').textContent = tr.title; $('karBy').textContent = tr.artist; $('karNote').textContent = ''; say(`<p>${esc(T().karLoading)}</p>`);
     $('karaoke').classList.add('on'); $('karaoke').setAttribute('aria-hidden', 'false'); document.querySelector('.wrap').inert = true; $('karClose').focus({ preventScroll: true });
     H.pause().then(ok => { if (!ok && here()) $('karNote').textContent = T().karPauseYou; });
+    // its owner only lets it play on YouTube: a tab there (opened within the click, or the browser blocks it); this panel waits for the host
+    if (H.outside(now)) { failed(T().karOpened, id); window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(id), '_blank', 'noopener'); return; }
     try { await loadApi(); } catch (e) { if (here()) failed(T().karNoYoutube, id); return; }
     if (!here()) return;
     $('karFrame').innerHTML = '<div id="karPlayer"></div>';

@@ -374,7 +374,7 @@ def karaoke_checks(browser, base):
     names, asked = {vid(0): 'Band 0 - Party Song AA (Karaoke)', vid(1): 'Band 1 - Party Song AB (Karaoke)'}, []
     def info(route):
         ids = urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query)['ids'][0].split(',')
-        route.fulfill(json={'videos': [{'id': i, 'name': names.get(i, 'A video'), 'channel': 'Sing', 'state': 'blocked' if i.startswith('blocked') else 'ok'} for i in ids]})
+        route.fulfill(json={'videos': [{'id': i, 'name': names.get(i, 'A video'), 'channel': 'Sing', 'state': 'blocked' if i.startswith('blocked') else 'gone' if i.startswith('gone') else 'ok'} for i in ids]})
     kc = skinned(off_season(browser.new_context(viewport={'width': 1366, 'height': 850})))
     kc.add_init_script("Object.defineProperty(navigator, 'clipboard', { value: { writeText: async s => { window.__clip = s; } } })")
     kc.route('**/api/playlist*', lambda r: r.fulfill(json={'title': 'Karaoke list', 'provider': 'youtube', 'videos': videos, 'url': 'https://www.youtube.com/playlist?list=PLx'} if 'videos=1' in r.request.url else {'title': 'Party list', 'provider': 'spotify', 'tracks': songs, 'url': 'https://open.spotify.com/playlist/x'}))
@@ -394,15 +394,20 @@ def karaoke_checks(browser, base):
     k.click(row + '[data-a=edit]'); k.fill(row + 'input', f'https://youtu.be/{vid(0)}'); k.click(row + '.kre button'); k.wait_for_timeout(300)
     check('host karaoke: with no playlist, a link pasted in a song is its video', st() == {'ok': 2, 'none': 58} and state('S.kar.rows[0].id') == vid(0), str(st()))
     # the YouTube playlist
-    k.fill('#karListUrl', 'https://www.youtube.com/playlist?list=PLx'); k.click('#karListBtn'); settle(k, "JSON.parse(localStorage.getItem('meca-host')).kar.rows[2].state === 'blocked'")
-    r = st(); check('host karaoke: a playlist fills the songs and keeps the videos chosen by hand; a blocked one is told apart', r == {'ok': 59, 'blocked': 1}, str(r))
+    k.fill('#karListUrl', 'https://www.youtube.com/playlist?list=PLx'); k.click('#karListBtn'); settle(k, "JSON.parse(localStorage.getItem('meca-host')).kar.rows[2].out === true")
+    r = st(); check('host karaoke: a playlist fills the songs and keeps the videos chosen by hand; one that only plays on YouTube is as good as the rest', r == {'ok': 60}, str(r))
     row = '#karRows [data-i="2"] '
     for dev in ('desktop', 'phone-small'):
         w, h = DEVICES[dev]; k.set_viewport_size({'width': w, 'height': h}); k.wait_for_timeout(300)
         shot(k, f'host-karaoke-setup-{dev}', full=True); page_checks(k, f'host karaoke setup ({dev})')
     k.set_viewport_size({'width': 1366, 'height': 850})
+    k.evaluate("document.getElementById('karOkList').open = true"); k.click(row + '[data-a=edit]')
+    k.fill(row + 'input', 'https://youtu.be/gone0000001'); k.click(row + '.kre button'); k.wait_for_timeout(300)
+    check('host karaoke: a link to a video that does not exist is refused', state('S.kar.rows[2].id') == 'blocked0001', state('S.kar.rows[2].id'))
     k.fill(row + 'input', 'https://youtu.be/blocked0002'); k.click(row + '.kre button'); k.wait_for_timeout(300)
-    check('host karaoke: a link YouTube does not play here is refused', st().get('blocked') == 1, str(st()))
+    check('host karaoke: a link that only plays on YouTube is taken', state('[S.kar.rows[2].id, S.kar.rows[2].state, S.kar.rows[2].out]') == ['blocked0002', 'ok', True], str(st()))
+    k.click('#karRows [data-i="7"] [data-a=edit]'); k.fill('#karRows [data-i="7"] input', 'https://youtu.be/blocked0003'); k.click('#karRows [data-i="7"] .kre button'); k.wait_for_timeout(300)
+    k.click(row + '[data-a=edit]')
     k.select_option(row + 'select', 'extra000001'); k.wait_for_timeout(300)
     check('host karaoke: a leftover video of the playlist can be given to a song', state('S.kar.rows[2].id') == 'extra000001', str(st()))
     k.evaluate("document.getElementById('karOkList').open = true"); k.click('#karRows [data-i="5"] [data-a=del]'); k.wait_for_timeout(200)
@@ -436,6 +441,11 @@ def karaoke_checks(browser, base):
     mark(6); k.click('#karaokeBtn'); k.wait_for_timeout(400); r = k.evaluate(KAR_JS)
     check('host karaoke: a video that fails says so, with its link to YouTube', r['on'] and r['msg'] and k.get_attribute('#karFrame a', 'href').endswith('badvideo001'), str(r))
     k.keyboard.press('Escape'); check('host karaoke: Escape closes it', not k.evaluate(KAR_JS)['on'])
+    mark(7)
+    with kc.expect_page() as tab: k.click('#karaokeBtn')
+    tab.value.close(); k.bring_to_front(); r = k.evaluate(KAR_JS)
+    check('host karaoke: a video that only plays on YouTube opens there, and the panel waits', r['on'] and r['yt'] is None and r['msg'] and k.get_attribute('#karFrame a', 'href').endswith('blocked0003'), str(r))
+    k.click('#karClose')
     # with the extension: the music is paused from here, and closing doesn't start it again nor change song
     k.evaluate("""(() => { window.__ctl = []; addEventListener('message', e => { const m = e.data; if (!m || !m.__mbPage || !m.id) return; if (m.type === 'control') __ctl.push(m.action);
       postMessage({ __mbExt: true, id: m.id, type: 'state', ok: true, player: true, playing: !__ctl.length }, '*'); }); })()""")

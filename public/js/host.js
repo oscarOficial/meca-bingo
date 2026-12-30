@@ -690,7 +690,7 @@
 
   KARAOKE_SETUP.init({ state: kar, tracks: () => S.playlist ? S.playlist.tracks : [], save, redraw: drawSetup });
   // pause: false when the music can't be paused from here (no extension, no player tab): the host does it
-  KARAOKE.init({ track: i => S.playlist.tracks[i], video: KARAOKE_SETUP.video, async pause() {
+  KARAOKE.init({ track: i => S.playlist.tracks[i], video: KARAOKE_SETUP.video, outside: KARAOKE_SETUP.outside, async pause() {
     if (!EXT.on || EXT.player === false) return false;
     if (!EXT.playing) return true;
     EXT.playing = false; drawExt(); return (await extControl('pause', 5000)).ok !== false;
