@@ -90,7 +90,7 @@
     set('karS2', t.karS2); set('karS2Hint', t.karS2Hint); set('karListBtn', t.import); $('karListUrl').placeholder = 'youtube.com/playlist?list=…'; $('karListUrl').setAttribute('aria-label', t.karS2);
     set('karS3', t.karS3); set('karOut', t.karOut); set('karAddLbl', t.karAdd); $('karAdd').placeholder = t.karAddHint; set('karAddBtn', t.karAddBtn);
     $('karTerms').innerHTML = `${esc(t.karTerms)} <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">${esc(t.karTermsYt)}</a> · <a href="privacy.html" target="_blank">${esc(t.karTermsPriv)}</a>`;
-    set('karDone', t.done);
+    set('karDone', t.done); set('karBack', '← ' + t.back);
   }
   function row(r, i, spare) {
     const t = T(), s = songs()[i], ok = r.state === 'ok', none = r.state === 'none', ask = r.state === 'check', open = edit === i || r.state === 'gone';
@@ -131,7 +131,7 @@
   $('karAddForm').onsubmit = e => { e.preventDefault(); addLinks(); };
   $('karCopy').onclick = copy;
   const show = on => { K().open = on; H.save(); H.redraw(); scrollTo(0, 0); (on ? $('karCopy') : $('karLink')).focus({ preventScroll: true }); };
-  $('karLink').onclick = () => show(true); $('karDone').onclick = () => show(false);
+  $('karLink').onclick = () => show(true); $('karDone').onclick = $('karBack').onclick = () => show(false);
 
   window.KARAOKE_SETUP = { init(h) { H = h; K().rows.forEach(r => { if (r.state === 'blocked') { r.state = 'ok'; r.out = true; } }); }, texts, draw, video, outside };   // 'blocked': saved before out existed
 })();

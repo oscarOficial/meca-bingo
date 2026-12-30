@@ -412,6 +412,8 @@ def karaoke_checks(browser, base):
     check('host karaoke: a leftover video of the playlist can be given to a song', state('S.kar.rows[2].id') == 'extra000001', str(st()))
     k.evaluate("document.getElementById('karOkList').open = true"); k.click('#karRows [data-i="5"] [data-a=del]'); k.wait_for_timeout(200)
     k.click('#karRows [data-i="6"] [data-a=edit]'); k.fill('#karRows [data-i="6"] input', 'https://youtu.be/badvideo001'); k.click('#karRows [data-i="6"] .kre button'); k.wait_for_timeout(300)
+    k.evaluate("scrollTo(0, 0)"); r = k.evaluate("(() => { const b = document.getElementById('karBack').getBoundingClientRect(); return b.height >= 40 && b.top >= 0 && b.bottom <= innerHeight; })()"); k.click('#karBack')
+    check('host karaoke: a back button at the top leaves it', r and k.is_visible('#karLink') and not k.is_visible('#karSetup'), str(r)); k.click('#karLink')
     k.click('#karDone'); r = state('S.playlist.tracks.length')
     check('host karaoke: back in the setup, every song is still on the cards', r == 60 and k.is_visible('#step2') and '59' in k.inner_text('#karCardSum'), f"{r} {k.inner_text('#karCardSum')}")
     shot(k, 'host-karaoke-card-desktop'); page_checks(k, 'host karaoke card in the setup (desktop)')

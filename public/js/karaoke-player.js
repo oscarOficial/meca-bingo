@@ -17,7 +17,7 @@
   // an open video stays: the host may be singing while something else marks a song
   function song(i) { now = i === undefined ? -1 : i; draw(); }
   function draw() { $('karaokeBtn').classList.toggle('hidden', !H || now < 0 || !H.video(now)); }
-  function texts() { const t = T(), b = $('karaokeBtn'); b.innerHTML = icon('mic') + ' Karaoke'; b.title = t.karBtnHint; $('karClose').title = t.karClose; $('karClose').setAttribute('aria-label', t.karClose); draw(); }
+  function texts() { const t = T(), b = $('karaokeBtn'); b.innerHTML = icon('mic') + ' Karaoke'; b.title = t.karBtnHint; $('karClose').textContent = '✕ ' + t.karClose; draw(); }
   const say = html => { $('karFrame').innerHTML = `<div class="karmsg">${html}</div>`; };
   const failed = (msg, id) => say(`<p>${esc(msg)}</p><a class="btn" href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(T().karWatch)}</a>`);
 
