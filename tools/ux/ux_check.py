@@ -354,78 +354,101 @@ def paper_checks(browser, base):
     w, h = DEVICES['phone-small']; pg.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2); page_checks(pg, 'paper cards: options (phone-small)'); shot(pg, 'paper-phone')
     check('paper cards: no errors on the page', not errors, str(errors)); ctx.close()
 
-# Karaoke: the host's playlist copied for the converter, the YouTube playlist matched with it, the fixes by hand, and the
-# game with YouTube's player faked (window.__yt drives it): nothing from YouTube before START, each video marks its song,
-# a video that fails is skipped and its song counts, a call holds the video, the time limit follows the video's clock
-YT_FAKE = """window.YT = { Player: class { constructor(el, o) { this.o = o; this.id = o.videoId; window.__yt = this; this.log = []; this.t = 0; const f = document.createElement('iframe'); f.title = 'video'; document.getElementById(el).replaceWith(f); setTimeout(() => o.events.onReady(), 50); }
+# Karaoke: optional videos for the songs of the playlist (copied for the converter, matched with the YouTube playlist, or links
+# pasted by hand), and the game's Karaoke button, with YouTube's player faked (window.__yt drives it): only for songs with a video,
+# nothing from YouTube before it, the music stops and stays stopped, a call holds the video, the marks and the clip timer don't move.
+# Waits go through the page: time.sleep would hold back the mocked answers
+YT_FAKE = """window.YT = { Player: class { constructor(el, o) { this.o = o; this.id = o.videoId; window.__yt = this; const f = document.createElement('iframe'); f.title = 'video'; document.getElementById(el).replaceWith(f); setTimeout(() => o.events.onReady(), 50); }
   say(s) { this.state = s; this.o.events.onStateChange({ data: s }); }
-  loadVideoById(id) { this.id = id; this.t = 0; this.log.push(id); setTimeout(() => id.startsWith('bad') ? this.o.events.onError({ data: 150 }) : this.say(1), 50); }
-  playVideo() { this.log.push('play'); this.say(1); } pauseVideo() { this.log.push('pause'); this.say(2); } stopVideo() {} destroy() { window.__yt = null; } getCurrentTime() { return this.t; } } };
+  playVideo() { this.id.startsWith('bad') ? this.o.events.onError({ data: 150 }) : this.say(1); } pauseVideo() { this.say(2); } destroy() { window.__yt = null; } } };
 window.onYouTubeIframeAPIReady();"""
+KAR_JS = """(() => { const p = document.getElementById('karaoke'), vis = e => !!e.getClientRects().length, f = document.getElementById('karFrame').getBoundingClientRect(), S = JSON.parse(localStorage.getItem('meca-host'));
+  return { on: p.classList.contains('on'), btn: vis(document.getElementById('karaokeBtn')), song: document.getElementById('karNow').textContent, note: document.getElementById('karNote').textContent, yt: window.__yt ? [__yt.id, __yt.state] : null,
+    w: Math.round(f.width), fits: f.top >= 0 && f.bottom <= innerHeight + 1, focus: document.activeElement.id, played: S.played, msg: document.getElementById('karFrame').innerText.trim(), left: (e => e ? +e.textContent : null)(document.querySelector('#timer .tl')) }; })()"""
 def karaoke_checks(browser, base):
     songs = [{'title': f'Party Song {chr(65 + i // 26)}{chr(65 + i % 26)}', 'artist': f'Band {i}'} for i in range(60)]
     vid = lambda i: f'video{i:06d}'
     videos = [{'id': vid(i), 'name': f"{s['artist']} - {s['title']} (Karaoke Version)", 'channel': 'Sing'} for i, s in enumerate(songs)]
     videos = videos[2:] + [{'id': 'extra000001', 'name': 'Other <b>Band</b> - Another Tune (Karaoke)', 'channel': 'Sing'}]   # the first two songs have no video
     videos[0] = {**videos[0], 'id': 'blocked0001'}
-    asked = []
+    names, asked = {vid(0): 'Band 0 - Party Song AA (Karaoke)', vid(1): 'Band 1 - Party Song AB (Karaoke)'}, []
     def info(route):
         ids = urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query)['ids'][0].split(',')
-        route.fulfill(json={'videos': [{'id': i, 'name': 'Band 0 - Party Song AA (Karaoke)' if i == vid(0) else 'A video', 'channel': 'Sing', 'state': 'blocked' if i.startswith('blocked') else 'ok'} for i in ids]})
+        route.fulfill(json={'videos': [{'id': i, 'name': names.get(i, 'A video'), 'channel': 'Sing', 'state': 'blocked' if i.startswith('blocked') else 'ok'} for i in ids]})
     kc = skinned(off_season(browser.new_context(viewport={'width': 1366, 'height': 850})))
     kc.add_init_script("Object.defineProperty(navigator, 'clipboard', { value: { writeText: async s => { window.__clip = s; } } })")
-    kc.route('**/api/playlist*', lambda r: r.fulfill(json={'title': 'Karaoke list', 'provider': 'youtube', 'videos': videos, 'url': 'https://www.youtube.com/playlist?list=PLx'} if 'videos=1' in r.request.url else {'title': 'Party <b>list</b>', 'provider': 'spotify', 'tracks': songs, 'url': 'https://open.spotify.com/playlist/x'}))
+    kc.route('**/api/playlist*', lambda r: r.fulfill(json={'title': 'Karaoke list', 'provider': 'youtube', 'videos': videos, 'url': 'https://www.youtube.com/playlist?list=PLx'} if 'videos=1' in r.request.url else {'title': 'Party list', 'provider': 'spotify', 'tracks': songs, 'url': 'https://open.spotify.com/playlist/x'}))
     kc.route('**/api/videos*', info)
     kc.route('https://www.youtube.com/**', lambda r: (asked.append(r.request.url), r.fulfill(content_type='text/javascript', body=YT_FAKE)))
     k = watch(kc.new_page()); k.set_default_timeout(8000); k.goto(base + '/host.html?net=local'); ready(k)
     state = lambda js: k.evaluate(f"(S => {js})(JSON.parse(localStorage.getItem('meca-host')))")
-    k.click('#karLink'); k.fill('#karSongsUrl', 'https://open.spotify.com/playlist/x'); k.click('#karSongsBtn'); settle(k, "!document.getElementById('karGot').classList.contains('hidden')")
-    k.click('#karCopy'); clip = k.evaluate('window.__clip').split('\n')
-    check('host karaoke: one button copies every song with the word karaoke', len(clip) == 60 and clip[0] == 'Band 0 - Party Song AA karaoke', str(clip[:2]))
-    k.fill('#karListUrl', 'https://www.youtube.com/playlist?list=PLx'); k.click('#karListBtn'); settle(k, "document.querySelectorAll('#karRows .kr').length > 0 && !document.getElementById('karGo').disabled")
     st = lambda: state("S.kar.rows.reduce((o, r) => (o[r.state] = (o[r.state] || 0) + 1, o), {})")
-    r = st(); check('host karaoke: songs matched with their videos; no video, blocked and extra ones told apart', r == {'ok': 57, 'none': 2, 'blocked': 1, 'extra': 1}, str(r))
+    k.fill('#plUrl', 'https://open.spotify.com/playlist/x'); k.click('#importBtn'); settle(k, "!document.getElementById('step2').classList.contains('hidden')")
+    check('host karaoke: optional, the setup goes on without it', k.is_visible('#karLink') and k.is_enabled('#stepNext') and not k.is_visible('#karSetup'))
+    k.click('#karLink'); k.click('#karCopy'); clip = k.evaluate('window.__clip').split('\n')
+    check('host karaoke: one button copies every song with the word karaoke', len(clip) == 60 and clip[0] == 'Band 0 - Party Song AA karaoke', str(clip[:2]))
+    # by hand, with no playlist: several links at once, and one in its song
+    k.fill('#karAdd', f'https://www.youtube.com/watch?v={vid(1)}\nhttps://youtu.be/nosong00001'); k.click('#karAddBtn'); k.wait_for_timeout(300); r = st()
+    check('host karaoke: with no playlist, a pasted link finds its song by name and one that matches none stays in the box', r == {'ok': 1, 'none': 59} and state('S.kar.rows[1].id') == vid(1) and 'nosong00001' in k.input_value('#karAdd') and vid(1) not in k.input_value('#karAdd'), str(r))
+    k.evaluate("document.getElementById('karNoneList').open = true"); row = '#karRows [data-i="0"] '
+    k.click(row + '[data-a=edit]'); k.fill(row + 'input', f'https://youtu.be/{vid(0)}'); k.click(row + '.kre button'); k.wait_for_timeout(300)
+    check('host karaoke: with no playlist, a link pasted in a song is its video', st() == {'ok': 2, 'none': 58} and state('S.kar.rows[0].id') == vid(0), str(st()))
+    # the YouTube playlist
+    k.fill('#karListUrl', 'https://www.youtube.com/playlist?list=PLx'); k.click('#karListBtn'); settle(k, "JSON.parse(localStorage.getItem('meca-host')).kar.rows[2].state === 'blocked'")
+    r = st(); check('host karaoke: a playlist fills the songs and keeps the videos chosen by hand; a blocked one is told apart', r == {'ok': 59, 'blocked': 1}, str(r))
+    row = '#karRows [data-i="2"] '
     for dev in ('desktop', 'phone-small'):
-        w, h = DEVICES[dev]; k.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3)
+        w, h = DEVICES[dev]; k.set_viewport_size({'width': w, 'height': h}); k.wait_for_timeout(300)
         shot(k, f'host-karaoke-setup-{dev}', full=True); page_checks(k, f'host karaoke setup ({dev})')
     k.set_viewport_size({'width': 1366, 'height': 850})
-    row = '#karRows [data-i="2"] '
-    k.fill(row + 'input[name=link]', 'https://youtu.be/blocked0002'); k.click(row + '[data-f=link] button'); time.sleep(0.3); r = st()
-    check('host karaoke: a link YouTube does not play here is refused', r.get('blocked') == 1, str(r))
-    k.fill(row + 'input[name=link]', 'https://youtu.be/badvideo001'); k.click(row + '[data-f=link] button'); time.sleep(0.3)
-    k.fill('#karAdd', f'https://www.youtube.com/watch?v={vid(0)}'); k.click('#karAddBtn'); time.sleep(0.3); r = st()
-    check('host karaoke: links pasted by hand fix a row and fill the song that had no video', r == {'ok': 59, 'none': 1, 'extra': 1} and state(f"S.kar.rows[0].id") == vid(0), str(r))
-    k.click('#karGo'); r = state("[S.playlist.tracks.length, S.playlist.karaoke, S.playlist.tracks.every(t => t.video)]")
-    check('host karaoke: the cards take only the songs with a video', r == [59, True, True] and k.is_visible('#karMode') and not k.is_visible('#modePick'), str(r))
+    k.fill(row + 'input', 'https://youtu.be/blocked0002'); k.click(row + '.kre button'); k.wait_for_timeout(300)
+    check('host karaoke: a link YouTube does not play here is refused', st().get('blocked') == 1, str(st()))
+    k.select_option(row + 'select', 'extra000001'); k.wait_for_timeout(300)
+    check('host karaoke: a leftover video of the playlist can be given to a song', state('S.kar.rows[2].id') == 'extra000001', str(st()))
+    k.evaluate("document.getElementById('karOkList').open = true"); k.click('#karRows [data-i="5"] [data-a=del]'); k.wait_for_timeout(200)
+    k.click('#karRows [data-i="6"] [data-a=edit]'); k.fill('#karRows [data-i="6"] input', 'https://youtu.be/badvideo001'); k.click('#karRows [data-i="6"] .kre button'); k.wait_for_timeout(300)
+    k.click('#karDone'); r = state('S.playlist.tracks.length')
+    check('host karaoke: back in the setup, every song is still on the cards', r == 60 and k.is_visible('#step2') and '59' in k.inner_text('#karCardSum'), f"{r} {k.inner_text('#karCardSum')}")
+    shot(k, 'host-karaoke-card-desktop'); page_checks(k, 'host karaoke card in the setup (desktop)')
     k.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = 4; s.cfg.maxPlayers = 2; s.cfg.clip = 60; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); k.reload(); ready(k)
     k.click('#create'); settle(k, "document.body.classList.contains('ingame')")
-    check('host karaoke: nothing is asked of YouTube before START', not asked and k.is_visible('#karStart'), str(asked))
-    shot(k, 'host-karaoke-start-desktop'); page_checks(k, 'host karaoke, before START (desktop)')
-    ph = watch(kc.new_page()); ph.goto(base + f"/play.html?r={state('S.code')}&net=local"); ph.fill('#nameIn', 'Ana'); ph.click('#nameForm button'); settle(ph, "!!document.querySelector('.cell')")
-    k.bring_to_front(); k.click('#karStart'); settle(k, "!!window.__yt && __yt.state === 1"); time.sleep(0.2)
-    r = state("[S.played.length, S.playlist.tracks[S.played[0]].title, S.playlist.tracks[S.played[0]].video]")
-    check('host karaoke: START plays a song and marks it, its name under the video', r[0] == 1 and k.inner_text('#karNow') == r[1] and k.evaluate('__yt.id') == r[2], str(r))
-    box = k.evaluate("['karFrame', 'karBar'].map(i => document.getElementById(i).getBoundingClientRect()).map(b => [Math.round(b.width), Math.round(b.bottom)])")
-    check('host karaoke: the video is big and its buttons fit on the screen', box[0][0] >= 800 and box[1][1] <= 850, str(box))
-    shot(k, 'host-karaoke-game-desktop'); page_checks(k, 'host karaoke game (desktop)')
-    w, h = DEVICES['phone-small']; k.set_viewport_size({'width': w, 'height': h}); time.sleep(0.3); shot(k, 'host-karaoke-game-phone'); page_checks(k, 'host karaoke game (phone-small)'); k.set_viewport_size({'width': 1366, 'height': 850})
-    k.evaluate('__yt.t = 20'); time.sleep(0.7); left = k.inner_text('#karTimer .tl')
-    k.evaluate('__yt.t = 60'); settle(k, "JSON.parse(localStorage.getItem('meca-host')).played.length === 2")
-    check('host karaoke: the time limit follows the video and goes on to the next song', left == '40' and state('S.played.length') == 2, f"left {left}, played {state('S.played.length')}")
+    check('host karaoke: no button before a song', not k.evaluate(KAR_JS)['btn'])
+    ph = watch(kc.new_page()); ph.goto(base + f"/play.html?r={state('S.code')}&net=local"); ph.fill('#nameIn', 'Ana'); ph.click('#nameForm button'); settle(ph, "!!document.querySelector('.cell')"); k.bring_to_front()
+    mark = lambda i: (k.is_visible('#unlock') and k.click('#unlock'), k.click(f'#todo [data-s="{i}"]'), k.wait_for_timeout(200))
+    mark(5); check('host karaoke: no button for a song without a video', not k.evaluate(KAR_JS)['btn'] and k.is_visible('#lyricsBtn'))
+    mark(3); r = k.evaluate(KAR_JS)
+    check('host karaoke: the button is next to the lyrics one, and nothing was asked of YouTube yet', r['btn'] and k.evaluate("document.getElementById('lyricsBtn').nextElementSibling.id") == 'karaokeBtn' and not asked, f'{r} {asked}')
+    shot(k, 'host-karaoke-button-desktop'); page_checks(k, 'host karaoke button (desktop)')
+    k.click('#karaokeBtn'); settle(k, "!!window.__yt && __yt.state === 1"); r = k.evaluate(KAR_JS)
+    check('host karaoke: it plays the video of that song, big; without the extension it asks to pause the music by hand', r['on'] and r['yt'] == [vid(3), 1] and r['song'] == songs[3]['title'] and r['w'] >= 1000 and r['fits'] and r['note'] and r['focus'] == 'karClose', str(r))
+    for dev in ('phone-small', 'desktop'):
+        w, h = DEVICES[dev]; k.set_viewport_size({'width': w, 'height': h}); k.wait_for_timeout(300); shot(k, f'host-karaoke-video-{dev}'); page_checks(k, f'host karaoke video ({dev})')
+    k.set_viewport_size({'width': 1366, 'height': 850}); a = k.evaluate(KAR_JS)['left']; k.wait_for_timeout(2300); b = k.evaluate(KAR_JS)['left']
+    check('host karaoke: the song timer waits while they sing', a == b and a is not None, f'{a} → {b}')
     # a wrong call: the verdict covers the screen, so the video holds until it goes away
     ph.bring_to_front(); ph.evaluate("document.querySelectorAll('.cell')[0].click()"); ph.evaluate("document.getElementById('callBtn').click()"); k.bring_to_front(); settle(k, "document.getElementById('stage').classList.contains('on')")
-    held = k.evaluate('__yt.state'); k.click('#stage'); time.sleep(0.2)
-    check('host karaoke: a call holds the video, closing the verdict plays it again', held == 2 and k.evaluate('__yt.state') == 1, f"{held} → {k.evaluate('__yt.state')}")
-    # the video that fails, picked by hand from the log
-    k.click('#unlock'); bad = state("S.playlist.tracks.findIndex(t => t.video === 'badvideo001')"); n = state('S.played.length')
-    k.evaluate(f"document.querySelector('#todo [data-s=\"{bad}\"]').click()"); settle(k, f"JSON.parse(localStorage.getItem('meca-host')).played.length === {n + 2}"); r = state('S.played')
-    check('host karaoke: a video that fails is skipped, its song counts as played', bad in r and len(r) == n + 2 and k.evaluate('__yt.state') == 1, f'{bad} in {r}')
-    # YouTube not working at all: it stops after three videos and burns no songs
-    k.evaluate("__yt.loadVideoById = function (id) { setTimeout(() => this.o.events.onError({ data: 5 }), 20); }"); k.click('#karNext'); time.sleep(0.5)
-    check('host karaoke: with YouTube down it stops, no song counts, START is back', state('S.played.length') == n + 2 and k.is_visible('#karStart'), str(state('S.played.length')))
-    k.reload(); ready(k); check('host karaoke: a reload keeps the game', k.is_visible('#karStart') and state('S.played.length') == n + 2)
-    k.click('#endBtn'); k.click('#mYes'); time.sleep(0.8)
-    check('host karaoke: after the game the setup keeps the karaoke list', k.is_visible('#create') and state('S.playlist.tracks.length') == 59 and not k.is_visible('#karCard'))
+    held = k.evaluate('__yt.state'); k.click('#stage'); k.wait_for_timeout(200)
+    check('host karaoke: a call holds the video, closing the verdict plays it again', held == 2 and k.evaluate('__yt.state') == 1, f"{held} → {k.evaluate('__yt && __yt.state')}")
+    k.click('#karClose'); r = k.evaluate(KAR_JS)
+    check('host karaoke: closing takes the video away and leaves the marks alone', not r['on'] and r['yt'] is None and r['played'] == [5, 3] and r['focus'] == 'karaokeBtn', str(r))
+    k.click('#karaokeBtn'); settle(k, "!!window.__yt && __yt.state === 1"); k.evaluate('__yt.say(0)'); r = k.evaluate(KAR_JS)
+    check('host karaoke: the panel closes when the video ends', not r['on'] and r['played'] == [5, 3], str(r))
+    mark(6); k.click('#karaokeBtn'); k.wait_for_timeout(400); r = k.evaluate(KAR_JS)
+    check('host karaoke: a video that fails says so, with its link to YouTube', r['on'] and r['msg'] and k.get_attribute('#karFrame a', 'href').endswith('badvideo001'), str(r))
+    k.keyboard.press('Escape'); check('host karaoke: Escape closes it', not k.evaluate(KAR_JS)['on'])
+    # with the extension: the music is paused from here, and closing doesn't start it again nor change song
+    k.evaluate("""(() => { window.__ctl = []; addEventListener('message', e => { const m = e.data; if (!m || !m.__mbPage || !m.id) return; if (m.type === 'control') __ctl.push(m.action);
+      postMessage({ __mbExt: true, id: m.id, type: 'state', ok: true, player: true, playing: !__ctl.length }, '*'); }); })()""")
+    say = "(m => postMessage({ __mbExt: true, ts: Date.now(), ...m }, '*'))"
+    k.evaluate(say + "({ type: 'ready', version: 'test', open: true })"); k.evaluate(say + "({ type: 'state', player: true, playing: true })")
+    k.evaluate(say + f"({{ type: 'track', title: '{songs[8]['title']}', artist: 'Band 8', pos: 5, dur: 200 }})"); k.wait_for_timeout(400)
+    k.click('#karaokeBtn'); settle(k, "!!window.__yt && __yt.state === 1"); r = k.evaluate(KAR_JS); ctl = k.evaluate('__ctl')
+    check('host karaoke: with the extension, the song it hears is the one shown and the music is paused', r['yt'] == [vid(8), 1] and ctl == ['pause'] and not r['note'], f'{r} {ctl}')
+    k.click('#karClose'); k.wait_for_timeout(1000); ctl = k.evaluate('__ctl')
+    check('host karaoke: closing leaves the music paused, the host goes on by hand', ctl == ['pause'], str(ctl))
+    k.click('#endBtn'); k.click('#mYes'); k.wait_for_timeout(800)
+    check('host karaoke: after the game the videos stay for the next one', k.is_visible('#create') and '59' in k.evaluate("document.getElementById('karCardSum').textContent"))
+    k.evaluate("document.getElementById('plChange').click()"); check('host karaoke: another playlist starts with no videos', not state('S.kar'))
     kc.close()
 
 def shot(page, name, full=False):

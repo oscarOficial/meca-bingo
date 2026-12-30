@@ -18,7 +18,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
   - `public/cards.html` – paper cards of a playlist, to print or save as PDF from the browser (no game is created)
   - `src/playlist.js` – reads a public playlist (no login) and returns its songs
   - `src/lyrics.js` – the lyrics of the song playing, from [LRCLIB](https://lrclib.net), for the host's lyrics panel
-  - `public/js/karaoke-*.js` – karaoke: matching songs with videos, its setup screen, and the YouTube player
+  - `public/js/karaoke-*.js` – karaoke: matching songs with videos, preparing them in the setup, and the video panel of the game
 
 ## What the host can customise
 
@@ -31,7 +31,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 | Song length | Whole song, 30 / 45 / 60 / 90 s (timer reminds the host) |
 | Players | Up to 30 |
 | Lyrics | A button on the game screen opens the lyrics of the song playing, big enough for a TV (it gives the song away, so it stays closed until the host opens it). In time with the music, line by line, with the extension and a web player; otherwise the whole lyrics |
-| Karaoke | The game plays karaoke videos from a public or unlisted YouTube playlist (first 100 videos) on the host's screen and marks each song by itself, no extension needed. The host copies the songs of any playlist and turns them into that YouTube playlist with TuneMyMusic |
+| Karaoke | Optional. A button next to the lyrics stops the music and shows the karaoke video of the song playing, from YouTube. The host copies the songs, turns them into a YouTube playlist (public or unlisted, first 100 videos) with TuneMyMusic and pastes its link; the game matches songs and videos |
 | Photos & messages | Any number of photos (kept only in the host's browser) and three lists of messages |
 | Language | English, Spanish, French, German, Italian, Dutch (also for Flemish), Polish, Slovak. App texts in `js/i18n.js`, landing texts in `site/landing.i18n.json` |
 | Look ("Pick your mood") | Four skins: Dance floor (default), Street party, Flamenco fair, Board game. The host's skin is sent to every player. One folder per skin in `site/skins/` (how to add, change, hide or remove one: `site/skins/README.md`); `python3 tools/site/build_skins.py` builds them, `python3 tools/site/screenshots.py` remakes their screenshots (one set per language; `--lang xx` for some) |

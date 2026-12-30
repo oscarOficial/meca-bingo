@@ -1,21 +1,6 @@
-// Karaoke: song names out of video names, and which video goes with each song. Run by tests/patterns.test.js
+// Karaoke: which video goes with each song. Run by tests/patterns.test.js
 require('../public/js/game.js'); require('../public/js/karaoke-match.js'); const K = globalThis.KMATCH;
 module.exports = ok => {
-  const names = [
-    ['La Oreja De Van Gogh - Rosas (Karaoke instrumental)', 'Rosas', 'La Oreja De Van Gogh'],
-    ['Pereza - Princesas LETRA (INSTRUMENTAL KARAOKE) ISRC: ES54I0324549', 'Princesas', 'Pereza'],
-    ['Melody - Esa diva (Karaoke) | Letra instrumental', 'Esa diva', 'Melody'],
-    ['Dani Fernandez - Me has invitado a bailar Karaoke', 'Me has invitado a bailar', 'Dani Fernandez'],
-    ['Saturno - Pablo Alboran -  LETRA ( INSTRUMENTAL KARAOKE )', 'Pablo Alboran', 'Saturno'],
-    ['KARAOKE La Bachata Manuel Turizo', 'La Bachata Manuel Turizo', ''],
-    ['A Puro Dolor - Karaoke mujer', 'A Puro Dolor', ''],
-    ['Sobreviviré (Karaoke Version) (In The Style Of Monica Naranjo)', 'Sobreviviré', 'Monica Naranjo'],
-    ['I Will Survive in the Style of "Gloria Gaynor" karaoke video with lyrics (no lead vocal)', 'I Will Survive', 'Gloria Gaynor'],
-    ['ABBA - Dancing Queen (Karaoke Version)', 'Dancing Queen', 'ABBA'],
-    ['Karaoke', 'Karaoke', '']
-  ];
-  for (const [n, title, artist] of names) { const r = K.cleanName(n, 'KaraokeMedia'); ok(r.title === title && r.artist === artist, `karaoke name: ${n} → ${r.title} / ${r.artist}`); }
-
   for (const s of ['https://www.youtube.com/watch?v=nPvWvXFaCfM&list=PL1', 'youtu.be/nPvWvXFaCfM?si=x', 'https://m.youtube.com/watch?v=nPvWvXFaCfM', 'https://www.youtube.com/embed/nPvWvXFaCfM', 'nPvWvXFaCfM'])
     ok(K.videoId(s) === 'nPvWvXFaCfM', 'video id: ' + s);
   for (const s of ['', 'https://example.com/watch?v=nPvWvXFaCfM', 'https://www.youtube.com/playlist?list=PL1', 'hello']) ok(K.videoId(s) === null, 'not a video: ' + s);

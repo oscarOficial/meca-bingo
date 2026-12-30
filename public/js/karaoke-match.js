@@ -1,10 +1,7 @@
-// Karaoke: names of YouTube videos → songs, and which video goes with each song of a playlist.
+// Karaoke: which YouTube video goes with each song of a playlist, by their names.
 // No DOM, tested by tests/karaoke.test.js. Needs game.js (shortName).
 (function (G) {
   const KARAOKE = /karaoke|kareoke|караоке|instrumental|instumental|\bletras?\b|lyrics?|paroles|songtext|\btesto\b|sing[\s-]?along|backing track|playback|podkład/i;
-  // words around "karaoke" at the end of a video's name ("LETRA (INSTRUMENTAL KARAOKE) HD")
-  const EXTRA = new Set(('karaoke kareoke karaokes instrumental instumental letra letras lyric lyrics paroles version versión versione versie wersja verze track songs song video vídeo videos hd hq 4k '
-    + 'official oficial original key tono with con avec mit con on screen en pantalla full studio no lead vocal vocals sing along singalong backing and y e').split(' '));
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
   // a link (or a bare id) → the video's id, or null
@@ -15,25 +12,6 @@
       const id = h === 'youtu.be' ? u.pathname.slice(1, 12) : h === 'youtube.com' || h === 'youtube-nocookie.com' ? u.searchParams.get('v') || (u.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})/) || [])[1] : null;
       return /^[\w-]{11}$/.test(id || '') ? id : null;
     } catch (e) { return null; }
-  }
-  // drop the ending made only of EXTRA words, if it says it is a karaoke
-  function dropTail(s) {
-    const w = s.split(/\s+/); let k = w.length;
-    while (k > 0 && (EXTRA.has(w[k - 1].toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')) || !/[\p{L}\p{N}]/u.test(w[k - 1]))) k--;
-    return KARAOKE.test(w.slice(k).join(' ')) ? w.slice(0, k).join(' ') : s;
-  }
-  // "La Oreja de Van Gogh - Rosas LETRA (INSTRUMENTAL KARAOKE)" → { artist: 'La Oreja de Van Gogh', title: 'Rosas' }.
-  // Most channels write "Artist - Song"; the others the host swaps by hand
-  function cleanName(name, channel) {
-    const raw = String(name || '').trim(), style = raw.match(/in the style of\s+["“']?([^"”'()\[\]|]+)/i);
-    let s = raw.replace(/\s*in the style of\s+["“']?[^"”'()\[\]|]+["”']?/i, ' ').replace(/\bISRC\b.*$/i, '').replace(/\s*[\(\[][^\)\]]*[\)\]]?/g, ' ');
-    s = s.split('|').map(x => x.trim()).find(x => x && dropTail(x)) || s;
-    s = s.replace(/^\s*karaoke\b[\s:–—-]*/i, '').replace(/\s+/g, ' ').trim();
-    const parts = s.split(/\s[-–—]\s/).map((x, i) => i && /^karaoke\b/i.test(x) ? '' : dropTail(x)).map(x => x.replace(/^[\s,–—-]+|[\s,–—-]+$/g, '')).filter(Boolean);
-    if (!parts.length) return { title: raw, artist: '' };
-    if (style) return { title: parts.join(' - '), artist: style[1].trim() };
-    if (parts.length > 1) return { artist: parts[0], title: parts.slice(1).join(' - ') };
-    return { title: parts[0], artist: / - Topic$/.test(channel || '') && !KARAOKE.test(channel) ? channel.replace(/ - Topic$/, '') : '' };
   }
   // a video that says it is a karaoke and has the words on screen ("… - Topic" channels only have the sound)
   const looksKaraoke = v => KARAOKE.test(v.name || '') && !/ - Topic$/.test(v.channel || '');
@@ -66,5 +44,5 @@
   // the lines to paste in the converter
   const lines = songs => songs.map(s => (s.artist ? s.artist + ' - ' : '') + base(s) + ' karaoke').join('\n');
 
-  G.KMATCH = { videoId, cleanName, looksKaraoke, match, lines };
+  G.KMATCH = { videoId, looksKaraoke, match, lines };
 })(typeof window !== 'undefined' ? window : globalThis);
