@@ -127,6 +127,7 @@ try { localStorage.setItem('meca-lang', JSON.stringify('fr')); } catch (e) {}
 // a game this browser has started, or left half set up (a playlist chosen): the button goes on with it. pageshow: also when coming back with the browser's Back
 addEventListener('pageshow', () => {
   const b = document.getElementById('hostBtn'); let g = null; try { g = JSON.parse(localStorage.getItem('meca-host')); } catch (e) {}
+  b.classList.toggle('back', !!g && g.phase === 'game');   // on phones the button only shows then
   b.textContent = g && g.phase === 'game' ? b.dataset.back : g && g.phase === 'setup' && g.playlist ? b.dataset.edit : b.dataset.create;
 });
 document.getElementById('joinForm').onsubmit = e => { e.preventDefault(); const c = document.getElementById('code').value.trim().toUpperCase(); if (c.length === 5) location.href = '/play.html?r=' + c; };
