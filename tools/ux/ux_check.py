@@ -365,6 +365,34 @@ window.onYouTubeIframeAPIReady();"""
 KAR_JS = """(() => { const p = document.getElementById('karaoke'), vis = e => !!e.getClientRects().length, f = document.getElementById('karFrame').getBoundingClientRect(), S = JSON.parse(localStorage.getItem('meca-host'));
   return { on: p.classList.contains('on'), btn: vis(document.getElementById('karaokeBtn')), song: document.getElementById('karNow').textContent, note: document.getElementById('karNote').textContent, yt: window.__yt ? [__yt.id, __yt.state] : null,
     w: Math.round(f.width), fits: f.top >= 0 && f.bottom <= innerHeight + 1, focus: document.activeElement.id, played: S.played, msg: document.getElementById('karFrame').innerText.trim(), left: (e => e ? +e.textContent : null)(document.querySelector('#timer .tl')) }; })()"""
+def phone_setup_checks(browser, base):
+    """On a phone, manual mode creates the game (with a note) and automatic mode only saves it. A tablet creates both."""
+    songs = [{'title': f'Party Song {i}', 'artist': f'Band {i}'} for i in range(60)]
+    for dev, mode in (('phone-portrait', 'manual'), ('phone-portrait', 'auto'), ('phone-small', 'auto'), ('tablet', 'auto')):
+        saved = json.dumps({'phase': 'setup', 'setupStep': 4, 'cfg': {'mode': mode}, 'playlist': {'title': 'All Out 2000s', 'provider': 'spotify', 'tracks': songs, 'url': 'https://open.spotify.com/playlist/x'}})
+        w, h = DEVICES[dev]; c = skinned(off_season(browser.new_context(viewport={'width': w, 'height': h}, screen={'width': w, 'height': h}, has_touch=True, is_mobile=True)))
+        c.add_init_script(f"if (!localStorage.getItem('meca-host')) localStorage.setItem('meca-host', {json.dumps(saved)})")
+        k = watch(c.new_page()); k.goto(base + '/host.html?net=local'); ready(k); phone = dev != 'tablet'; only = phone and mode == 'auto'; name = f'{dev}, {mode}'
+        r = [k.is_visible(x) for x in ('#create', '#phoneSave', '#phoneCard')]
+        check(f'host setup on a touch device ({name}): ' + ('saves the game instead of creating it' if only else 'creates the game'), r == [not only, only, phone], str(r))
+        shot(k, f'host-touch-step-4-{dev}-{mode}'); page_checks(k, f'host setup on a touch device, step 4 ({name})')
+        if only:
+            with k.expect_download() as d: k.click('#phoneSave')
+            check(f'host setup on a touch device ({name}): the button downloads the game', d.value.suggested_filename.startswith('meca-bingo-'), d.value.suggested_filename)
+        k.click('#stepper [data-go="1"]'); time.sleep(0.2)
+        r = k.evaluate("['plTitle', 'plChange'].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top)]; })")
+        if phone: check(f'host step 1 ({name}): Change playlist, on its own line, starts at the left', r[1][1] > r[0][1] and abs(r[1][0] - r[0][0]) <= 1, str(r))
+        shot(k, f'host-touch-step-1-{dev}-{mode}')
+        if only:   # choosing manual gives the Start button back
+            k.click('#modePick [data-mode=manual]')
+            for _ in range(3): k.click('#stepNext'); time.sleep(0.15)
+            check(f'host setup on a touch device ({name}): after choosing manual, the game can be created', k.is_visible('#create') and not k.is_visible('#phoneSave'))
+        if mode == 'manual':
+            for _ in range(3): k.click('#stepNext'); time.sleep(0.15)
+            k.click('#create'); settle(k, "document.body.classList.contains('ingame')"); page_checks(k, f'host game on a touch device ({name})')
+        c.close()
+
+
 def karaoke_checks(browser, base):
     songs = [{'title': f'Party Song {chr(65 + i // 26)}{chr(65 + i % 26)}', 'artist': f'Band {i}'} for i in range(60)]
     vid = lambda i: f'video{i:06d}'
@@ -732,6 +760,7 @@ def run():
                 pg.close()
                 lyrics_checks(browser, base)
                 paper_checks(browser, base)
+                phone_setup_checks(browser, base)
                 karaoke_checks(browser, base)
             host.click('#create'); time.sleep(0.6)
             if on('host'):

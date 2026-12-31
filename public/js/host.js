@@ -148,7 +148,7 @@
     set('tPrizesTitle', t.prizesTitle); set('tPrizesHint', t.prizesHint); seti('tMore', 'settings', t.moreOptions);
     set('tabGal', t.patGallery); seti('tabDraw', 'pencil', t.patDraw); set('dClear', t.clear); set('dInvert', t.invert); set('dAll', t.all); seti('shRemove', 'trash', t.remove); set('shDone', t.done); set('shTitle', t.prizeNameLbl);
     set('tClip', t.clip); set('tGap', t.gapLbl); set('tMax', t.maxPlayers); set('tMoment', t.momentLbl); seti('tPhotos', 'camera', t.photosMsgs); set('tPhotosWhy', t.photosWhy); set('tPhotosHint', t.photosHint); set('tAddPhotos', t.addPhotos); set('clearPhotos', t.removeAll);
-    set('tMsgWait', t.msgWait); set('tMsgWin', t.msgWin); set('tMsgLose', t.msgLose); set('tOnePerLine', t.onePerLine); set('create', t.create);
+    set('tMsgWait', t.msgWait); set('tMsgWin', t.msgWin); set('tMsgLose', t.msgLose); set('tOnePerLine', t.onePerLine); set('create', t.create); set('phoneSave', t.bkSave);
     set('paperLink', t.paperLink); KARAOKE_SETUP.texts(); KARAOKE.texts();
     set('stepBack', '← ' + t.back); set('stepNext', t.next + ' →');
     document.querySelectorAll('#stepper [data-go]').forEach(b => { const s = t.stepNames[b.dataset.go - 1]; b.querySelector('.sl').textContent = s; b.setAttribute('aria-label', s); });
@@ -219,6 +219,8 @@
   // and moving never lands past a step whose check fails (e.g. a saved step after the playlist changed)
   const STEPS = 4;
   let songsOk = false;
+  // automatic mode needs the extension, so a computer: there a phone only prepares the game and saves it to a file. Manual mode runs on a phone too
+  const onPhone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
   const stepOk = k => k === 1 ? !!chosen() && songsOk : k === 3 ? S.cfg.prizes.length > 0 : true;
   const lastStep = () => { let k = 1; while (k < STEPS && stepOk(k)) k++; return k; };
   function goStep(k) { S.setupStep = Math.max(1, Math.min(+k || 1, lastStep())); save(); drawSteps(); scrollTo(0, 0); }
@@ -231,7 +233,10 @@
       const k = +b.dataset.go; b.disabled = k > cur; b.classList.toggle('done', k < cur);
       if (k === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
     });
-    $('stepBack').classList.toggle('hidden', cur === 1); $('stepNext').classList.toggle('hidden', cur === STEPS); $('create').classList.toggle('hidden', cur !== STEPS);
+    $('stepBack').classList.toggle('hidden', cur === 1); $('stepNext').classList.toggle('hidden', cur === STEPS);
+    const saveOnly = onPhone && mode() === 'auto';
+    $('create').classList.toggle('hidden', saveOnly || cur !== STEPS); $('phoneSave').classList.toggle('hidden', !saveOnly || cur !== STEPS);
+    $('phoneCard').classList.toggle('hidden', !onPhone); $('tPhoneTitle').innerHTML = icon(saveOnly ? 'laptop' : 'smartphone') + ' ' + esc(saveOnly ? t.phoneAutoTitle : t.phoneTitle); $('tPhoneText').textContent = saveOnly ? t.phoneAutoText(t.bkLoad, t.modeManual) : t.phoneText;
     $('stepNext').disabled = !stepOk(cur);
   }
   // automatic (extension marks the songs, host can play) or manual (host marks; can play if they know every song)
@@ -688,6 +693,7 @@
     };
     if (S.playlist || photos.length) ask(t.bkAskTitle, t.bkAsk, load); else load();
   };
+  $('phoneSave').onclick = () => $('bkSave').click();
   $('stepBack').onclick = () => goStep(S.setupStep - 1); $('stepNext').onclick = () => goStep(S.setupStep + 1);
   $('stepper').onclick = e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) goStep(+b.dataset.go); };
   const openLog = () => { $('lock').classList.add('hidden'); $('logBody').classList.remove('hidden'); };

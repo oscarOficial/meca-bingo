@@ -123,6 +123,7 @@
 .modes ul{list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13.5px;margin-top:4px}
 .modes .pill{font-size:12px}
 @media (max-width:620px){.modes{grid-template-columns:1fr}}
+.plhead{flex:1 1 auto}   /* pushes the button to the right; when the button wraps it starts at the left, like the rest */
 .extwarn{margin-top:10px;background:color-mix(in srgb,var(--highlight) 11%,transparent);border-radius:10px;padding:10px 12px;color:var(--text-highlight);font-size:14px}
 .extwarn a{color:var(--text-accent);font-weight:700}
 .extwarn .ffallow{display:block;margin-top:6px}
@@ -303,7 +304,7 @@
     <div id="step2" class="hidden">
       <div data-step="1">
         <div class="card plbar">
-          <div class="row"><b id="plTitle"></b><span class="pill" id="plCount"></span><a class="pill hidden" id="plOpen" target="_blank" rel="noopener" style="color:var(--text-accent);text-decoration:none"></a><button class="btn" id="plChange" style="margin-left:auto"></button></div>
+          <div class="row"><div class="row plhead"><b id="plTitle"></b><span class="pill" id="plCount"></span><a class="pill hidden" id="plOpen" target="_blank" rel="noopener" style="color:var(--text-accent);text-decoration:none"></a></div><button class="btn" id="plChange"></button></div>
           <div class="players"><label class="lbl" id="tMax" for="maxPlayers"></label><input type="number" id="maxPlayers" min="1" max="30" inputmode="numeric"></div>
           <p id="plCheck" class="mut" style="margin-top:8px"></p>
           <details style="margin-top:6px"><summary class="mut" id="tSongList" style="cursor:pointer"></summary><div class="tracks" id="plTracks"></div></details>
@@ -363,6 +364,7 @@
       </div>
 
       <div data-step="4">
+        <div class="card hidden" id="phoneCard"><b id="tPhoneTitle"></b><p class="mut" id="tPhoneText" style="margin-top:6px"></p></div>
         <div class="card">
           <label class="lbl" data-prefs-t="mood"></label>
           <p class="mut" data-prefs-t="moodLead" style="margin-bottom:12px"></p>
@@ -382,7 +384,7 @@
           </div>
         </details>
       </div>
-      <div class="createbar"><button class="btn" id="stepBack" type="button"></button><button class="btn big" id="stepNext" type="button"></button><button class="btn big" id="create" disabled></button></div>
+      <div class="createbar"><button class="btn" id="stepBack" type="button"></button><button class="btn big" id="stepNext" type="button"></button><button class="btn big" id="create" disabled></button><button class="btn big hidden" id="phoneSave" type="button"></button></div>
     </div>
   </section>
 
