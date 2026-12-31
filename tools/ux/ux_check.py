@@ -444,7 +444,13 @@ def karaoke_checks(browser, base):
     k.click('#create'); settle(k, "document.body.classList.contains('ingame')")
     check('host karaoke: no button before a song', not k.evaluate(KAR_JS)['btn'])
     ph = watch(kc.new_page()); ph.goto(base + f"/play.html?r={state('S.code')}&net=local"); ph.fill('#nameIn', 'Ana'); ph.click('#nameForm button'); settle(ph, "!!document.querySelector('.cell')"); k.bring_to_front()
-    mark = lambda i: (k.is_visible('#unlock') and k.click('#unlock'), k.click(f'#todo [data-s="{i}"]'), k.wait_for_timeout(200))
+    def mark(i):   # the list hides itself 4 s after a song is marked, maybe right before the next click: open it again
+        for left in (2, 1, 0):
+            if k.is_visible('#unlock'): k.click('#unlock')
+            try: k.click(f'#todo [data-s="{i}"]', timeout=1500 if left else 8000); break
+            except PWTimeout:
+                if not left: raise
+        k.wait_for_timeout(200)
     mark(5); check('host karaoke: no button for a song without a video', not k.evaluate(KAR_JS)['btn'] and k.is_visible('#lyricsBtn'))
     mark(3); r = k.evaluate(KAR_JS)
     check('host karaoke: the button is next to the lyrics one, and nothing was asked of YouTube yet', r['btn'] and k.evaluate("document.getElementById('lyricsBtn').nextElementSibling.id") == 'karaokeBtn' and not asked, f'{r} {asked}')
