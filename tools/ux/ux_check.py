@@ -959,11 +959,12 @@ def run():
                 land.close()
             if lang == 'es':
                 # the main button goes on with the game this browser has, prepared or started
-                pg = off_season(browser.new_page(viewport={'width': DEVICES['phone-small'][0], 'height': DEVICES['phone-small'][1]})); pg.goto(base + '/es/'); got = [pg.inner_text('#hostBtn')]
+                pg = off_season(browser.new_page(viewport={'width': DEVICES['phone-small'][0], 'height': DEVICES['phone-small'][1]})); pg.goto(base + '/es/'); got = [pg.inner_text('#hostBtn')]; seen = [pg.is_visible('#hostBtn')]
                 for g in ('{"phase":"setup","playlist":{}}', '{"phase":"game","playlist":{}}', '{"phase":"setup","playlist":null}'):
-                    pg.evaluate(f"localStorage.setItem('meca-host', '{g}')"); pg.reload(); got.append(pg.inner_text('#hostBtn'))
-                    if '"game"' in g: page_checks(pg, 'landing /es/ with a game started (phone-small)')
-                check('landing /es/: the main button says create, edit or back to the game, as this browser has', got == ['Crear partida', 'Editar partida', 'Volver a la partida', 'Crear partida'], str(got)); pg.close()
+                    pg.evaluate(f"localStorage.setItem('meca-host', '{g}')"); pg.reload(); got.append(pg.inner_text('#hostBtn')); seen.append(pg.is_visible('#hostBtn'))
+                    if '"game"' in g: shot(pg, 'landing-es-phone-small-game'); page_checks(pg, 'landing /es/ with a game started (phone-small)')
+                check('landing /es/: the main button says create, edit or back to the game, as this browser has', got == ['Crear partida', 'Editar partida', 'Volver a la partida', 'Crear partida'], str(got))
+                check('landing /es/: on a phone the main button only shows to go back to a started game', seen == [False, False, True, False], str(seen)); pg.close()
                 # footer Rate: shown where the browser has a store page, hidden on phones and Safari; Share copies without the Web Share API
                 for name, ua, want in (('iPhone Safari', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', False),
                                       ('Mac Safari', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', False), ('desktop Chrome', None, True)):
