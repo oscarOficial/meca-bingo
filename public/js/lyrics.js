@@ -97,5 +97,5 @@
   // only the topmost layer: not under a dialog, the photo moment or the call verdict
   const covered = () => document.querySelector('dialog[open]') || $('moment').classList.contains('on') || $('stage').classList.contains('on');
   addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !covered()) close(); });
-  window.LYRICS = { song: setSong, pos: setPos, close };
+  window.LYRICS = { song: setSong, pos: setPos, open, close, isOpen, has: () => !!song };
 })();
