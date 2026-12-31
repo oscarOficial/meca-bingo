@@ -12,7 +12,7 @@
   // my card and my marks for this game (a card saved from the removed 3×9 format is dropped)
   const loadP = () => { const p = store.get(K()); return p && (!p.card || p.card.fmt === 'us') ? p : { card: null, marks: [] }; };
   let P = loadP();
-  let state = { prize: null, winners: {}, over: false }, net = null, connected = false, busy = false, blocked = false;
+  let state = { prize: null, winners: {}, over: false }, net = null, connected = false, busy = false;
 
   const show = id => { ['enter', 'name', 'play', 'msg'].forEach(s => $(s).classList.toggle('hidden', s !== id)); drawTitle(); };
   // the game's name from the host (peek or welcome): above the card and in the tab title, not on the code screen
@@ -21,21 +21,41 @@
     const n = $('enter').classList.contains('hidden') ? gameName : '';
     $('gameTitle').textContent = n; $('gameTitle').classList.toggle('hidden', !n); document.title = (n ? n + ' · ' : '') + 'Meca Bingo · Player';
   }
-  function setStatus(s) { const e = $('status'); e.textContent = s === 'open' ? '● ' + t.online : s === 'lost' ? '● ' + t.reconnecting : '● ' + t.connecting; e.className = 'status pill ' + (s === 'open' ? 'ok' : 'warn'); }
+  function setStatus(s) {
+    const e = $('status'), relayed = s === 'open' && net && net.relayed;
+    e.innerHTML = (relayed ? icon('globe') : '●') + ' ' + esc(s === 'open' ? t.online : stuck && stuck !== 'relay' && !retrying ? t.noConnection : s === 'lost' ? t.reconnecting : t.connecting);
+    e.className = 'status pill ' + (s === 'open' ? 'ok' : 'warn'); e.title = relayed ? t.viaInternet : '';
+  }
   function texts() {
     t = I18N.get(lang); document.documentElement.lang = lang;
     $('tCode').textContent = t.code; $('tJoin').textContent = t.join; $('tName').textContent = t.yourName; $('nameIn').placeholder = t.namePh; $('tGo').textContent = t.letsGo; $('hint').textContent = t.tapToMark;
     $('helpBtn').title = t.playerHelpTitle; $('helpBtn').setAttribute('aria-label', t.playerHelpTitle); $('resBack').textContent = t.backToCard;
     drawBlocked();
   }
-  // the browser or network blocks the connection: what to try, until it opens
+  // this phone can't reach the host. stuck: 'wifi' (first ask them to join the host's Wi-Fi), 'relay' (they asked for help:
+  // getting in through our server), 'failed' (not that way either) or null. again: the Wi-Fi didn't solve it
+  let stuck = null, retrying = false, again = false;
   function drawBlocked() {
-    const b = $('blocked'), was = b.classList.contains('hidden'), hide = !blocked;
-    $('blockedTitle').textContent = t.blockedTitle;
-    $('blockedTips').innerHTML = t.blockedTips.map(x => `<li>${esc(x)}</li>`).join('');
-    b.classList.toggle('hidden', hide);
-    if (was !== hide && P.card && !$('play').classList.contains('hidden')) { sizeBoard(); fitText(); }
+    const b = $('blocked'), over = !!P.card && !$('play').classList.contains('hidden'), was = b.className, step = stuck || 'wifi';
+    const set = (id, s) => { $(id).textContent = s || ''; $(id).classList.toggle('hidden', !s); };
+    b.dataset.step = step;
+    set('blockedTitle', { wifi: t.blockedTitle, relay: t.relayTitle, failed: t.failedTitle }[step]);
+    set('blockedText', { wifi: t.blockedText, relay: t.relayWait, failed: t.failedText }[step]);
+    $('blockedTips').innerHTML = step === 'wifi' ? t.blockedSteps(t.onWifi).map(x => `<li>${esc(x)}</li>`).join('') : step === 'failed' ? t.failedTips.map(([x, y]) => `<li><b>${esc(x)}</b>${esc(y)}</li>`).join('') : '';
+    set('blockedAgain', step === 'wifi' && again && !retrying && t.blockedAgain);
+    set('blockedRetry', { wifi: retrying ? t.retrying : t.onWifi, failed: t.tryAgain }[step]); $('blockedRetry').disabled = retrying;
+    set('blockedHelp', { wifi: t.needHelp, relay: t.preferWifi }[step]);
+    set('blockedNote', step === 'wifi' && t.relayNote);
+    b.className = 'blocked' + (over ? ' over' : '') + (stuck ? '' : ' hidden');
+    document.querySelector('.wrap').classList.toggle('stuck', !!stuck && !over);
+    if (was !== b.className && over) { sizeBoard(); fitText(); }
   }
+  const RELAY = 'meca-relay';   // the game this phone is in through our server, to go straight there after a reload
+  $('blockedRetry').onclick = () => { retrying = stuck === 'wifi'; again = retrying; if (!retrying) stuck = null; store.del(RELAY); net.retry(); setStatus('connecting'); drawBlocked(); };
+  $('blockedHelp').onclick = () => {
+    if (stuck === 'relay') { stuck = 'wifi'; again = false; store.del(RELAY); net.retry(); } else { stuck = 'relay'; net.relay(); }
+    retrying = false; setStatus('connecting'); drawBlocked();
+  };
   // prize names and shapes come from the host; very old hosts sent 'line' / 'two' / 'bingo'
   // rules: shown the first time on this phone, and from the help button
   function showHelp() {
@@ -139,6 +159,7 @@
       if (!P.card || P.card.no !== m.card.no || JSON.stringify(P.card.cells) !== JSON.stringify(m.card.cells)) P = { card: m.card, marks: [] };
       store.set(K(), P); state = m; show('play'); drawCard(); drawState();
       $('helpBtn').classList.remove('hidden');
+      if (net.relayed && store.get(RELAY) !== code) { store.set(RELAY, code); toast(() => t.relayIn, 5000, 'globe'); }
       if (!store.get('meca-help-seen')) { store.set('meca-help-seen', 1); showHelp(); }
     } else if (m.t === 'state' && joining) {   // a peek only brings the skin and language
       const before = JSON.stringify(state.winners || {});
@@ -151,20 +172,22 @@
       result(!!m.ok, m.prize, m.reason);
       (m.wrong || []).forEach(i => { const c = document.querySelector(`.cell[data-i="${i}"]`); if (c) { c.classList.add('wrong'); setTimeout(() => c.classList.remove('wrong'), 4000); } });
     } else if (m.t === 'full') { show('msg'); $('msgText').textContent = t.gameFull; }
-    else if (m.t === 'over') { show('msg'); $('msgText').textContent = t.gameOver; $('callbar').classList.add('hidden'); store.del(K()); }
+    else if (m.t === 'over') { show('msg'); $('msgText').textContent = t.gameOver; $('callbar').classList.add('hidden'); store.del(K()); if (net.relayed) { net.close(); store.del(RELAY); } }   // our server isn't asked again for a game that is over
     // overlays open now were filled in the old language; redrawn last so they get this message's prize names
     if (relang) { FX.retoast(); if ($('help').classList.contains('on')) showHelp(); if ($('res').classList.contains('on')) drawResult(); }
   }
   // without a name yet the connection opens early and only peeks at the game (skin, language)
   let joining = false, last = null;
   function onStatus(s) {
-    last = s; connected = s === 'open'; setStatus(s);
-    if (s === 'blocked' || s === 'open') { blocked = s === 'blocked'; drawBlocked(); }
+    last = s; connected = s === 'open';
+    if (s === 'blocked' || s === 'failed') { stuck = s === 'failed' ? 'failed' : 'wifi'; retrying = false; }
+    if (s === 'open') { stuck = null; retrying = again = false; }
+    setStatus(s); drawBlocked();
     if (s === 'open') net.send(joining ? { t: 'join', dev, name } : { t: 'peek' });
     if (joining && s === 'notfound' && !P.card) { show('msg'); $('msgText').textContent = t.notFound; }
     drawState();
   }
-  const open = () => { if (!net) net = NET.joinRoom(code, { onMessage, onStatus }); };
+  const open = () => { if (!net) net = NET.joinRoom(code, { relay: store.get(RELAY) === code, onMessage, onStatus }); };
   function connect() {
     joining = true;
     show(P.card ? 'play' : 'msg'); if (!P.card) $('msgText').textContent = t.connecting;

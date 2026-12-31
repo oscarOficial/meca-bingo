@@ -11,6 +11,12 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 - **No database.** The host's browser *is* the game server. Phones connect to it directly
   (WebRTC through [PeerJS](https://peerjs.com)); the public PeerJS service only introduces
   browsers to each other, no game data goes through it.
+- **Fallback connection.** When a phone can't reach the host directly (different networks, strict
+  NAT, WebRTC blocked), the game asks its player to join the host's Wi-Fi; if they ask for help
+  instead, that phone plays through our Worker: `src/rooms.js`, one Durable Object per game code
+  that only passes messages on over WebSocket and stores nothing. The host keeps one idle socket to
+  it open. On the Workers Free plan it can't cost anything: past the daily allowance it stops
+  working until the next day (00:00 UTC), and the direct connection goes on as usual.
 - **Static site + one small Worker** on Cloudflare:
   - `public/index.html` – landing page (host or join)
   - `public/host.html` – set up and run a game
@@ -85,6 +91,12 @@ npx wrangler dev          # app + playlist API on http://localhost:8787
 # player: http://localhost:8787/play.html?r=CODE&net=local   (other tabs, same browser)
 ```
 `?net=local` swaps WebRTC for a BroadcastChannel so everything runs in one browser.
+`?net=relay` on the player's URL (not the host's) skips the direct connection and plays through the
+fallback, to try it without a blocked network.
+
+`public/js/net.js` is the only connection code the host and player screens talk to. The routes
+underneath have the same shape: `net-direct.js` (PeerJS), `net-relay.js` (our server) and
+`net-local.js` (testing). The host has direct and relay open at once; a player uses one at a time.
 
 Connection problems show up in the browser console (host and players) as `[mb-net]` lines:
 signalling server, errors, ICE states and the candidate types found. A `still waiting for

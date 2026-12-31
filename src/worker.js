@@ -1,8 +1,9 @@
-// Cloudflare Worker: serves the static app from /public, the playlist importer and the lyrics API.
+// Cloudflare Worker: serves the static app from /public, the playlist importer, the lyrics API and the fallback connection.
 // Domains come from site.config.json (canonical address, extra domains, redirects).
 import { handlePlaylist, handleVideos } from './playlist.js';
 import { handleLyrics } from './lyrics.js';
 import { handleEvent, handleStats } from './stats.js';
+import { handleRoom, GameRoom } from './rooms.js';
 import SITE from '../site.config.json';
 import TEXTS from '../site/landing.i18n.json';
 import OCCASIONS from '../site/occasions/occasions.json';   // occasion pages: id -> URL slug per language
@@ -37,6 +38,8 @@ function withHeaders(res, path) {
 
 const text = (body, type) => new Response(body, { headers: { 'content-type': type + '; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 
+export { GameRoom };   // the Durable Object class, bound as ROOMS in wrangler.jsonc
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -49,6 +52,7 @@ export default {
     if (url.pathname === '/api/playlist' && request.method === 'GET') return handlePlaylist(request);
     if (url.pathname === '/api/videos' && request.method === 'GET') return handleVideos(request);
     if (url.pathname === '/api/lyrics' && request.method === 'GET') return handleLyrics(request, CANONICAL);
+    if (url.pathname === '/api/room') return handleRoom(request, env, url);
     // stats count only games played on the canonical domain, not the other domains or the develop preview
     if (url.pathname === '/api/event' && request.method === 'POST') return handleEvent(request, env, new Set([CANONICAL]));
     // the stats page lives only on the stats host (the develop preview), which has no database: it asks production
