@@ -92,7 +92,7 @@ npx wrangler dev          # app + playlist API on http://localhost:8787
 ```
 `?net=local` swaps WebRTC for a BroadcastChannel so everything runs in one browser.
 `?net=relay` on the player's URL (not the host's) skips the direct connection and plays through the
-fallback, to try it without a blocked network.
+fallback, to try it without a blocked network; with `&debug=1` the last screen says why it failed.
 
 `public/js/net.js` is the only connection code the host and player screens talk to. The routes
 underneath have the same shape: `net-direct.js` (PeerJS), `net-relay.js` (our server) and

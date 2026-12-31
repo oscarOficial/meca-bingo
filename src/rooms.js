@@ -10,16 +10,23 @@ import { DurableObject } from 'cloudflare:workers';
 const MAX_PLAYERS = 40;   // the game allows 30; the rest is for phones back before their old socket closed
 const MAX_LENGTH = { host: 65536, player: 4096 };   // characters per message (a card is about 3000)
 const MAX_RATE = { host: 300, player: 30 }, RATE_MS = 10000;
-const CLOSE = { full: 4003, noHost: 4004, tooMuch: 4008, taken: 4009, replaced: 4010 };   // 4004 and 4009 also in net-relay.js
+const CLOSE = { badCode: 4000, full: 4003, noHost: 4004, tooMuch: 4008, taken: 4009, replaced: 4010, origin: 4403, off: 4503 };   // 4004 and 4009 also in net-relay.js
+
+// a browser hides the status of a WebSocket that fails to open, so refusals open it and close it with their reason
+function refuse(code) {
+  const [client, server] = Object.values(new WebSocketPair());
+  server.accept(); server.close(code);
+  return new Response(null, { status: 101, webSocket: client });
+}
 
 // GET /api/room?r=<code>&as=host|player, WebSocket only and only from our own pages
 export function handleRoom(request, env, url) {
   const code = (url.searchParams.get('r') || '').toUpperCase();
   if ((request.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return new Response('WebSocket only', { status: 426, headers: { upgrade: 'websocket' } });
-  if (!/^[A-Z0-9]{5}$/.test(code)) return new Response('Bad code', { status: 400 });
+  if (!/^[A-Z0-9]{5}$/.test(code)) return refuse(CLOSE.badCode);
   let from = ''; try { from = new URL(request.headers.get('origin')).host; } catch (e) {}
-  if (from !== url.host) return new Response('Forbidden', { status: 403 });
-  if (!env.ROOMS) return new Response('Not available', { status: 503 });
+  if (from !== url.host) return refuse(CLOSE.origin);
+  if (!env.ROOMS) return refuse(CLOSE.off);
   return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(request);
 }
 
@@ -39,11 +46,9 @@ export class GameRoom extends DurableObject {
     if (new URL(request.url).searchParams.get('as') === 'host') this.ctx.acceptWebSocket(server, ['host']);
     else {
       const refused = !this.host() ? CLOSE.noHost : this.open('player').length >= MAX_PLAYERS ? CLOSE.full : 0;
-      if (refused) { server.accept(); server.close(refused); }
-      else {
-        const id = crypto.randomUUID().slice(0, 8);
-        this.ctx.acceptWebSocket(server, ['player', id]); server.serializeAttachment({ id }); server.send('ready');
-      }
+      if (refused) return refuse(refused);
+      const id = crypto.randomUUID().slice(0, 8);
+      this.ctx.acceptWebSocket(server, ['player', id]); server.serializeAttachment({ id }); server.send('ready');
     }
     return new Response(null, { status: 101, webSocket: client });
   }

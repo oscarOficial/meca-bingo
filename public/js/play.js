@@ -34,7 +34,7 @@
   }
   // this phone can't reach the host. stuck: 'wifi' (first ask them to join the host's Wi-Fi), 'relay' (they asked for help:
   // getting in through our server), 'failed' (not that way either) or null. again: the Wi-Fi didn't solve it
-  let stuck = null, retrying = false, again = false;
+  let stuck = null, retrying = false, again = false, failure = '';   // failure: why, shown with ?debug=1
   function drawBlocked() {
     const b = $('blocked'), over = !!P.card && !$('play').classList.contains('hidden'), was = b.className, step = stuck || 'wifi';
     const set = (id, s) => { $(id).textContent = s || ''; $(id).classList.toggle('hidden', !s); };
@@ -45,7 +45,7 @@
     set('blockedAgain', step === 'wifi' && again && !retrying && t.blockedAgain);
     set('blockedRetry', { wifi: retrying ? t.retrying : t.onWifi, failed: t.tryAgain }[step]); $('blockedRetry').disabled = retrying;
     set('blockedHelp', { wifi: t.needHelp, relay: t.preferWifi }[step]);
-    set('blockedNote', step === 'wifi' && t.relayNote);
+    set('blockedNote', step === 'wifi' ? t.relayNote : step === 'failed' && NET.debug && failure);
     b.className = 'blocked' + (over ? ' over' : '') + (stuck ? '' : ' hidden');
     document.querySelector('.wrap').classList.toggle('stuck', !!stuck && !over);
     if (was !== b.className && over) { sizeBoard(); fitText(); }
@@ -178,8 +178,8 @@
   }
   // without a name yet the connection opens early and only peeks at the game (skin, language)
   let joining = false, last = null;
-  function onStatus(s) {
-    last = s; connected = s === 'open';
+  function onStatus(s, detail) {
+    last = s; connected = s === 'open'; if (s === 'failed') failure = 'relay: ' + detail;
     if (s === 'blocked' || s === 'failed') { stuck = s === 'failed' ? 'failed' : 'wifi'; retrying = false; }
     if (s === 'open') { stuck = null; retrying = again = false; }
     setStatus(s); drawBlocked();

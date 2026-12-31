@@ -14,7 +14,7 @@
       if (over) return; end();
       log('relay ' + as + ' down: ' + why); onDown(code);
     };
-    const expect = (ms, what) => { clearTimeout(wait); wait = setTimeout(() => down('no ' + what), ms); };
+    const expect = (ms, what) => { clearTimeout(wait); wait = setTimeout(() => down('no ' + what, 'no ' + what), ms); };
     try { ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/room?r=' + encodeURIComponent(code) + '&as=' + as); }
     catch (e) { setTimeout(() => down(e.name)); return { send() {}, close: end }; }
     expect(READY_MS, 'answer');
@@ -27,7 +27,7 @@
       ready = true; ping = setInterval(beat, PING_MS); document.addEventListener('visibilitychange', beat);
       onReady();
     };
-    ws.onclose = e => down('closed ' + e.code, e.code);
+    ws.onclose = e => down('closed ' + e.code, e.code);   // the server's reasons: CLOSE in src/rooms.js; 1006 never got there
     return { send: d => { if (ws.readyState === 1) ws.send(d); }, close: end };
   }
   const parse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
@@ -67,7 +67,7 @@
         onDown(why) {
           if (closed) return;
           if (why === NO_HOST) log('relay: the host is not there');
-          if (been) onStatus('lost'); else if (tries >= 1) { onStatus('failed'); return; }
+          if (been) onStatus('lost'); else if (tries >= 1) { onStatus('failed', why); return; }
           stop = later(start, tries++, true);
         } });
     };
