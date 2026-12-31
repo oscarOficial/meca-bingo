@@ -57,7 +57,7 @@
    ],
    [
     "Where is our data?",
-    "Everything stays in the host's browser; phones connect directly to it. Your photos never leave the host's computer."
+    "Everything stays in the host's browser; phones connect directly to it. If a phone can't, its messages can go through our server, which doesn't store them. Your photos never leave the host's computer."
    ],
    [
     "Do I need a license to play music in public?",
@@ -165,7 +165,7 @@
    ],
    [
     "¿Dónde están nuestros datos?",
-    "Todo se queda en el navegador del presentador; los móviles se conectan directamente a él. Vuestras fotos nunca salen de su ordenador."
+    "Todo se queda en el navegador del presentador; los móviles se conectan directamente a él. Si un móvil no puede, sus mensajes pueden pasar por nuestro servidor, que no los guarda. Vuestras fotos nunca salen de su ordenador."
    ],
    [
     "¿Hace falta licencia para poner música en público?",
@@ -273,7 +273,7 @@
    ],
    [
     "Où sont nos données ?",
-    "Tout reste dans le navigateur de l’animateur ; les téléphones s’y connectent directement. Vos photos ne quittent jamais l’ordinateur de l’animateur."
+    "Tout reste dans le navigateur de l’animateur ; les téléphones s’y connectent directement. Si un téléphone n’y arrive pas, ses messages peuvent passer par notre serveur, qui ne les conserve pas. Vos photos ne quittent jamais l’ordinateur de l’animateur."
    ],
    [
     "Faut-il une licence pour passer de la musique en public ?",
@@ -381,7 +381,7 @@
    ],
    [
     "Wo sind unsere Daten?",
-    "Alles bleibt im Browser der Spielleitung; die Handys verbinden sich direkt damit. Eure Fotos verlassen nie den Computer der Spielleitung."
+    "Alles bleibt im Browser der Spielleitung; die Handys verbinden sich direkt damit. Klappt das bei einem Handy nicht, können seine Nachrichten über unseren Server laufen, der sie nicht speichert. Eure Fotos verlassen nie den Computer der Spielleitung."
    ],
    [
     "Brauche ich eine Lizenz, um öffentlich Musik zu spielen?",
@@ -489,7 +489,7 @@
    ],
    [
     "Dove sono i nostri dati?",
-    "Tutto resta nel browser di chi presenta; i telefoni si collegano direttamente a lui. Le vostre foto non lasciano mai il computer di chi presenta."
+    "Tutto resta nel browser di chi presenta; i telefoni si collegano direttamente a lui. Se un telefono non ci riesce, i suoi messaggi possono passare dal nostro server, che non li conserva. Le vostre foto non lasciano mai il computer di chi presenta."
    ],
    [
     "Serve una licenza per mettere musica in pubblico?",
@@ -597,7 +597,7 @@
    ],
    [
     "Waar staan onze gegevens?",
-    "Alles blijft in de browser van de spelleider; de telefoons maken er rechtstreeks verbinding mee. Jullie foto’s verlaten nooit de computer van de spelleider."
+    "Alles blijft in de browser van de spelleider; de telefoons maken er rechtstreeks verbinding mee. Lukt dat bij een telefoon niet, dan kunnen de berichten via onze server gaan, die ze niet bewaart. Jullie foto’s verlaten nooit de computer van de spelleider."
    ],
    [
     "Heb ik een licentie nodig om in het openbaar muziek te draaien?",
@@ -705,7 +705,7 @@
    ],
    [
     "Gdzie są nasze dane?",
-    "Wszystko zostaje w przeglądarce prowadzącego; telefony łączą się z nią bezpośrednio. Wasze zdjęcia nigdy nie opuszczają komputera prowadzącego."
+    "Wszystko zostaje w przeglądarce prowadzącego; telefony łączą się z nią bezpośrednio. Jeśli któryś telefon nie może, jego wiadomości mogą przejść przez nasz serwer, który ich nie zapisuje. Wasze zdjęcia nigdy nie opuszczają komputera prowadzącego."
    ],
    [
     "Czy potrzebuję licencji, żeby puszczać muzykę publicznie?",
@@ -813,7 +813,7 @@
    ],
    [
     "Kde sú naše dáta?",
-    "Všetko zostáva v prehliadači moderátora; mobily sa k nemu pripájajú priamo. Vaše fotky nikdy neopustia počítač moderátora."
+    "Všetko zostáva v prehliadači moderátora; mobily sa k nemu pripájajú priamo. Ak to niektorý mobil nedokáže, jeho správy môžu ísť cez náš server, ktorý ich neukladá. Vaše fotky nikdy neopustia počítač moderátora."
    ],
    [
     "Potrebujem licenciu na púšťanie hudby na verejnosti?",
