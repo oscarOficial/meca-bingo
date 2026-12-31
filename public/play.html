@@ -45,7 +45,21 @@
 .callbar .btn{width:min(520px,100%);font-size:20px;padding:16px}
 .hello{max-width:420px;margin:60px auto 0;text-align:center}
 .hello h2{font-size:28px;margin-bottom:14px}
-.blocked{border:1px solid var(--accent);margin-bottom:10px;font-size:14.5px}.blocked h3{font-size:15.5px;margin-bottom:6px}.blocked ol{margin-left:20px;line-height:1.45}
+/* can't reach the host: the whole screen, or a box over the card when there is one to go on marking */
+.blocked{max-width:420px;margin:0 auto;padding:10px 6px;font-size:16px;line-height:1.4}
+.blocked h2{font-size:27px;line-height:1.18;margin-bottom:8px;text-wrap:balance}.blocked>p:not(.mut){margin-bottom:12px}.blocked .mut{text-align:center;margin-top:12px}
+.blocked ol{margin:0 0 20px 22px}.blocked li{margin-bottom:6px}.blocked li b{display:block}
+.bbtns{display:flex;flex-direction:column;gap:12px}.bbtns .btn{white-space:normal;min-height:52px}
+.bpic{display:block;width:100%;margin:6px 0 16px;fill:none;stroke-width:4;stroke-linecap:round}
+.bphone{stroke:var(--accent)}.bwifi,.bnet{stroke:var(--selected)}.bhost{stroke:var(--text-highlight)}.bwifi{stroke-width:6}.bnet circle{fill:var(--selected);stroke:none}
+.blocked[data-step=wifi] .bnet,.blocked[data-step=relay] .bwifi,.blocked[data-step=failed] .bpic{display:none}
+.blocked[data-step=relay]{text-align:center;padding-top:18vh}.blocked[data-step=relay] .bbtns{margin-top:18vh}
+.blocked[data-step=failed] ol{list-style:none;margin-left:0}.blocked[data-step=failed] li{border:var(--card-border);border-radius:var(--card-radius);background:var(--surface);padding:12px 14px;margin-bottom:10px}
+.bnet circle{animation:bnet 1.2s infinite}.bnet circle:nth-child(2){animation-delay:.2s}.bnet circle:nth-child(3){animation-delay:.4s}.bnet circle:nth-child(4){animation-delay:.6s}
+@keyframes bnet{50%{opacity:.2}}@media (prefers-reduced-motion:reduce){.bnet circle{animation:none}}
+.wrap.stuck>section{display:none}
+.blocked.over{max-width:none;border:2px solid var(--highlight);border-radius:var(--card-radius);background:var(--surface);padding:14px;margin-bottom:10px;font-size:14.5px;text-align:left}
+.blocked.over .bpic,.blocked.over[data-step=wifi] ol,.blocked.over[data-step=wifi] #blockedText{display:none}.blocked.over h2{font-size:18px}.blocked.over .bbtns{flex-direction:row;margin-top:0}.blocked.over .bbtns .btn{flex:1;min-height:44px;font-size:15px;padding:8px 10px}.blocked.over .mut{margin-top:8px;font-size:12.5px}.blocked.over[data-step=relay]{padding-top:14px}
 .res{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:var(--scrim);text-align:center;padding:24px}
 .res.on{display:flex}
 .res .rgame{max-width:100%;font:800 17px/1.2 var(--font-display);color:var(--text-accent);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
@@ -62,6 +76,7 @@
 /* too narrow: "Playing for" gives way first (ellipsis); a long prize name then wraps rather than being cut */
 .prize .pf{min-width:0;flex-shrink:1000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prize .patpic{flex:none}@container (max-width:220px){.prize b{font-size:12.5px;line-height:1.05}}
 .prize .patpic svg{height:30px}
+.blocked{max-width:none;margin:8px 0;padding:0 4px;font-size:15px}.blocked h2{font-size:22px}.blocked:not(.over) .bpic{display:none}.blocked ol{margin-bottom:12px}.blocked li{margin-bottom:2px}.bbtns{flex-direction:row}.bbtns .btn{flex:1}.blocked[data-step=relay],.blocked[data-step=relay] .bbtns{padding-top:0;margin-top:14px}.blocked .mut{margin-top:8px}
 .wrap>section,#blocked,#board,#winners,.gtitle{grid-column:1/-1}p.gtitle{margin:2px 0 0;font-size:14px;-webkit-line-clamp:1;line-clamp:1}#board{margin-top:6px}
 .callbar{left:auto;top:0;right:0;bottom:0;width:72px;padding:10px 6px calc(10px + env(safe-area-inset-bottom));align-items:center;background:linear-gradient(90deg,transparent,var(--page) 25%)}
 .callbar .btn{width:100%;height:min(100%,320px);padding:12px 4px;font-size:16px;line-height:1.15;white-space:normal}.callbar .btn span{writing-mode:vertical-rl;transform:rotate(180deg)}}
@@ -71,7 +86,15 @@
 <div class="wrap">
   <div class="head"><h1>Meca <span class="grad">Bingo</span></h1><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn hidden" id="helpBtn" type="button" style="min-height:40px;min-width:40px;padding:6px 10px"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#circle-question-mark"/></svg></button><span class="status pill" id="status"></span></span></div>
   <p class="gtitle hidden" id="gameTitle"></p>
-  <div class="card blocked hidden" id="blocked" role="status"><h3 id="blockedTitle"></h3><ol id="blockedTips"></ol></div>
+  <div class="blocked hidden" id="blocked" role="status">
+    <svg class="bpic" id="blockedPic" viewBox="0 0 358 118" aria-hidden="true"><g class="bphone"><rect x="42" y="7" width="62" height="104" rx="12"/><path d="M65 98h16"/></g>
+      <g class="bwifi"><path d="M133 50q34-30 68 0M145 64q22-20 44 0M156 78q11-10 22 0"/><circle cx="167" cy="92" r="3"/></g><g class="bnet"><circle cx="128" cy="59" r="5"/><circle cx="154" cy="59" r="5"/><circle cx="180" cy="59" r="5"/><circle cx="206" cy="59" r="5"/></g>
+      <g class="bhost"><rect x="230" y="14" width="104" height="70" rx="8"/><path d="M218 100h128"/></g></svg>
+    <h2 id="blockedTitle"></h2><p id="blockedText"></p><ol id="blockedTips"></ol>
+    <p class="warn hidden" id="blockedAgain"></p>
+    <div class="bbtns"><button class="btn big" id="blockedRetry" type="button"></button><button class="btn cy" id="blockedHelp" type="button"></button></div>
+    <p class="mut" id="blockedNote"></p>
+  </div>
 
   <section id="enter" class="hello hidden">
     <h2 id="tCode"></h2>
@@ -103,6 +126,9 @@
 <script src="js/game.js"></script>
 <script src="js/patterns-ui.js"></script>
 <script src="js/net.js"></script>
+<script src="js/net-direct.js"></script>
+<script src="js/net-relay.js"></script>
+<script src="js/net-local.js"></script>
 <script src="js/vendor/canvas-confetti.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/play.js"></script>

@@ -786,25 +786,34 @@ def run():
                       return { off, w: Math.round(q('#callBtn').width) }; })()""")
                     check(f'player card us ({dev}): prize and card number in the header row', not r['off'], ', '.join(r['off']) + ' outside it')
                     check(f'player card us ({dev}): call button 56–64px wide', 56 <= r['w'] <= 64, f"{r['w']}px")
-            # the browser or network blocks the connection (faked): tips on the card, a toast on the host
+            # the browser or network blocks the connection (faked): the player is asked to join the Wi-Fi, over the card, and the host is told
             player.set_viewport_size({'width': 375, 'height': 740}); time.sleep(0.4)
             player.evaluate("NET.fake('blocked')"); time.sleep(0.4)
-            check('player blocked: tips box shown with 4 tips', player.is_visible('#blocked') and player.locator('#blocked li').count() == 4, f"visible={player.is_visible('#blocked')} tips={player.locator('#blocked li').count()}")
+            r = player.evaluate("(() => { const b = document.getElementById('blocked'), r = b.getBoundingClientRect(); return { over: b.classList.contains('over'), step: b.dataset.step, buttons: [...b.querySelectorAll('button')].filter(x => x.offsetParent).length, inside: r.left >= 0 && r.right <= innerWidth + 0.5 }; })()")
+            check('player blocked: Wi-Fi box over the card with its two buttons, inside the screen', r == {'over': True, 'step': 'wifi', 'buttons': 2, 'inside': True} and player.is_visible('.cell'), str(r))
             shot(player, 'player-blocked-phone'); page_checks(player, 'player blocked (phone)', card=True)
-            r = player.evaluate("(() => { const r = document.getElementById('blocked').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
-            check('player blocked (phone): tips box inside the screen width', r[0] >= 0 and r[1] <= r[2] + 0.5, str(r))
-            part('host'); tb = host.evaluate("[document.getElementById('toast').classList.contains('on'), document.getElementById('toast').innerText.trim(), I18N.get(document.documentElement.lang).playerBlocked]")
-            check('host: toast says a player could not connect', tb[0] and tb[1] == tb[2], str(tb[:2]))
-            shot(host, 'host-player-blocked'); part('player')
-            player.evaluate("NET.fake('open')"); time.sleep(0.4)
-            check('player: tips box hidden once the connection opens', not player.is_visible('#blocked'))
+            part('host'); T = "I18N.get(document.documentElement.lang)"
+            check('host: notice says a player cannot get in and what to do', host.is_visible('#netHelp') and host.evaluate(f"document.getElementById('netHelpText').textContent === {T}.playerBlocked && document.getElementById('netHelpHint').textContent.includes({T}.needHelp)"), host.inner_text('#netHelp'))
+            shot(host, 'host-player-blocked'); page_checks(host, 'host player blocked')
+            host.click('#netHelpOk'); check('host: the notice can be closed', not host.is_visible('#netHelp')); part('player')
+            # the player asks for help: in through our server (faked), same card, and the host sees which way
+            player.click('#blockedHelp'); time.sleep(0.15)
+            check('player help: says it is connecting over the internet', player.get_attribute('#blocked', 'data-step') == 'relay' and player.is_visible('#blocked'))
+            settle(player, "document.getElementById('blocked').classList.contains('hidden')"); time.sleep(0.2)
+            check('player help: back on the card, with the internet icon in the status', player.is_visible('.cell') and player.locator('#status svg').count() == 1)
+            part('host'); check('host: the player playing over the internet has an icon', host.locator('#chips .pill svg').count() == 1); part('player')
             if on('player'):
-                # no card yet (still connecting): a game nobody hosts keeps the player on the message screen
+                # no card yet (still connecting): the Wi-Fi step takes the whole screen. A game nobody hosts keeps the player there
                 joinp = watch(ctx.new_page()); joinp.set_viewport_size({'width': 375, 'height': 740})
                 joinp.goto(f'{base}/play.html?r=ZZZZZ&net=local'); ready(joinp, READY + " && !!document.querySelector('#status.ok')")
                 joinp.evaluate("NET.fake('blocked')"); time.sleep(0.3)
-                check('player blocked (connecting): tips box shown on the message screen', joinp.is_visible('#msg') and joinp.is_visible('#blocked'))
-                shot(joinp, 'player-blocked-join-phone'); page_checks(joinp, 'player blocked connecting (phone)'); joinp.close()
+                check('player blocked (connecting): the Wi-Fi step alone on the screen, 3 steps', joinp.is_visible('#blocked') and not joinp.is_visible('#msg') and joinp.locator('#blocked li').count() == 3)
+                for dev in ('phone-portrait', 'phone-landscape'):
+                    w, h = DEVICES[dev]; joinp.set_viewport_size({'width': w, 'height': h}); time.sleep(0.2)
+                    shot(joinp, f'player-blocked-join-{dev}'); page_checks(joinp, f'player blocked connecting ({dev})')
+                joinp.evaluate("NET.fake('failed')"); time.sleep(0.2)
+                check('player: not over the internet either: 3 things to try and one button', joinp.locator('#blocked li').count() == 3 and joinp.locator('#blocked button:visible').count() == 1)
+                shot(joinp, 'player-blocked-failed'); page_checks(joinp, 'player blocked failed'); joinp.close()
             # host game screen with a played song and a valid call shown
             part('host')
             host.click('#unlock'); host.click('#todo .song >> nth=0'); settle(host, MOMENT_UP)

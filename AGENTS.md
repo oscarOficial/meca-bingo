@@ -6,8 +6,9 @@
 ## Context
 
 Music bingo for friends. The host's browser is the game server; players join from their phones
-over WebRTC (PeerJS). There is no database for games. A small Cloudflare Worker serves the static
-site, imports public playlists and stores anonymous usage counters.
+over WebRTC (PeerJS) or, when that is blocked, through our Worker, which only passes the messages
+on. There is no database for games. The small Cloudflare Worker also serves the static site,
+imports public playlists and stores anonymous usage counters.
 
 **Branches.** `develop` is where work comes together; `main` is production. **Every push to
 `main` deploys** (Cloudflare builds from `main`), so `main` only moves by a pull request
@@ -22,7 +23,7 @@ own branch, and the human merges them into `develop`. Never push, and never comm
 | `public/` | The static site, served as is. No bundler, no framework, no npm dependencies. |
 | `public/js/game.js` | Card generation and prize rules. No DOM, tested by `tests/patterns.test.js`. |
 | `public/js/host.js`, `play.js` | Host screen and player screen. |
-| `public/js/net.js` | Host ↔ player connection (PeerJS, or `?net=local` BroadcastChannel). |
+| `public/js/net.js`, `net-*.js` | Host ↔ player connection: `net.js` picks the route, `net-direct.js` (PeerJS), `net-relay.js` (our server, `src/rooms.js`) or `net-local.js` (`?net=local`). |
 | `public/js/i18n.js` | All game texts, one block per language. |
 | `public/js/fx.js`, `patterns-ui.js`, `skin.js`, `stats.js` | Shared helpers, prize pictures, skins, anonymous counters. |
 | `public/js/vendor/` | Third-party code (PeerJS, QR, canvas-confetti). Don't edit. |

@@ -155,7 +155,7 @@
     set('tScan', t.scanToJoin); set('tTvTip', t.tvTip); set('tGoTo', t.orGoTo); set('tPlayers', t.players); seti('undo', 'undo', t.undo); seti('lyricsBtn', 'quotes', t.lyrics); $('lyricsBtn').title = t.lyricsHint;
     $('roomLoadingLines').innerHTML = t.roomLoading.map(s => `<span>${esc(s)}</span>`).join(''); set('roomLoadingLabel', t.roomLoading[0]);
     set('tLogHidden', t.logHidden); set('tLogHint', t.logHint); set('unlock', t.showLog); seti('relock', 'lock', t.hide); $('q').placeholder = t.find;
-    set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
+    set('tWinners', t.winners); set('tClaims', t.claims); set('endBtn', t.endGame); set('netHelpOk', t.gotIt); $('fs').title = t.fullscreen; $('fs').setAttribute('aria-label', t.fullscreen);
     document.querySelectorAll('#timer .toff').forEach(b => { b.title = t.timerOff; b.setAttribute('aria-label', b.title); });
     document.querySelectorAll('[data-ctl=prev],[data-ctl=next]').forEach(b => { b.title = b.dataset.ctl === 'prev' ? t.ctlPrev : t.ctlNext; b.setAttribute('aria-label', b.title); });
     seti('tThanks', 'party-popper', t.thanksTitle); set('rateExt', t.rateExt); set('shareApp', t.shareApp);
@@ -425,7 +425,7 @@
     const prizes = S.cfg.prizes.map((p, k) => ({ name: prizeTitle(k), pat: p.pat }));
     return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, name: gameName(), winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null };
   }
-  function onMessage(cid, m, reply) {
+  function onMessage(cid, m, reply, relayed) {
     if (!m || !m.t) return;
     if (m.t === 'peek') reply(publicState());   // a phone on the name screen asks for the skin and language
     else if (m.t === 'join') {
@@ -437,6 +437,8 @@
         p = S.players[m.dev] = { name: String(m.name || '?').slice(0, 24), card: free, joined: Date.now() };
         STATS.track('player_joined', { players: Object.keys(S.players).length });
       } else if (m.name) p.name = String(m.name).slice(0, 24);
+      if (relayed && !p.relayed) { blockedNotice(false); toast(() => t.playerRelayed(p.name), 5000, 'globe'); }
+      p.relayed = relayed;   // through our server, not directly
       peers[cid] = m.dev; save();
       reply({ ...publicState(), t: 'welcome', code: S.code, card: cardForPlayer(m.dev) });
       drawGame();
@@ -467,12 +469,13 @@
     $('codeBig').textContent = S.code; $('joinUrl').textContent = url.replace(/^https?:\/\//, '').replace(/\?.*/, '') + ' · ' + S.code; $('joinUrl').href = url;
     try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { $('qr').textContent = url; }
     if (net) net.close();
-    netDown = false; roomLoading(true);
-    net = NET.hostRoom(S.code, { onMessage, onStatus: (s, e) => {
+    netDown = relayUp = false; roomLoading(true); blockedNotice(false);
+    if (!S.netKey) { S.netKey = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); save(); }
+    net = NET.hostRoom(S.code, { key: S.netKey, onMessage, onStatus: (s, e) => {
       if (s === 'open' || s === 'error') roomLoading(false);
       if (s === 'open' && netDown) { netDown = false; drawBanner(); }
-      // a player's browser or network blocks the connection; a stuck player re-reports every ~17 s
-      if (s === 'blocked' && Date.now() - blockedAt > 30000) { blockedAt = Date.now(); toast(t.playerBlocked, 8000, 'triangle-exclamation-point'); }
+      if (s === 'relay-open' || s === 'relay-lost') { relayUp = s === 'relay-open'; drawBanner(); }
+      if (s === 'blocked') blockedNotice(true);
       if (s === 'error' && e !== 'peer-unavailable') { console.warn('net', e); if (NET_DOWN.includes(e)) { netDown = true; drawBanner(); } }
     } });
     shuffleSnap(); drawGame(); drawExt(); syncExt();
@@ -481,14 +484,23 @@
   const NET_DOWN = ['network', 'server-error', 'socket-error', 'browser-incompatible'];
   // the karaoke loader while the room waits for the signalling server (CSS fades it in late, so a quick open never shows it)
   const roomLoading = on => $('roomLoading').classList.toggle('hidden', !on);
-  let netDown = false, offline = !navigator.onLine, blockedAt = -Infinity;
+  let netDown = false, relayUp = false, offline = !navigator.onLine;
+  // a player's browser or network blocks the connection: say so until it is solved, or the host closes the notice.
+  // A stuck player reports again every ~17 s, so a while without reports means they got in or gave up
+  let blockedT = 0, blockedSeen = false;
+  function blockedNotice(on) {
+    clearTimeout(blockedT); if (on) blockedT = setTimeout(() => blockedNotice(false), 45000); else blockedSeen = false;
+    $('netHelp').classList.toggle('hidden', !on || blockedSeen);
+    $('netHelpText').textContent = t.playerBlocked; $('netHelpHint').textContent = t.playerBlockedHint(t.needHelp);
+  }
+  $('netHelpOk').onclick = () => { blockedSeen = true; $('netHelp').classList.add('hidden'); };
   addEventListener('offline', () => { offline = true; drawBanner(); });
   addEventListener('online', () => { offline = false; drawBanner(); });
   // the most important current problem, or the mode
   function drawBanner() {
     if (S.phase !== 'game') return;
     const auto = S.mode === 'auto', mb = $('modeBanner');
-    const warn = netDown || offline ? t.roomOffline : !auto ? '' : !EXT.on ? t.autoNoExt : EXT.lost ? t.extNoAnswer
+    const warn = offline || (netDown && !relayUp) ? t.roomOffline : netDown ? t.roomRelayOnly(t.needHelp) : !auto ? '' : !EXT.on ? t.autoNoExt : EXT.lost ? t.extNoAnswer
       : EXT.signedOut ? t.signInPlayer(t.providers[EXT.signedOut] || EXT.signedOut) : EXT.needPlay && EXT.player ? t.pressPlay(playerName()) : EXT.player === false && S.musicStarted ? t.playerClosed(playerName())
       : EXT.player === false && !startShown() ? t.noPlayer : '';
     mb.className = 'modebanner ' + (warn ? 'warn' : auto ? 'auto' : 'manual');
@@ -501,7 +513,7 @@
     go.classList.toggle('hidden', !pu); if (pu) { go.href = openUrl(S.playlist); go.textContent = t.openPlaylist(t.providers[S.playlist.provider] || ''); }
     const names = Object.values(S.players);
     $('pCount').textContent = `${names.length}/${S.cards.length}`;
-    $('chips').innerHTML = names.length ? names.map(p => `<span class="pill">${esc(p.name)} · #${p.card + 1}</span>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
+    $('chips').innerHTML = names.length ? names.map(p => `<span class="pill"${p.relayed ? ` title="${esc(t.viaInternet)}"` : ''}>${p.relayed ? icon('globe') : ''}${esc(p.name)} · #${p.card + 1}</span>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
     const cur = currentPrize();
     $('prizeNow').innerHTML = cur !== null ? `${esc(t.playingFor)} <b>${esc(prizeLabel(cur))}</b>${PATUI.html(S.cfg.fmt, S.cfg.prizes[cur].pat)}` : `${icon('party-popper')} ${esc(t.allPrizesDone)}`;
     drawBanner();
