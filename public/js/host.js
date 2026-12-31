@@ -136,7 +136,7 @@
     const set = (id, s) => { const e = $(id); if (e) e.textContent = s; };
     const seti = (id, ic, s) => { const e = $(id); if (e) e.innerHTML = icon(ic) + ' ' + esc(s); };
     dropdown('lang', t.language, I18N.langs.map(l => [l, I18N.T[l].langName]), lang, setLang);
-    set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('plKeep', '← ' + t.back); set('tWorksWith', t.worksWith);
+    set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('plKeep', '← ' + t.back); set('bkTitle', t.bkTitle); set('bkText', t.bkText); set('bkSave', t.bkSave); set('bkLoad', t.bkLoad); set('bkLoadFirst', t.bkLoad); set('tWorksWith', t.worksWith);
     drawAmazonHint(); set('tHowImport', t.howImport); $('importInfo').innerHTML = t.importInfo.map(x => `<li>${esc(x)}</li>`).join(''); seti('extLink', 'puzzle', t.getExt);
     set('tOrPaste', t.orPaste); set('useList', t.useList); seti('plChange', 'refresh', t.change); set('tSongList', t.songList || t.songs);
     set('tGameName', t.gameNameLbl); set('tGameNameHint', t.gameNameHint); $('gameName').placeholder = t.gameNamePh;
@@ -657,6 +657,24 @@
   $('photoIn').onchange = async e => { for (const f of e.target.files) { const d = await shrink(f); if (d) await addPhoto(d); } e.target.value = ''; drawThumbs(); drawReel(); };
   $('clearPhotos').onclick = clearPhotos;
   $('create').onclick = createGame;
+  // the prepared game as a file (js/backup.js)
+  $('bkSave').onclick = () => {
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([BACKUP.make(S, photos, window.Skin && Skin.get())], { type: 'application/json' }));
+    a.href = url; a.download = BACKUP.fileName(S.cfg.gameName, new Date().toLocaleDateString('sv')); a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000); toast(t.bkSaved, 5000);
+  };
+  $('bkLoad').onclick = $('bkLoadFirst').onclick = () => $('bkFile').click();
+  $('bkFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const b = BACKUP.read(await f.text().catch(() => '')); e.target.value = '';
+    if (!b) return toast(t.bkBad, 8000, 'triangle-exclamation-point');
+    const load = async () => {
+      S = { phase: 'setup', setupStep: 1, cfg: { ...DEFAULT_CFG, ...b.cfg }, playlist: b.playlist, kar: b.kar, msgs: { ...t.defaults, ...b.msgs } }; changing = false; save();
+      if (window.Skin && Skin.valid(b.skin)) Skin.set(b.skin);
+      await clearPhotos(); for (const p of b.photos) await addPhoto(p); drawThumbs(); drawReel();
+      drawSetup(); goStep(1); toast(t.bkLoaded(b.playlist.tracks.length), 5000);
+    };
+    if (S.playlist || photos.length) ask(t.bkAskTitle, t.bkAsk, load); else load();
+  };
   $('stepBack').onclick = () => goStep(S.setupStep - 1); $('stepNext').onclick = () => goStep(S.setupStep + 1);
   $('stepper').onclick = e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) goStep(+b.dataset.go); };
   const openLog = () => { $('lock').classList.add('hidden'); $('logBody').classList.remove('hidden'); };

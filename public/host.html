@@ -266,6 +266,7 @@
         <button class="btn" id="useList" style="margin-top:8px"></button>
       </details>
       <p style="margin-top:14px"><a class="btn" id="paperLink" href="cards.html" style="display:inline-block;text-decoration:none;white-space:normal"></a></p>
+      <p style="margin-top:10px"><button type="button" class="btn" id="bkLoadFirst"></button></p>
     </div>
 
     <!-- the game settings, one step at a time: 1 music, players and how to play, 2 photos and messages, 3 prizes, 4 extras and start -->
@@ -314,6 +315,11 @@
           <label class="lbl" id="tGameName" for="gameName"></label>
           <input type="text" id="gameName" maxlength="40" autocomplete="off">
           <p class="mut" id="tGameNameHint" style="margin-top:6px"></p>
+        </div>
+        <div class="card">
+          <label class="lbl" id="bkTitle"></label>
+          <p class="mut" id="bkText"></p>
+          <div class="row" style="margin-top:10px"><button type="button" class="btn" id="bkSave"></button><button type="button" class="btn" id="bkLoad"></button></div>
         </div>
         <div class="card">
           <label class="lbl" id="tModeTitle"></label>
@@ -419,6 +425,7 @@
 <div class="moment" id="moment"><div class="mlbl" id="mLbl"></div><div class="mpol"><div class="mimg"><img id="mImg" alt=""></div><p id="mCap"></p></div><div class="mgame hidden" id="mGame"></div></div>
 <div class="stage" id="stage"><div class="sgame hidden" id="stGame"></div><div class="who" id="stWho"></div><div class="sbody"><div class="scw"><div class="scard" id="stCard"></div></div><div class="big"><img alt=""><p></p><div class="stamp"></div></div></div></div>
 <canvas id="fx"></canvas>
+<input type="file" id="bkFile" accept=".json,application/json" hidden>
 <dialog id="modal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mText"><div><h3 id="mTitle"></h3><p id="mText"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="mNo" type="button"></button><button class="btn big" id="mYes" type="button"></button></div></div></dialog>
 <div class="sheet" id="sheet" aria-hidden="true"><div class="sheetin" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="grab" aria-hidden="true"></div><button type="button" class="shx" id="shClose">✕</button>
@@ -445,6 +452,7 @@
 <script src="js/lyrics.js"></script>
 <script src="js/playlists.js"></script>
 <script src="js/karaoke-match.js"></script>
+<script src="js/backup.js"></script>
 <script src="js/karaoke-setup.js"></script>
 <script src="js/karaoke-player.js"></script>
 <script src="js/host.js"></script>
