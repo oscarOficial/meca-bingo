@@ -32,6 +32,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 | Song length | Whole song, 30 / 45 / 60 / 90 s (timer reminds the host) |
 | Players | Up to 30 |
 | Lyrics | A button on the game screen opens the lyrics of the song playing, big enough for a TV (it gives the song away, so it stays closed until the host opens it). In time with the music, line by line, with the extension and a web player; otherwise the whole lyrics |
+| Extra songs | In step 1 of the setup, songs the playlist lacks can be added by hand (title, artist and an optional YouTube karaoke link) and taken out again |
 | Karaoke | Optional. A button next to the lyrics stops the music and shows the karaoke video of the song playing, from YouTube. The host copies the songs, turns them into a YouTube playlist (public or unlisted, first 100 videos) with TuneMyMusic and pastes its link; the game matches songs and videos |
 | Save the game | In step 1 of the setup, the prepared game (songs, karaoke, prizes, messages, photos and skin) can be saved to a file and loaded later, here or on another computer. |
 | Photos & messages | Any number of photos (kept only in the host's browser) and three lists of messages |

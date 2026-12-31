@@ -4,7 +4,7 @@ module.exports = ok => {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const S = {
     phase: 'setup', cfg: { fmt: 'us', clip: 45, gap: 'pause', maxPlayers: 12, moment: 8, gameName: 'Fiesta', mode: 'manual', prizes: [{ preset: 'line', pat: MB.presetById('us', 'line').pat }, { preset: 'custom', pat: { kind: 'masks', masks: [[0, 6, 12]] }, name: 'Mine' }] },
-    playlist: { title: 'List', provider: 'spotify', tracks: [{ title: 'One', artist: 'A' }, { title: 'Two', artist: '' }], url: 'https://open.spotify.com/playlist/x' },
+    playlist: { title: 'List', provider: 'spotify', tracks: [{ title: 'One', artist: 'A' }, { title: 'Two', artist: '', added: true }], url: 'https://open.spotify.com/playlist/x' },
     kar: { open: true, list: { url: 'https://www.youtube.com/playlist?list=PL1', videos: [{ id: 'aaaaaaaaaaa', name: 'One karaoke', channel: 'Sing' }] }, rows: [{ id: 'aaaaaaaaaaa', name: 'One karaoke', state: 'ok', out: true, hand: true }, { id: '', name: '', state: 'none' }] },
     msgs: { wait: ['w'], win: ['x', 'y'], lose: ['z'] },
   };

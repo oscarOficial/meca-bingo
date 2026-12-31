@@ -417,6 +417,15 @@ def karaoke_checks(browser, base):
     k.click('#karDone'); r = state('S.playlist.tracks.length')
     check('host karaoke: back in the setup, every song is still on the cards', r == 60 and k.is_visible('#step2') and '59' in k.inner_text('#karCardSum'), f"{r} {k.inner_text('#karCardSum')}")
     shot(k, 'host-karaoke-card-desktop'); page_checks(k, 'host karaoke card in the setup (desktop)')
+    # a song the playlist lacks, added by hand with its video, and taken out again
+    k.click('#tAddSong'); add = lambda title, artist, link: (k.fill('#addTitle', title), k.fill('#addArtist', artist), k.fill('#addLink', link), k.click('#addBtn'), k.wait_for_timeout(300))
+    n = "[S.playlist.tracks.length, S.kar.rows.length]"; add('Missing Song', 'New Band', 'https://youtu.be/gone0000002'); bad = state(n); add(songs[0]['title'], songs[0]['artist'], ''); dup = state(n)
+    add('Missing Song', 'New Band', 'https://youtu.be/blocked0009'); r = state('[S.playlist.tracks[60], S.kar.rows[60]]')
+    check('host: a song can be added by hand with its karaoke video; not twice, nor with a video that does not exist', bad == dup == [60, 60] and state(n) == [61, 61] and r[0] == {'title': 'Missing Song', 'artist': 'New Band', 'added': True} and r[1]['id'] == 'blocked0009' and r[1]['out'] and '61' in k.inner_text('#plCount'), f'{bad} {dup} {r}')
+    add('No Video <b>', '', ''); k.click('#tSongList'); esc_ok = k.locator('#plTracks b').count() == 0 and k.locator('#plTracks [data-del]').count() == 2; shot(k, 'host-added-songs-desktop'); page_checks(k, 'host with songs added by hand (desktop)')
+    k.set_viewport_size({'width': DEVICES['phone-small'][0], 'height': DEVICES['phone-small'][1]}); k.wait_for_timeout(200); page_checks(k, 'host with songs added by hand (phone-small)'); k.set_viewport_size({'width': DEVICES['desktop'][0], 'height': DEVICES['desktop'][1]})
+    k.click('#plTracks [data-del="60"]'); r = state('[S.playlist.tracks[60].title, S.kar.rows[60].id]'); k.click('#plTracks [data-del="60"]')
+    check('host: only added songs can be taken out, and the videos stay with their songs', esc_ok and r == ['No Video <b>', ''] and state(n) == [60, 60] and k.locator('#plTracks [data-del]').count() == 0, f'{r} {state(n)}')
     # the prepared game as a file: saved, lost, loaded on the first screen
     k.set_input_files('#photoIn', os.path.join(os.path.dirname(__file__), 'test-photo.jpg')); k.wait_for_function("document.querySelectorAll('#thumbs img').length === 1")
     k.fill('#gameName', 'Party'); game = "(() => { const s = JSON.parse(localStorage.getItem('meca-host')); return JSON.stringify([s.playlist, s.kar.rows.map(r => [r.id, r.name, r.state, !!r.out, !!r.hand]), s.cfg.prizes, s.cfg.gameName, s.msgs, document.querySelector('#thumbs img').src]); })()"; had = k.evaluate(game)

@@ -138,7 +138,8 @@
     dropdown('lang', t.language, I18N.langs.map(l => [l, I18N.T[l].langName]), lang, setLang);
     set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('plKeep', '← ' + t.back); set('bkTitle', t.bkTitle); set('bkText', t.bkText); set('bkSave', t.bkSave); set('bkLoad', t.bkLoad); set('bkLoadFirst', t.bkLoad); set('tWorksWith', t.worksWith);
     drawAmazonHint(); set('tHowImport', t.howImport); $('importInfo').innerHTML = t.importInfo.map(x => `<li>${esc(x)}</li>`).join(''); seti('extLink', 'puzzle', t.getExt);
-    set('tOrPaste', t.orPaste); set('useList', t.useList); seti('plChange', 'refresh', t.change); set('tSongList', t.songList || t.songs);
+    set('tOrPaste', t.orPaste); set('useList', t.useList); seti('plChange', 'refresh', t.change); set('tSongList', t.songList || t.songs); set('tAddSong', '+ ' + t.addSong); set('tAddHint', t.addHint); set('addBtn', t.karAddBtn);
+    [['addTitle', t.addTitle], ['addArtist', t.addArtist], ['addLink', t.addLink]].forEach(([id, s]) => { $(id).placeholder = s; $(id).setAttribute('aria-label', s); });
     set('tGameName', t.gameNameLbl); set('tGameNameHint', t.gameNameHint); $('gameName').placeholder = t.gameNamePh;
     set('tModeTitle', t.modeTitle); seti('tModeAuto', 'headphones', t.modeAuto); seti('tModeManual', 'hand', t.modeManual); set('tModeAutoDesc', t.modeAutoDesc); set('tModeManualDesc', t.modeManualDesc);
     const facts = (id, l, ics) => $(id).innerHTML = l.map((x, i) => `<li>${icon(ics[i])} ${esc(x)}</li>`).join('');
@@ -208,7 +209,7 @@
       else msg = `<span class="bad">✗ ${esc(t.needMore(MB.minSongs(c.fmt, 1) - n))}</span>`;
       $('plCheck').innerHTML = msg + (pl.note === 'spotify100' ? `<br>${esc(t.spotifyNote)}` : pl.provider === 'amazon' ? `<br>${esc(t.amazonNote)}` : '');
       const u = $('useCap'); if (u) u.onclick = () => { S.cfg.maxPlayers = cap; save(); drawSetup(); };
-      $('plTracks').innerHTML = pl.tracks.map((s, i) => `<div>${i + 1}. ${esc(s.title)}${s.artist ? ' — ' + esc(s.artist) : ''}</div>`).join('');
+      $('plTracks').innerHTML = pl.tracks.map((s, i) => `<div${s.added ? ' class="added"' : ''}><span>${i + 1}. ${esc(s.title)}${s.artist ? ' — ' + esc(s.artist) : ''}</span>${s.added ? `<button type="button" class="btn" data-del="${i}" title="${esc(t.addRemove)}" aria-label="${esc(t.addRemove + ': ' + s.title)}">${icon('trash')}</button>` : ''}</div>`).join('');
     }
     drawPrizes();
     $('create').disabled = !(ok && c.prizes.length);
@@ -642,6 +643,18 @@
   }
   $('fs').onclick = toggleFullscreen;
   $('useList').onclick = () => { const tr = MB.parsePasted($('paste').value); if (!tr.length) return; setPlaylist({ title: t.myList, provider: 'pasted', tracks: tr }); save(); drawSetup(); };
+  // a song the playlist lacks, with its karaoke video if there is one; only these can be taken out again
+  $('addForm').onsubmit = async e => {
+    e.preventDefault(); const pl = S.playlist, title = $('addTitle').value.trim(), artist = $('addArtist').value.trim(), link = $('addLink').value.trim(); if (!title || $('addBtn').disabled) return;
+    const key = s => (s.title + '|' + s.artist).toLowerCase(); if (pl.tracks.some(s => key(s) === key({ title, artist }))) return toast(t.addDup, 5000, 'triangle-exclamation-point');
+    $('addBtn').disabled = true; const v = link ? await KARAOKE_SETUP.find(link) : null; $('addBtn').disabled = false;
+    if (link && !v || pl !== S.playlist) return;
+    pl.tracks.push({ title, artist, added: true }); KARAOKE_SETUP.added(v); save(); drawSetup(); e.target.reset(); $('addTitle').focus(); toast(t.addDone(title), 3500);
+  };
+  $('plTracks').onclick = e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    const i = +b.dataset.del; S.playlist.tracks.splice(i, 1); KARAOKE_SETUP.removed(i); save(); drawSetup(); $('tSongList').focus();
+  };
   $('modePick').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; S.cfg.mode = b.dataset.mode; save(); drawMode(); };
   $('helpBtn').onclick = showHelp; $('helpOk').onclick = () => $('help').classList.remove('on');
   $('help').onclick = e => { if (e.target === $('help')) $('help').classList.remove('on'); };

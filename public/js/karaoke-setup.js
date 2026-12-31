@@ -52,15 +52,22 @@
     k.rows = KMATCH.match(songs(), k.list.videos).rows.map((r, i) => hand[i] || (r.video ? { id: r.video.id, name: r.video.name, state: r.sure && KMATCH.looksKaraoke(r.video) ? 'ok' : 'check' } : NONE()));
     H.save(); check(); $('karReview').scrollIntoView({ behavior: 'smooth' });
   });
-  // a video for one song, chosen by the host: any that exists is right, also if YouTube doesn't answer now
-  async function setVideo(i, link) {
-    const id = KMATCH.videoId(link), r = K().rows[i]; if (!id) return warn(T().karBadLink);
+  // a link the host pasted → its video, or null (and it says why). Any that exists is right, also if YouTube doesn't answer now
+  async function find(link) {
+    const id = KMATCH.videoId(link); if (!id) { warn(T().karBadLink); return null; }
     let v = {}; try { [v] = await info([id]); } catch (e) {}
-    if (v.state === 'gone') { draw(); return warn(T().karGone); }
+    if (v.state === 'gone') { warn(T().karGone); return null; }
     const inList = K().list && K().list.videos.find(x => x.id === id);   // no name comes for a video that only plays on YouTube
-    Object.assign(r, { id, name: v.name || (inList ? inList.name : ''), state: 'ok', out: v.state === 'blocked', hand: true }); if (edit === i) edit = -1;
+    return { id, name: v.name || (inList ? inList.name : ''), state: 'ok', out: v.state === 'blocked', hand: true };
+  }
+  async function setVideo(i, link) {
+    const r = K().rows[i], v = await find(link); if (!v) return draw();
+    Object.assign(r, v); if (edit === i) edit = -1;
     H.save(); draw();
   }
+  // a song added to the end of the playlist by hand, with its video or null; or the song i taken out: the rows keep going with the songs
+  function added(v) { const k = K(); if (!v && !k.rows.length) return; while (k.rows.length < songs().length) k.rows.push(NONE()); if (v) k.rows[k.rows.length - 1] = v; }
+  function removed(i) { K().rows.splice(i, 1); edit = -1; }
   // several links at once: each goes to the song without a video that its name says; the rest stay in the box
   async function addLinks() {
     const k = K(), box = $('karAdd');
@@ -133,5 +140,5 @@
   const show = on => { K().open = on; H.save(); H.redraw(); scrollTo(0, 0); (on ? $('karCopy') : $('karLink')).focus({ preventScroll: true }); };
   $('karLink').onclick = () => show(true); $('karDone').onclick = $('karBack').onclick = () => show(false);
 
-  window.KARAOKE_SETUP = { init(h) { H = h; K().rows.forEach(r => { if (r.state === 'blocked') { r.state = 'ok'; r.out = true; } }); }, texts, draw, video, outside };   // 'blocked': saved before out existed
+  window.KARAOKE_SETUP = { init(h) { H = h; K().rows.forEach(r => { if (r.state === 'blocked') { r.state = 'ok'; r.out = true; } }); }, texts, draw, video, outside, find, added, removed };   // 'blocked': saved before out existed
 })();
