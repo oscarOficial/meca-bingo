@@ -52,5 +52,7 @@
   $('karaokeBtn').onclick = open; $('karClose').onclick = close;
   const covered = () => document.querySelector('dialog[open]') || $('stage').classList.contains('on');
   addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !covered()) close(); });
-  window.KARAOKE = { init(h) { H = h; }, texts, song, isOpen, hold, release, close };
+  // can: from the remote; a video that only plays on YouTube needs a click on this screen to open its tab
+  const can = () => !!H && now >= 0 && !!H.video(now) && !H.outside(now);
+  window.KARAOKE = { init(h) { H = h; }, texts, song, open, can, isOpen, hold, release, close };
 })();

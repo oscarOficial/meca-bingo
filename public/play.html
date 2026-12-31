@@ -41,8 +41,26 @@
 .cell.on .ar{color:var(--cell-on-muted);opacity:.9}
 .cell{position:relative}
 .cell:active{transform:scale(.94)}
-.callbar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--page) 35%);display:flex;justify-content:center;z-index:5}
-.callbar .btn{width:min(520px,100%);font-size:20px;padding:16px}
+.callbar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--page) 35%);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:5}
+.callbar>.btn{width:min(520px,100%);font-size:20px;padding:16px}
+/* the remote: its bar over the call button (landscape: a column on the left), its own screen, and the "pass it / asks for it" dialog */
+.rbar{width:min(520px,100%);display:flex;align-items:center;gap:6px;padding:5px;border:var(--border-w) solid var(--border);border-radius:12px;background:var(--surface)}.rbar.mine{border-color:var(--highlight)}
+.rname{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:7px;padding:0 8px;border:0;background:none;color:var(--text-muted);font:600 14.5px var(--font-body);text-align:left}.rname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rname .rlong{white-space:normal;line-height:1.2;hyphens:auto;overflow-wrap:anywhere}.rname .icon{font-size:18px}.mine .rname{color:var(--text-highlight);cursor:pointer}
+.rbar .rmark{display:flex;align-items:center;justify-content:center;gap:6px}.rwho{display:none}.wrap.hasbar~.toast{top:calc(10px + env(safe-area-inset-top));bottom:auto}
+.rbar .btn{min-width:46px;min-height:44px;padding:6px 10px;font-size:14px}.rbar .rb{padding:6px;font-size:18px}.rb.main{background:var(--highlight);color:var(--on-highlight)}.rmark{background:var(--highlight);color:var(--on-highlight)}
+.remote{position:fixed;inset:0;z-index:20;display:none;overflow:auto;background:var(--page);background-image:var(--page-image)}.remote.on{display:block}
+.rin{min-height:100%;max-width:520px;margin:0 auto;padding:14px 14px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;margin-bottom:12px}.rhead h2{flex:1;font-size:23px;line-height:1.15}.rback{min-width:44px;min-height:44px;padding:6px;font-size:20px}
+.rmain{flex:1;display:flex;flex-direction:column}.rright{flex:1;display:flex;flex-direction:column}
+.rnow{padding:20px 14px;border:var(--card-border);border-radius:var(--card-radius);background:var(--now-bg);text-align:center}.rnow small{color:var(--text-accent);font-weight:700}.rnow b{display:block;margin:6px 0;font:var(--heading-weight) 28px/1.15 var(--font-display)}.rnow p{font-size:15px}
+.rmusic{display:flex;justify-content:center;align-items:center;gap:24px;margin:22px 0}.rmusic .rb{width:66px;height:66px;border-radius:50%;padding:0;font-size:25px}.rmusic .rb.main{width:92px;height:92px;font-size:36px;background:var(--accent-fill);color:var(--on-accent)}
+.rbig{width:100%;min-height:70px;margin:16px 0 0;font-size:20px;white-space:normal}.rundo{width:100%;margin-top:10px}.rnote{text-align:center;margin-top:10px}.rright .lbl{margin-top:20px}
+.rtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rtile{min-height:100px;padding:12px;border:var(--border-w) solid var(--border);border-radius:var(--card-radius);background:var(--surface);color:var(--text);font:400 13.5px/1.3 var(--font-body);text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;cursor:pointer}.rtile .icon{font-size:22px;color:var(--text-highlight)}.rtile b{display:block;font-size:16px}.rtile small{font-size:13px;color:var(--text-muted)}.rtile.on{border-color:var(--text-highlight)}.rtile:disabled{opacity:.5;cursor:default}
+.rfoot{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:10px}.rfoot .btn{min-height:50px;white-space:normal}.rtext{margin-bottom:16px}
+.rlist{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.rlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border:var(--card-border);border-radius:var(--card-radius);background:var(--surface)}.rlist li>span{min-width:0;overflow-wrap:anywhere}
+.rsongs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px;align-content:start}.rsong{min-height:52px;padding:7px 12px;border:var(--border-w) solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:400 15px/1.25 var(--font-body);text-align:left;overflow-wrap:anywhere;cursor:pointer}.rsong b{display:block}.rsong small{color:var(--text-muted)}.rsong.on{border-color:var(--text-highlight)}
+.rconf{position:sticky;bottom:10px;margin-top:auto;padding:14px;border:2px solid var(--highlight);border-radius:var(--card-radius);background:var(--surface);box-shadow:0 0 24px 14px var(--page)}.rconf p{margin-bottom:10px;font-size:17px;overflow-wrap:anywhere}.rconf .row{flex-wrap:nowrap}.rconf .btn{flex:1;min-height:48px;padding:8px}
+.rask{position:fixed;inset:0;z-index:25;display:none;align-items:flex-end;justify-content:center;padding:14px;background:var(--scrim)}.rask.on{display:flex}.rask section{width:min(520px,100%);max-height:100%;overflow:auto;padding:22px 18px 18px;border:2px solid var(--highlight);border-radius:16px;background:var(--surface);text-align:center}.rask i{display:inline-grid;place-items:center;width:66px;height:66px;margin-bottom:12px;border-radius:50%;background:var(--highlight);color:var(--on-highlight);font-size:32px}.rask h2{font-size:23px;line-height:1.18;margin-bottom:6px;overflow-wrap:anywhere}.rask p{margin-bottom:18px;line-height:1.4}
 .hello{max-width:420px;margin:60px auto 0;text-align:center}
 .hello h2{font-size:28px;margin-bottom:14px}
 /* can't reach the host: the whole screen, or a box over the card when there is one to go on marking */
@@ -79,7 +97,10 @@
 .blocked{max-width:none;margin:8px 0;padding:0 4px;font-size:15px}.blocked h2{font-size:22px}.blocked:not(.over) .bpic{display:none}.blocked ol{margin-bottom:12px}.blocked li{margin-bottom:2px}.bbtns{flex-direction:row}.bbtns .btn{flex:1}.blocked[data-step=relay],.blocked[data-step=relay] .bbtns{padding-top:0;margin-top:14px}.blocked .mut{margin-top:8px}
 .wrap>section,#blocked,#board,#winners,.gtitle{grid-column:1/-1}p.gtitle{margin:2px 0 0;font-size:14px;-webkit-line-clamp:1;line-clamp:1}#board{margin-top:6px}
 .callbar{left:auto;top:0;right:0;bottom:0;width:72px;padding:10px 6px calc(10px + env(safe-area-inset-bottom));align-items:center;background:linear-gradient(90deg,transparent,var(--page) 25%)}
-.callbar .btn{width:100%;height:min(100%,320px);padding:12px 4px;font-size:16px;line-height:1.15;white-space:normal}.callbar .btn span{writing-mode:vertical-rl;transform:rotate(180deg)}}
+.callbar{justify-content:center}.callbar>.btn{width:100%;height:min(100%,320px);padding:12px 4px;font-size:16px;line-height:1.15;white-space:normal}.callbar>.btn span,.rbar .rwant span,.rbar .rmark span{writing-mode:vertical-rl;transform:rotate(180deg)}
+.wrap.hasbar{padding-left:calc(78px + env(safe-area-inset-left))}.rbar{position:fixed;left:calc(8px + env(safe-area-inset-left));top:10px;bottom:10px;width:60px;flex-direction:column;padding:3px}.rbar .btn{flex:1;width:100%;min-width:0;padding:4px 2px}.rbar .rmark{flex-direction:column-reverse}.rname{flex:none;flex-direction:column;justify-content:center;gap:3px;width:100%;min-height:58px;padding:2px;font-size:11.5px}.rname span{max-width:100%}.rlong{display:none}.rname .rwho{display:block}
+.rin{max-width:none;padding:10px 16px 12px}.rhead{margin-bottom:6px}.rmain{flex-direction:row;gap:18px}.rleft{flex:1.15;display:flex;flex-direction:column}.rnow{flex:1;padding:10px;display:flex;flex-direction:column;justify-content:center}.rmusic{margin:12px 0 0}.rmusic .rb{width:58px;height:58px}.rmusic .rb.main{width:76px;height:76px}.rbig{min-height:56px;margin-top:10px}.rnote{margin-top:6px}.rright .lbl{margin-top:4px}.rtile{min-height:88px}.rfoot{padding-top:10px;gap:8px}.rfoot .btn{min-height:44px;padding:8px}
+#rFind{max-width:none}.rask{align-items:center}.rask section{width:min(720px,100%);display:flex;align-items:center;gap:18px;text-align:left;padding:18px}.rask section>div:first-of-type{flex:1}.rask i{flex:none;margin:0}.rask p{margin:0}.rask .bbtns{flex-direction:column;width:170px;flex:none}.rask .bbtns .btn{flex:none}}
 </style>
 </head>
 <body>
@@ -115,8 +136,10 @@
 
   <section id="msg" class="hello hidden"><h2 id="msgText"></h2></section>
 </div>
-<div class="callbar hidden" id="callbar"><button class="btn big" id="callBtn"></button></div>
+<div class="callbar hidden" id="callbar"><div class="rbar hidden" id="rbar"></div><button class="btn big" id="callBtn"></button></div>
 <div class="modal" id="help"><div><h3 id="helpTitle"></h3><ol id="helpRules" style="margin:10px 0 10px 20px;line-height:1.55"></ol><p class="mut" id="helpPrizes" style="margin-bottom:12px"></p><button class="btn big" id="helpOk" type="button" style="width:100%"></button></div></div>
+<div class="remote" id="remote" role="dialog" aria-modal="true" aria-labelledby="rTitle"></div>
+<div class="rask" id="rask"></div>
 <div class="res" id="res"><p class="rgame hidden" id="resGame"></p><h2 id="resT"></h2><p class="mut" id="resS" style="font-size:16px"></p><button class="btn" id="resBack" style="min-height:48px;margin-top:10px"></button></div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
@@ -131,6 +154,7 @@
 <script src="js/net-local.js"></script>
 <script src="js/vendor/canvas-confetti.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/remote-play.js"></script>
 <script src="js/play.js"></script>
 </body>
 </html>

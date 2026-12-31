@@ -127,7 +127,7 @@
   function drawState() {
     const pz = hasPrize() && state.prizes && state.prizes[state.prize];
     $('prize').innerHTML = state.over ? `<span class="pf">${icon('party-popper')} ${esc(t.allPrizesDone)}</span>` : hasPrize() ? `<span><span class="pf">${esc(t.playingFor)}</span> <b>${esc(prizeLabel(state.prize))}</b></span>${pz && window.PATUI ? PATUI.html('us', pz.pat, { label: prizeLabel(state.prize) }) : ''}` : '';
-    const cb = $('callbar'); const was = cb.classList.contains('hidden'); cb.classList.toggle('hidden', !hasPrize() || !P.card); if (was !== cb.classList.contains('hidden')) { sizeBoard(); fitText(); }
+    const cb = $('callbar'); const was = cb.classList.contains('hidden'); cb.classList.toggle('hidden', !P.card || !(hasPrize() || REMOTE.shown())); $('callBtn').classList.toggle('hidden', !hasPrize()); if (was !== cb.classList.contains('hidden')) { sizeBoard(); fitText(); }
     if (hasPrize()) $('callBtn').innerHTML = `<span>${esc(t.call(prizeLabel(state.prize).replace(/\s*\(.*?\)/g, '').toUpperCase()))}</span>`;
     $('callBtn').disabled = !connected || busy;
     const W = Object.entries(state.winners || {}).filter(([, n]) => n && n.length).map(([p, n]) => `${icon('trophy')} <b>${esc(prizeLabel(p))}</b>: ${n.map(esc).join(', ')}`);
@@ -157,13 +157,13 @@
     if (m.t === 'welcome') {
       // same game, same card: keep my marks; a different card means a new game
       if (!P.card || P.card.no !== m.card.no || JSON.stringify(P.card.cells) !== JSON.stringify(m.card.cells)) P = { card: m.card, marks: [] };
-      store.set(K(), P); state = m; show('play'); drawCard(); drawState();
+      store.set(K(), P); state = m; show('play'); drawCard(); drawState(); REMOTE.state(m.remote);
       $('helpBtn').classList.remove('hidden');
       if (net.relayed && store.get(RELAY) !== code) { store.set(RELAY, code); toast(() => t.relayIn, 5000, 'globe'); }
       if (!store.get('meca-help-seen')) { store.set('meca-help-seen', 1); showHelp(); }
     } else if (m.t === 'state' && joining) {   // a peek only brings the skin and language
       const before = JSON.stringify(state.winners || {});
-      state = { ...state, ...m }; drawState();
+      state = { ...state, ...m }; drawState(); REMOTE.state(m.remote);
       if (JSON.stringify(m.winners || {}) !== before) {
         for (const [p, n] of Object.entries(m.winners || {})) if (n && n.length) toast(() => t.winnerIs(n.join(', '), prizeLabel(p)), 5000, 'trophy');
       }
@@ -172,9 +172,10 @@
       result(!!m.ok, m.prize, m.reason);
       (m.wrong || []).forEach(i => { const c = document.querySelector(`.cell[data-i="${i}"]`); if (c) { c.classList.add('wrong'); setTimeout(() => c.classList.remove('wrong'), 4000); } });
     } else if (m.t === 'full') { show('msg'); $('msgText').textContent = t.gameFull; }
-    else if (m.t === 'over') { show('msg'); $('msgText').textContent = t.gameOver; $('callbar').classList.add('hidden'); store.del(K()); if (net.relayed) { net.close(); store.del(RELAY); } }   // our server isn't asked again for a game that is over
+    else if (['remote', 'offer', 'asked', 'songs', 'marked'].includes(m.t)) REMOTE.message(m);
+    else if (m.t === 'over') { REMOTE.end(); show('msg'); $('msgText').textContent = t.gameOver; $('callbar').classList.add('hidden'); store.del(K()); if (net.relayed) { net.close(); store.del(RELAY); } }   // our server isn't asked again for a game that is over
     // overlays open now were filled in the old language; redrawn last so they get this message's prize names
-    if (relang) { FX.retoast(); if ($('help').classList.contains('on')) showHelp(); if ($('res').classList.contains('on')) drawResult(); }
+    if (relang) { REMOTE.draw(); FX.retoast(); if ($('help').classList.contains('on')) showHelp(); if ($('res').classList.contains('on')) drawResult(); }
   }
   // without a name yet the connection opens early and only peeks at the game (skin, language)
   let joining = false, last = null;
@@ -185,7 +186,7 @@
     setStatus(s); drawBlocked();
     if (s === 'open') net.send(joining ? { t: 'join', dev, name } : { t: 'peek' });
     if (joining && s === 'notfound' && !P.card) { show('msg'); $('msgText').textContent = t.notFound; }
-    drawState();
+    drawState(); s === 'lost' ? REMOTE.lost() : REMOTE.draw();
   }
   const open = () => { if (!net) net = NET.joinRoom(code, { relay: store.get(RELAY) === code, onMessage, onStatus }); };
   function connect() {
@@ -213,5 +214,6 @@
     if (!name) { show('name'); $('nameIn').focus(); open(); return; }
     connect();
   }
+  REMOTE.init({ send: m => net && net.send(m), connected: () => connected, card: () => P.card, resize() { drawState(); if (P.card && !$('play').classList.contains('hidden')) { sizeBoard(); fitText(); } } });
   texts(); setStatus('connecting'); start();
 })();
