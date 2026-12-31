@@ -18,6 +18,8 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
   - `public/cards.html` – paper cards of a playlist, to print or save as PDF from the browser (no game is created)
   - `src/playlist.js` – reads a public playlist (no login) and returns its songs
   - `src/lyrics.js` – the lyrics of the song playing, from [LRCLIB](https://lrclib.net), for the host's lyrics panel
+  - `public/js/backup.js` – the prepared game as a file: what it carries and what is accepted when it is loaded
+  - `public/js/karaoke-*.js` – karaoke: matching songs with videos, preparing them in the setup, and the video panel of the game
 
 ## What the host can customise
 
@@ -30,6 +32,9 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 | Song length | Whole song, 30 / 45 / 60 / 90 s (timer reminds the host) |
 | Players | Up to 30 |
 | Lyrics | A button on the game screen opens the lyrics of the song playing, big enough for a TV (it gives the song away, so it stays closed until the host opens it). In time with the music, line by line, with the extension and a web player; otherwise the whole lyrics |
+| Extra songs | In step 1 of the setup, songs the playlist lacks can be added by hand (title, artist and an optional YouTube karaoke link) and taken out again |
+| Karaoke | Optional. A button next to the lyrics stops the music and shows the karaoke video of the song playing, from YouTube. The host copies the songs, turns them into a YouTube playlist (public or unlisted, first 100 videos) with TuneMyMusic and pastes its link; the game matches songs and videos |
+| Save the game | In step 1 of the setup, the prepared game (songs, karaoke, prizes, messages, photos and skin) can be saved to a file and loaded later, here or on another computer. |
 | Photos & messages | Any number of photos (kept only in the host's browser) and three lists of messages |
 | Language | English, Spanish, French, German, Italian, Dutch (also for Flemish), Polish, Slovak. App texts in `js/i18n.js`, landing texts in `site/landing.i18n.json` |
 | Look ("Pick your mood") | Four skins: Dance floor (default), Street party, Flamenco fair, Board game. The host's skin is sent to every player. One folder per skin in `site/skins/` (how to add, change, hide or remove one: `site/skins/README.md`); `python3 tools/site/build_skins.py` builds them, `python3 tools/site/screenshots.py` remakes their screenshots (one set per language; `--lang xx` for some) |
@@ -93,7 +98,8 @@ is passed to the players through the join link and QR.
 One code base in `extension/` for Chrome/Edge, Firefox and Safari. It marks the song that is
 playing and adds play / pause / next to the host screen with the Spotify, Amazon Music, Deezer,
 YouTube Music and Apple Music web players (list in `extension/players.json`). With Amazon Music
-(no public API) it also imports the playlist and starts the round in shuffle. During a game the player tab is
+(no public API) it also imports the playlist and starts the round in shuffle. The import opens Amazon Music in a window of its own
+(`public/js/playlists.js`): Amazon only draws the songs on screen, so in a hidden tab a long list would stop after a few. During a game the player tab is
 covered and its title hidden, so the song isn't given away. It also tells the host page where in the song the music is,
 so the lyrics panel follows the music.
 
