@@ -44,7 +44,7 @@
   function read(text) {
     let b; try { b = JSON.parse(text); } catch (e) { return null; }
     if (!b || b.kind !== KIND || !(b.version <= VERSION) || !b.game || typeof b.game !== 'object') return null;
-    const g = b.game, p = g.playlist || {}, tracks = list(p.tracks, 2000).map(s => ({ title: str(s && s.title, 300), artist: str(s && s.artist, 300) })), msgs = {};
+    const g = b.game, p = g.playlist || {}, tracks = list(p.tracks, 2000).map(s => ({ title: str(s && s.title, 300), artist: str(s && s.artist, 300), ...(s && s.added === true && { added: true }) })), msgs = {};
     if (!tracks.length || tracks.some(s => !s.title)) return null;
     const playlist = { title: str(p.title, 200), provider: one(p.provider, ['spotify', 'deezer', 'apple', 'youtube', 'amazon'], 'pasted'), tracks };
     if (link(p.url)) playlist.url = link(p.url); if (p.note === 'spotify100') playlist.note = p.note;

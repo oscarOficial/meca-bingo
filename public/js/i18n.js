@@ -29,6 +29,8 @@
       pressPlay: p => `Press play in the ${p} tab to start the music`,
       reopenPlaylist: 'Reopen playlist', playerClosed: p => `The ${p} tab was closed. Reopen it to keep the music going`,
       lyrics: 'Lyrics', lyricsHint: 'Show the lyrics of the song playing. Everyone who sees this screen sees them too.', lyricsClose: 'Close the lyrics', lyricsLoading: 'Looking for the lyrics…', lyricsNone: 'No lyrics found for this song', lyricsInstrumental: 'Instrumental song', lyricsUnsynced: 'Not in time with the music', lyricsSpoiler: 'Everyone who sees this screen sees the lyrics.', lyricsError: 'Couldn’t load the lyrics', lyricsRetry: 'Try again',
+      // songs added by hand
+      addSong: "Add a song", addHint: "For songs your playlist lacks. They won’t play with the playlist: put them on yourself, or use their karaoke video.", addTitle: "Song", addArtist: "Artist", addLink: "YouTube karaoke link (optional)", addDone: s => `Added: ${s}`, addDup: "That song is already in the list.", addRemove: "Remove song",
       // the game as a file
       bkTitle: "Save this game", bkText: "Keep everything you have prepared in a file: songs, karaoke, prizes, messages and photos. You can load it here or on another computer.",
       bkSave: "Save to a file", bkLoad: "Load a saved game", bkSaved: "Game saved. Look in your downloads folder.", bkAskTitle: "Load this game?", bkAsk: "It replaces the one you are preparing now, with its karaoke and photos.", bkLoaded: n => `Game loaded: ${n} songs.`, bkBad: "This file isn’t a saved Meca Bingo game.",
@@ -137,6 +139,8 @@
       pressPlay: p => `Dale al play en la pestaña de ${p} para que empiece la música`,
       reopenPlaylist: 'Reabrir playlist', playerClosed: p => `Se ha cerrado la pestaña de ${p}. Vuelve a abrirla para seguir con la música`,
       lyrics: 'Letra', lyricsHint: 'Muestra la letra de la canción que suena. Todos los que vean esta pantalla también la verán.', lyricsClose: 'Cerrar la letra', lyricsLoading: 'Buscando la letra…', lyricsNone: 'No hay letra para esta canción', lyricsInstrumental: 'Canción instrumental', lyricsUnsynced: 'Sin sincronizar con la música', lyricsSpoiler: 'Todos los que ven esta pantalla ven la letra.', lyricsError: 'No se ha podido cargar la letra', lyricsRetry: 'Reintentar',
+      // songs added by hand
+      addSong: "Añadir una canción", addHint: "Para las que falten en tu playlist. No sonarán con ella: ponlas tú, o usa su vídeo de karaoke.", addTitle: "Canción", addArtist: "Artista", addLink: "Enlace de karaoke de YouTube (opcional)", addDone: s => `Añadida: ${s}`, addDup: "Esa canción ya está en la lista.", addRemove: "Quitar la canción",
       // the game as a file
       bkTitle: "Guardar esta partida", bkText: "Guarda en un archivo todo lo que has preparado: canciones, karaoke, premios, mensajes y fotos. Puedes cargarlo aquí o en otro ordenador.",
       bkSave: "Guardar en un archivo", bkLoad: "Cargar una partida guardada", bkSaved: "Partida guardada. Mira en tu carpeta de descargas.", bkAskTitle: "¿Cargar esta partida?", bkAsk: "Sustituye a la que estás preparando ahora, con su karaoke y sus fotos.", bkLoaded: n => `Partida cargada: ${n} canciones.`, bkBad: "Este archivo no es una partida guardada de Meca Bingo.",
@@ -244,6 +248,8 @@
       pressPlay: p => `Appuie sur lecture dans l’onglet ${p} pour lancer la musique`,
       reopenPlaylist: 'Rouvrir la playlist', playerClosed: p => `L’onglet ${p} a été fermé. Rouvre-le pour que la musique continue`,
       lyrics: 'Paroles', lyricsHint: 'Affiche les paroles de la chanson en cours. Tous ceux qui voient cet écran les verront aussi.', lyricsClose: 'Fermer les paroles', lyricsLoading: 'Recherche des paroles…', lyricsNone: 'Aucunes paroles trouvées pour cette chanson', lyricsInstrumental: 'Morceau instrumental', lyricsUnsynced: 'Pas synchronisées avec la musique', lyricsSpoiler: 'Tous ceux qui voient cet écran voient les paroles.', lyricsError: 'Impossible de charger les paroles', lyricsRetry: 'Réessayer',
+      // songs added by hand
+      addSong: "Ajouter une chanson", addHint: "Pour celles qui manquent à ta playlist. Elles ne passeront pas avec elle : lance-les toi-même, ou utilise leur vidéo de karaoké.", addTitle: "Chanson", addArtist: "Artiste", addLink: "Lien karaoké YouTube (facultatif)", addDone: s => `Ajoutée : ${s}`, addDup: "Cette chanson est déjà dans la liste.", addRemove: "Retirer la chanson",
       // the game as a file
       bkTitle: "Enregistrer cette partie", bkText: "Garde dans un fichier tout ce que tu as préparé : chansons, karaoké, prix, messages et photos. Tu peux le charger ici ou sur un autre ordinateur.",
       bkSave: "Enregistrer dans un fichier", bkLoad: "Charger une partie enregistrée", bkSaved: "Partie enregistrée. Regarde dans ton dossier de téléchargements.", bkAskTitle: "Charger cette partie ?", bkAsk: "Elle remplace celle que tu prépares, avec son karaoké et ses photos.", bkLoaded: n => `Partie chargée : ${n} chansons.`, bkBad: "Ce fichier n’est pas une partie enregistrée de Meca Bingo.",
@@ -352,6 +358,8 @@
       pressPlay: p => `Drück im ${p}-Tab auf Play, damit die Musik startet`,
       reopenPlaylist: 'Playlist wieder öffnen', playerClosed: p => `Der ${p}-Tab wurde geschlossen. Öffne ihn wieder, damit die Musik weiterläuft`,
       lyrics: 'Songtext', lyricsHint: 'Zeigt den Text des laufenden Songs. Alle, die diesen Bildschirm sehen, sehen ihn auch.', lyricsClose: 'Songtext schließen', lyricsLoading: 'Songtext wird gesucht…', lyricsNone: 'Kein Songtext für diesen Song gefunden', lyricsInstrumental: 'Instrumentalstück', lyricsUnsynced: 'Nicht synchron zur Musik', lyricsSpoiler: 'Alle, die diesen Bildschirm sehen, sehen den Songtext.', lyricsError: 'Songtext konnte nicht geladen werden', lyricsRetry: 'Erneut versuchen',
+      // songs added by hand
+      addSong: "Song hinzufügen", addHint: "Für Songs, die in deiner Playlist fehlen. Sie laufen nicht mit ihr: Spiel sie selbst ab oder nimm ihr Karaoke-Video.", addTitle: "Song", addArtist: "Interpret", addLink: "YouTube-Karaoke-Link (optional)", addDone: s => `Hinzugefügt: ${s}`, addDup: "Dieser Song ist schon in der Liste.", addRemove: "Song entfernen",
       // the game as a file
       bkTitle: "Dieses Spiel speichern", bkText: "Speichere alles Vorbereitete in einer Datei: Songs, Karaoke, Preise, Nachrichten und Fotos. Du kannst sie hier oder auf einem anderen Computer laden.",
       bkSave: "In einer Datei speichern", bkLoad: "Gespeichertes Spiel laden", bkSaved: "Spiel gespeichert. Schau in deinen Download-Ordner.", bkAskTitle: "Dieses Spiel laden?", bkAsk: "Es ersetzt das Spiel, das du gerade vorbereitest, samt Karaoke und Fotos.", bkLoaded: n => `Spiel geladen: ${n} Songs.`, bkBad: "Diese Datei ist kein gespeichertes Meca-Bingo-Spiel.",
@@ -460,6 +468,8 @@
       pressPlay: p => `Premi play nella scheda di ${p} per far partire la musica`,
       reopenPlaylist: 'Riapri la playlist', playerClosed: p => `La scheda di ${p} è stata chiusa. Riaprila per continuare con la musica`,
       lyrics: 'Testo', lyricsHint: 'Mostra il testo della canzone in riproduzione. Chi guarda questo schermo lo vede.', lyricsClose: 'Chiudi il testo', lyricsLoading: 'Cerco il testo…', lyricsNone: 'Nessun testo trovato per questa canzone', lyricsInstrumental: 'Brano strumentale', lyricsUnsynced: 'Non sincronizzato con la musica', lyricsSpoiler: 'Chi guarda questo schermo vede il testo.', lyricsError: 'Impossibile caricare il testo', lyricsRetry: 'Riprova',
+      // songs added by hand
+      addSong: "Aggiungi una canzone", addHint: "Per quelle che mancano nella tua playlist. Non partiranno con lei: mettile tu, o usa il loro video karaoke.", addTitle: "Canzone", addArtist: "Artista", addLink: "Link karaoke di YouTube (facoltativo)", addDone: s => `Aggiunta: ${s}`, addDup: "Questa canzone è già nella lista.", addRemove: "Togli la canzone",
       // the game as a file
       bkTitle: "Salva questa partita", bkText: "Salva in un file tutto quello che hai preparato: canzoni, karaoke, premi, messaggi e foto. Puoi caricarlo qui o su un altro computer.",
       bkSave: "Salva in un file", bkLoad: "Carica una partita salvata", bkSaved: "Partita salvata. Guarda nella cartella dei download.", bkAskTitle: "Caricare questa partita?", bkAsk: "Sostituisce quella che stai preparando, con il suo karaoke e le sue foto.", bkLoaded: n => `Partita caricata: ${n} canzoni.`, bkBad: "Questo file non è una partita salvata di Meca Bingo.",
@@ -568,6 +578,8 @@
       pressPlay: p => `Druk op play in het ${p}-tabblad om de muziek te starten`,
       reopenPlaylist: 'Playlist opnieuw openen', playerClosed: p => `Het ${p}-tabblad is gesloten. Open het opnieuw om de muziek door te laten gaan`,
       lyrics: 'Songtekst', lyricsHint: 'Toont de tekst van het nummer dat speelt. Iedereen die dit scherm ziet, ziet hem ook.', lyricsClose: 'Songtekst sluiten', lyricsLoading: 'Songtekst zoeken…', lyricsNone: 'Geen songtekst gevonden voor dit nummer', lyricsInstrumental: 'Instrumentaal nummer', lyricsUnsynced: 'Niet gelijk met de muziek', lyricsSpoiler: 'Iedereen die dit scherm ziet, ziet de songtekst.', lyricsError: 'Songtekst kon niet worden geladen', lyricsRetry: 'Opnieuw proberen',
+      // songs added by hand
+      addSong: "Nummer toevoegen", addHint: "Voor nummers die in je playlist ontbreken. Ze spelen niet mee met de playlist: zet ze zelf op, of gebruik hun karaokevideo.", addTitle: "Nummer", addArtist: "Artiest", addLink: "YouTube-karaokelink (optioneel)", addDone: s => `Toegevoegd: ${s}`, addDup: "Dit nummer staat al in de lijst.", addRemove: "Nummer verwijderen",
       // the game as a file
       bkTitle: "Dit spel opslaan", bkText: "Bewaar alles wat je hebt voorbereid in een bestand: nummers, karaoke, prijzen, berichten en foto’s. Je kunt het hier of op een andere computer laden.",
       bkSave: "Opslaan in een bestand", bkLoad: "Opgeslagen spel laden", bkSaved: "Spel opgeslagen. Kijk in je downloadmap.", bkAskTitle: "Dit spel laden?", bkAsk: "Het vervangt het spel dat je nu voorbereidt, met de karaoke en de foto’s.", bkLoaded: n => `Spel geladen: ${n} nummers.`, bkBad: "Dit bestand is geen opgeslagen spel van Meca Bingo.",
@@ -676,6 +688,8 @@
       pressPlay: p => `Naciśnij odtwarzanie w karcie ${p}, żeby włączyć muzykę`,
       reopenPlaylist: 'Otwórz ponownie playlistę', playerClosed: p => `Karta ${p} została zamknięta. Otwórz ją ponownie, żeby muzyka grała dalej`,
       lyrics: 'Tekst', lyricsHint: 'Pokazuje tekst piosenki, która teraz gra. Każdy, kto widzi ten ekran, też go zobaczy.', lyricsClose: 'Zamknij tekst', lyricsLoading: 'Szukam tekstu…', lyricsNone: 'Nie znaleziono tekstu tej piosenki', lyricsInstrumental: 'Utwór instrumentalny', lyricsUnsynced: 'Niezsynchronizowany z muzyką', lyricsSpoiler: 'Każdy, kto widzi ten ekran, widzi tekst.', lyricsError: 'Nie udało się wczytać tekstu', lyricsRetry: 'Spróbuj ponownie',
+      // songs added by hand
+      addSong: "Dodaj piosenkę", addHint: "Dla piosenek, których brakuje w playliście. Nie zagrają razem z nią: puść je samodzielnie albo użyj ich filmu karaoke.", addTitle: "Piosenka", addArtist: "Wykonawca", addLink: "Link do karaoke z YouTube (opcjonalnie)", addDone: s => `Dodano: ${s}`, addDup: "Ta piosenka jest już na liście.", addRemove: "Usuń piosenkę",
       // the game as a file
       bkTitle: "Zapisz tę grę", bkText: "Zapisz w pliku wszystko, co masz przygotowane: piosenki, karaoke, nagrody, wiadomości i zdjęcia. Możesz go wczytać tutaj lub na innym komputerze.",
       bkSave: "Zapisz do pliku", bkLoad: "Wczytaj zapisaną grę", bkSaved: "Gra zapisana. Zajrzyj do folderu pobranych plików.", bkAskTitle: "Wczytać tę grę?", bkAsk: "Zastąpi grę, którą teraz przygotowujesz, razem z karaoke i zdjęciami.", bkLoaded: n => `Gra wczytana. Liczba piosenek: ${n}.`, bkBad: "Ten plik nie jest zapisaną grą Meca Bingo.",
@@ -784,6 +798,8 @@
       pressPlay: p => `Stlač prehrávanie na karte ${p}, aby sa spustila hudba`,
       reopenPlaylist: 'Znova otvoriť playlist', playerClosed: p => `Karta ${p} sa zatvorila. Otvor ju znova, aby hudba pokračovala`,
       lyrics: 'Text', lyricsHint: 'Zobrazí text pesničky, ktorá hrá. Uvidí ho každý, kto vidí túto obrazovku.', lyricsClose: 'Zavrieť text', lyricsLoading: 'Hľadám text…', lyricsNone: 'Text tejto pesničky sa nenašiel', lyricsInstrumental: 'Inštrumentálna skladba', lyricsUnsynced: 'Nie je zosynchronizovaný s hudbou', lyricsSpoiler: 'Text vidí každý, kto vidí túto obrazovku.', lyricsError: 'Text sa nepodarilo načítať', lyricsRetry: 'Skúsiť znova',
+      // songs added by hand
+      addSong: "Pridať pesničku", addHint: "Pre pesničky, ktoré v playliste chýbajú. Nezahrajú sa s ním: pusti ich ručne alebo použi ich karaoke video.", addTitle: "Pesnička", addArtist: "Interpret", addLink: "Karaoke odkaz z YouTube (voliteľné)", addDone: s => `Pridané: ${s}`, addDup: "Táto pesnička už je v zozname.", addRemove: "Odstrániť pesničku",
       // the game as a file
       bkTitle: "Uložiť túto hru", bkText: "Ulož do súboru všetko, čo máš pripravené: pesničky, karaoke, ceny, správy a fotky. Môžeš ho načítať tu alebo na inom počítači.",
       bkSave: "Uložiť do súboru", bkLoad: "Načítať uloženú hru", bkSaved: "Hra je uložená. Pozri sa do priečinka so stiahnutými súbormi.", bkAskTitle: "Načítať túto hru?", bkAsk: "Nahradí hru, ktorú práve pripravuješ, aj s karaoke a fotkami.", bkLoaded: n => `Hra načítaná. Počet pesničiek: ${n}.`, bkBad: "Tento súbor nie je uložená hra Meca Bingo.",
