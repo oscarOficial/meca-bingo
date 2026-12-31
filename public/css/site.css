@@ -143,7 +143,7 @@ footer nav button{border:0;background:none;text-decoration:underline}
 @media (max-width:900px){.join label{flex-basis:100%}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.faq{grid-template-columns:minmax(0,1fr)}.offer{grid-template-columns:minmax(0,1fr)}.offer>picture>img{height:auto;aspect-ratio:8/5;min-height:0}}
 /* phones: the headline and the form span the card, and one row of songs stays between them */
 @media (max-width:720px){
-.top .btn{display:none}
+.top .btn:not(.back){display:none}.top .in:has(.back){flex-wrap:wrap;row-gap:10px}.top .back{flex:1 0 100%}
 .card{grid-auto-rows:minmax(84px,auto)}
 .wide{grid-column:1/-1;grid-row:auto}
 .wide h1{font-size:clamp(25px,8.2vw,40px)}
