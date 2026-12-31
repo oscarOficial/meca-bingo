@@ -17,6 +17,11 @@
   const save = () => store.set(KEY, S);
   const kar = () => S.kar || (S.kar = { open: false, list: null, rows: [] });   // karaoke videos of this playlist (js/karaoke-setup.js)
 
+  // Change playlist only shows the import screen: the old playlist and its karaoke stay saved until a new one is really in
+  let changing = false;
+  const chosen = () => changing ? null : S.playlist;
+  const setPlaylist = pl => { S.playlist = pl; S.kar = null; changing = false; };
+
   // ---------------- Meca Bingo Sync (browser extension, optional) ----------------
   const EXT = { on: false, version: null, open: false, playing: false, player: null, signedOut: null, lost: false, needPlay: false };   // player: null until the first getState; signedOut: id of a signed-out player; lost: it stopped answering; needPlay: we opened a player tab that has not played yet
   // "Install" goes straight to this browser's store (store installs update themselves); others get the install page
@@ -131,7 +136,7 @@
     const set = (id, s) => { const e = $(id); if (e) e.textContent = s; };
     const seti = (id, ic, s) => { const e = $(id); if (e) e.innerHTML = icon(ic) + ' ' + esc(s); };
     dropdown('lang', t.language, I18N.langs.map(l => [l, I18N.T[l].langName]), lang, setLang);
-    set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('tWorksWith', t.worksWith);
+    set('tPasteTitle', t.pasteTitle); set('tPasteSub', t.pasteSub); $('plUrl').placeholder = t.pastePh; set('importBtn', t.import); set('plKeep', '← ' + t.back); set('tWorksWith', t.worksWith);
     drawAmazonHint(); set('tHowImport', t.howImport); $('importInfo').innerHTML = t.importInfo.map(x => `<li>${esc(x)}</li>`).join(''); seti('extLink', 'puzzle', t.getExt);
     set('tOrPaste', t.orPaste); set('useList', t.useList); seti('plChange', 'refresh', t.change); set('tSongList', t.songList || t.songs);
     set('tGameName', t.gameNameLbl); set('tGameNameHint', t.gameNameHint); $('gameName').placeholder = t.gameNamePh;
@@ -185,7 +190,7 @@
   // ---------------- setup ----------------
   const prizeTitle = (k, cfg = S.cfg) => I18N.prizeTitle(t, cfg.fmt, cfg.prizes[k]);
   function drawSetup() {
-    const c = S.cfg, pl = S.playlist, k = !!pl && kar().open;
+    const c = S.cfg, pl = chosen(), k = !!pl && kar().open; $('plKeep').classList.toggle('hidden', !(changing && S.playlist));
     $('step1').classList.toggle('hidden', !!pl); $('step2').classList.toggle('hidden', !pl || k);
     $('karSetup').classList.toggle('hidden', !k); $('stepNav').classList.toggle('hidden', k); if (pl) KARAOKE_SETUP.draw();
     drawMore(); $('maxPlayers').value = c.maxPlayers; $('gameName').value = c.gameName || '';
@@ -213,11 +218,11 @@
   // and moving never lands past a step whose check fails (e.g. a saved step after the playlist changed)
   const STEPS = 4;
   let songsOk = false;
-  const stepOk = k => k === 1 ? !!S.playlist && songsOk : k === 3 ? S.cfg.prizes.length > 0 : true;
+  const stepOk = k => k === 1 ? !!chosen() && songsOk : k === 3 ? S.cfg.prizes.length > 0 : true;
   const lastStep = () => { let k = 1; while (k < STEPS && stepOk(k)) k++; return k; };
   function goStep(k) { S.setupStep = Math.max(1, Math.min(+k || 1, lastStep())); save(); drawSteps(); scrollTo(0, 0); }
   function drawSteps() {
-    if (!S.playlist) S.setupStep = 1;
+    if (!chosen()) S.setupStep = 1;
     const cur = S.setupStep || 1;
     document.querySelectorAll('#step2 [data-step]').forEach(e => e.classList.toggle('hidden', +e.dataset.step !== cur));
     $('stepNav').setAttribute('aria-label', t.stepOf(cur, STEPS));
@@ -377,7 +382,7 @@
     $('importBtn').disabled = true; $('importBtn').textContent = t.importing;
     try {
       const pl = await PLAYLISTS.load(url, () => t, readAmazon);
-      S.playlist = pl; scrollTo(0, 0);
+      setPlaylist(pl); scrollTo(0, 0);
       STATS.track('import', { provider: pl.provider, ok: true, songs: pl.tracks.length });
       save(); drawSetup();
     } catch (e) {
@@ -636,11 +641,12 @@
     texts(); drawSetup(); drawExt(); save();
   }
   $('fs').onclick = toggleFullscreen;
-  $('useList').onclick = () => { const tr = MB.parsePasted($('paste').value); if (!tr.length) return; S.playlist = { title: t.myList, provider: 'pasted', tracks: tr }; save(); drawSetup(); };
+  $('useList').onclick = () => { const tr = MB.parsePasted($('paste').value); if (!tr.length) return; setPlaylist({ title: t.myList, provider: 'pasted', tracks: tr }); save(); drawSetup(); };
   $('modePick').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; S.cfg.mode = b.dataset.mode; save(); drawMode(); };
   $('helpBtn').onclick = showHelp; $('helpOk').onclick = () => $('help').classList.remove('on');
   $('help').onclick = e => { if (e.target === $('help')) $('help').classList.remove('on'); };
-  $('plChange').onclick = () => { S.playlist = null; S.kar = null; S.setupStep = 1; save(); drawSetup(); setTimeout(() => $('plUrl').focus(), 50); };
+  $('plChange').onclick = () => { changing = true; drawSetup(); $('plUrl').focus(); };
+  $('plKeep').onclick = () => { changing = false; drawSetup(); $('plChange').focus(); };
   $('plForm').onsubmit = e => { e.preventDefault(); importPlaylist(); };
   $('plUrl').oninput = drawAmazonHint;
   $('maxPlayers').oninput = e => { const v = +e.target.value; if (v >= 1 && v <= 30) { S.cfg.maxPlayers = v; save(); drawSetup(); } };
@@ -701,7 +707,7 @@
     S.phase = 'setup'; drawSetup(); goStep(S.setupStep);
     // link pasted on the landing page: /host.html?playlist=…
     const fromLanding = new URLSearchParams(location.search).get('playlist');
-    if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; S.playlist = null; S.kar = null; drawSetup(); drawAmazonHint();
+    if (fromLanding) { history.replaceState(null, '', location.pathname); $('plUrl').value = fromLanding; changing = true; drawSetup(); drawAmazonHint();
       // Amazon Music needs its window, and browsers only open one on a click
       if (PLAYLISTS.isAmazon(fromLanding.trim())) $('importBtn').focus(); else importPlaylist(); }
   }

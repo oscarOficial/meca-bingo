@@ -199,7 +199,7 @@
 .karp{position:fixed;inset:0;z-index:22;display:none;flex-direction:column;gap:12px;background:var(--page);padding:clamp(10px,2vh,20px) clamp(12px,3vw,40px)}   /* over the music controls, under the verdict of a call */
 .karp.on{display:flex}
 .karhead{display:flex;align-items:center;gap:12px;width:100%}.karhead>div{flex:1;min-width:0}
-.karhead b{display:block;font-size:clamp(18px,2vw,28px);line-height:1.2;overflow-wrap:anywhere}.karhead .btn{flex:none;width:50px;height:50px;padding:0}
+.karhead b{display:block;font-size:clamp(18px,2vw,28px);line-height:1.2;overflow-wrap:anywhere}.karhead .btn{flex:none;min-height:50px}
 .karhead #karNote:not(:empty){color:var(--text-highlight);font-weight:700}
 .karframe{width:min(100%,calc((100vh - 130px)*16/9));aspect-ratio:16/9;margin:auto;border-radius:12px;overflow:hidden;background:#000}.karframe iframe{display:block;width:100%;height:100%;border:0}
 .karmsg{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;background:var(--surface-2);font-weight:700}.karmsg .btn{text-decoration:none}
@@ -254,6 +254,7 @@
     </ol></nav>
     <!-- step 1 before a playlist: only the paste box -->
     <div id="step1" class="pastebox">
+      <div class="row"><button type="button" class="btn hidden" id="plKeep"></button></div>
       <h2 id="tPasteTitle"></h2>
       <p class="mut" id="tPasteSub"></p>
       <form class="pasterow" id="plForm"><input type="url" id="plUrl" autocomplete="off" aria-labelledby="tPasteTitle"><button class="btn big cy" id="importBtn"></button></form>
@@ -270,6 +271,7 @@
     <!-- the game settings, one step at a time: 1 music, players and how to play, 2 photos and messages, 3 prizes, 4 extras and start -->
     <!-- karaoke (js/karaoke-setup.js), instead of the steps while open: 1 the songs, to copy into a converter; 2 the karaoke playlist it makes; 3 each song with its video -->
     <div id="karSetup" class="pastebox kars hidden">
+      <button class="btn" id="karBack" type="button"></button>
       <h2 id="karTitle"></h2>
       <p class="mut" id="karSub"></p>
       <p id="karManual"></p>
@@ -412,7 +414,7 @@
 </div>
 
 <div class="ctlbar hidden" id="ctlbar"><button data-ctl="prev"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-back"/></svg></button><button data-ctl="toggle" id="ctlToggle" class="main"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#play"/></svg></button><button data-ctl="next"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#skip-forward"/></svg></button></div>
-<div class="karp" id="karaoke" role="dialog" aria-modal="true" aria-labelledby="karNow" aria-hidden="true"><div class="karhead"><div><b id="karNow"></b><span class="mut" id="karBy"></span><p id="karNote" aria-live="polite"></p></div><button class="btn" id="karClose" type="button">✕</button></div><div class="karframe" id="karFrame"></div></div>
+<div class="karp" id="karaoke" role="dialog" aria-modal="true" aria-labelledby="karNow" aria-hidden="true"><div class="karhead"><div><b id="karNow"></b><span class="mut" id="karBy"></span><p id="karNote" aria-live="polite"></p></div><button class="btn" id="karClose" type="button"></button></div><div class="karframe" id="karFrame"></div></div>
 <div class="lyr" id="lyrics" role="dialog" aria-modal="true" aria-labelledby="lyrTitle" aria-hidden="true"><div class="lyrhead"><h2 id="lyrTitle"></h2><p class="mut" id="lyrNote"></p><button class="btn" id="lyrClose" type="button">✕</button><p class="mut hidden" id="lyrWarn"></p></div><div class="lyrbody" id="lyrBody"></div></div>
 <div class="moment" id="moment"><div class="mlbl" id="mLbl"></div><div class="mpol"><div class="mimg"><img id="mImg" alt=""></div><p id="mCap"></p></div><div class="mgame hidden" id="mGame"></div></div>
 <div class="stage" id="stage"><div class="sgame hidden" id="stGame"></div><div class="who" id="stWho"></div><div class="sbody"><div class="scw"><div class="scard" id="stCard"></div></div><div class="big"><img alt=""><p></p><div class="stamp"></div></div></div></div>
