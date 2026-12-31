@@ -492,6 +492,64 @@ def karaoke_checks(browser, base):
     check('host: End game deletes the saved game and goes back to the first step', r == [None, ''] and k.is_visible('#plUrl') and not k.is_visible('#step2') and k.is_visible('#thanks'), str(r))
     kc.close()
 
+# players of the same browser share its storage: each tab gets keys of its own, or they would all be the same player
+OWN_STORE = """(() => { const id = sessionStorage.own || (sessionStorage.own = Math.random()), own = k => /^meca-(dev|name|play)/.test(k) ? k + id : k;
+  for (const f of ['getItem', 'setItem', 'removeItem']) { const o = Storage.prototype[f]; Storage.prototype[f] = function (k, ...a) { return o.call(this, this === localStorage ? own(k) : k, ...a); }; }
+  Element.prototype.requestFullscreen = undefined; })()"""
+# stands in for the extension: takes the orders of the host page and says the music plays
+EXT_FAKE = """(() => { window.__orders = []; addEventListener('message', e => { const m = e.data; if (!m || !m.__mbPage) return; if (m.type === 'control') __orders.push(m.action); postMessage({ __mbExt: true, type: 'reply', id: m.id, ok: true, playing: true, player: true }, '*'); });
+  postMessage({ __mbExt: true, type: 'ready', version: '9', open: false }, '*'); })()"""
+
+def remote_checks(browser, base):
+    """The remote on a player's phone: given, asked for, passed and taken back; its orders act on the host, and the title never gets to the phone."""
+    songs = [f'Secret Tune {i:02d} - Band {i}' for i in range(1, 61)]
+    rc = skinned(off_season(browser.new_context(viewport={'width': 1366, 'height': 850})))
+    rc.route('**/api/lyrics*', lambda r: r.fulfill(json={'synced': [], 'plain': 'first line\nsecond line', 'instrumental': False}))
+    rc.route('https://www.youtube.com/**', lambda r: r.fulfill(content_type='text/javascript', body=YT_FAKE))
+    h = watch(rc.new_page()); h.set_default_timeout(8000); h.goto(base + '/host.html?net=local'); ready(h)
+    h.click('#tOrPaste'); h.fill('#paste', '\n'.join(songs)); h.click('#useList'); settle(h, "!document.getElementById('step2').classList.contains('hidden')")
+    h.evaluate("""(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = 4; s.cfg.maxPlayers = 6; s.cfg.moment = 0;
+      s.kar = { ...s.kar, rows: s.playlist.tracks.map((t, i) => i === 7 ? { id: 'video000007', name: 'Karaoke', state: 'ok' } : { id: '', name: '', state: 'none' }) }; localStorage.setItem('meca-host', JSON.stringify(s)); })()""")
+    h.reload(); ready(h); h.click('#create'); settle(h, "document.body.classList.contains('ingame')")
+    state = lambda js: h.evaluate(f"(S => {js})(JSON.parse(localStorage.getItem('meca-host')))")
+    code = state('S.code'); phones = {}
+    for name in ('Ana', 'Leo', 'Eva'):
+        p = watch(rc.new_page()); p.set_default_timeout(8000); p.add_init_script(OWN_STORE); p.set_viewport_size({'width': 390, 'height': 844}); p.goto(base + f'/play.html?r={code}&net=local'); ready(p)
+        p.fill('#nameIn', name); p.click('#nameForm button'); p.wait_for_selector('.cell')
+        if p.is_visible('#helpOk'): p.click('#helpOk')
+        phones[name] = p
+    a, l, e = phones.values(); wait = lambda ms=300: h.wait_for_timeout(ms); mine = lambda: [n for n, p in phones.items() if p.locator('#rbar.mine').count()]
+    act = lambda p, what: (p.locator(f'[data-act={what}]:visible').last.click(), wait())   # the remote covers the bar, which comes first
+    part('player')
+    h.click('#chips [data-card="1"]'); wait(); check('remote: the host offers it to a player, who is asked first', a.is_visible('#rask section') and mine() == []); shot(a, 'player-remote-offer-phone'); page_checks(a, 'player remote offer (phone)')
+    act(a, 'take'); check('remote: taken, only that player has it', mine() == ['Ana'], str(mine())); wait(4200); page_checks(a, 'player with the remote (phone)', card=True)
+    act(a, 'open'); check('remote: without the extension there is a button to mark the song, not the music ones', a.is_visible('#remote [data-act=mark]') and a.locator('#remote [data-act=next]').count() == 0)
+    act(a, 'mark'); a.fill('#rFind', 'tune 08'); one = a.locator('.rsong').count(); a.click('.rsong'); shot(a, 'player-remote-mark-phone'); page_checks(a, 'player remote mark a song (phone)'); act(a, 'yes'); wait(600)
+    check('remote: a song found and marked from the phone is marked on the host', one == 1 and state('S.played') == [7], f"{one} {state('S.played')}")
+    act(a, 'lyrics'); wait(600); r = [h.evaluate('LYRICS.isOpen()'), a.inner_text('body')]
+    check('remote: the lyrics open on the host, and neither they nor the title are on the phone', r[0] and 'second line' not in r[1] and 'Secret Tune' not in a.inner_text('#remote'), str(r[0]))
+    act(a, 'karaoke'); wait(700); r = h.evaluate('[LYRICS.isOpen(), KARAOKE.isOpen()]'); check('remote: karaoke opens on the host in place of the lyrics', r == [False, True], str(r))
+    act(a, 'karaoke'); wait(600); check('remote: karaoke closed from the phone', not h.evaluate('KARAOKE.isOpen()'))
+    act(a, 'undo'); wait(400); check('remote: the last song can be undone', state('S.played') == [], str(state('S.played')))
+    h.evaluate(EXT_FAKE); a.wait_for_selector('#remote [data-act=next]'); act(a, 'next'); act(a, 'toggle'); act(a, 'prev'); r = h.evaluate('__orders'); check('remote: with the extension, its buttons run the music of the host', r == ['next', 'toggle', 'prev'], str(r))
+    for dev, (w, ht) in DEVICES.items():
+        if dev.startswith('phone'): a.set_viewport_size({'width': w, 'height': ht}); wait(); shot(a, f'player-remote-{dev}'); page_checks(a, f'player remote ({dev})')
+    act(a, 'close')
+    for dev, (w, ht) in DEVICES.items():
+        if dev.startswith('phone'): a.set_viewport_size({'width': w, 'height': ht}); wait(); shot(a, f'player-remote-card-{dev}'); page_checks(a, f'player card with the remote ({dev})', card=True)
+    a.set_viewport_size({'width': 390, 'height': 844}); wait()
+    act(l, 'ask'); check('remote: whoever has it is told who asks for it', 'Leo' in a.inner_text('#rask') and mine() == ['Ana']); act(a, 'deny'); check('remote: not now, and it can be asked again', mine() == ['Ana'] and l.is_enabled('#rbar [data-act=ask]'))
+    act(l, 'ask'); act(a, 'give'); check('remote: given to the one who asked', mine() == ['Leo'], str(mine()))
+    act(l, 'open'); act(l, 'pass'); shot(l, 'player-remote-pass-phone'); page_checks(l, 'player remote pass (phone)'); l.click('.rlist [data-card="3"]'); wait(); was = mine(); act(e, 'take'); check('remote: passed to another player, once they take it', was == ['Leo'] and mine() == ['Eva'], f'{was} {mine()}')
+    # an order from a phone that does not have it, sent as its own page would
+    act(e, 'open'); act(e, 'mark'); e.click('.rsong >> nth=3'); act(e, 'yes'); wait(600); act(e, 'close')
+    n = state('S.played.length'); a.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'undo'; document.getElementById('remote').append(b); b.click(); b.remove(); })()"); wait(); check('remote: orders of a player who does not have it do nothing', n == 1 and state('S.played.length') == n and mine() == ['Eva'], f"{n} {state('S.played.length')}")
+    e.reload(); e.wait_for_selector('#rbar.mine'); h.reload(); ready(h); wait(1500); check('remote: it stays with its player after a reload of the phone and of the host', mine() == ['Eva'], str(mine()))
+    part('host'); shot(h, 'host-remote-desktop'); page_checks(h, 'host with a player holding the remote (desktop)'); check('host: says who has the remote', 'Eva' in h.inner_text('#remoteBox'), h.inner_text('#remoteBox'))
+    h.set_viewport_size({'width': DEVICES['phone-small'][0], 'height': DEVICES['phone-small'][1]}); wait(); page_checks(h, 'host with a player holding the remote (phone-small)'); h.set_viewport_size({'width': 1366, 'height': 850})
+    act(h, 'back'); check('host: takes the remote back', mine() == [] and not e.is_visible('#remote'), str(mine())); part('player')
+    rc.close()
+
 def shot(page, name, full=False):
     if on(section): page.screenshot(path=os.path.join(OUT, name + '.png'), full_page=full)
 
@@ -733,6 +791,7 @@ def run():
                 lyrics_checks(browser, base)
                 paper_checks(browser, base)
                 karaoke_checks(browser, base)
+            if on('host') or on('player'): remote_checks(browser, base); part('host')
             host.click('#create'); time.sleep(0.6)
             if on('host'):
                 check('host game screen opens at the top', host.evaluate('scrollY') == 0, f"scrollY={host.evaluate('scrollY')}")
@@ -899,6 +958,12 @@ def run():
                     check(f'landing /es/ ({dev}): footer links and Share ≥ 40px tall', not r, str(r))
                 land.close()
             if lang == 'es':
+                # the main button goes on with the game this browser has, prepared or started
+                pg = off_season(browser.new_page(viewport={'width': DEVICES['phone-small'][0], 'height': DEVICES['phone-small'][1]})); pg.goto(base + '/es/'); got = [pg.inner_text('#hostBtn')]
+                for g in ('{"phase":"setup","playlist":{}}', '{"phase":"game","playlist":{}}', '{"phase":"setup","playlist":null}'):
+                    pg.evaluate(f"localStorage.setItem('meca-host', '{g}')"); pg.reload(); got.append(pg.inner_text('#hostBtn'))
+                    if '"game"' in g: page_checks(pg, 'landing /es/ with a game started (phone-small)')
+                check('landing /es/: the main button says create, edit or back to the game, as this browser has', got == ['Crear partida', 'Editar partida', 'Volver a la partida', 'Crear partida'], str(got)); pg.close()
                 # footer Rate: shown where the browser has a store page, hidden on phones and Safari; Share copies without the Web Share API
                 for name, ua, want in (('iPhone Safari', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', False),
                                       ('Mac Safari', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', False), ('desktop Chrome', None, True)):

@@ -400,7 +400,7 @@
     const max = Math.max(1, Math.min(MB.MAX_PLAYERS, +c.maxPlayers || 30));
     S = { ...S, phase: 'game', mode: mode(), code, seed: code + Date.now(), started: Date.now(),
       cards: MB.makeCards(S.playlist.tracks.length, max, c.fmt, code + Date.now()),
-      players: {}, played: [], awarded: {}, claims: [] };
+      players: {}, played: [], awarded: {}, claims: [], remote: null };
     save(); startGame();
     STATS.track('game_created', { provider: (S.playlist && S.playlist.provider) || 'unknown', songs: S.playlist.tracks.length, fmt: c.fmt,
       prizes: c.prizes.map(p => p.preset || 'custom').join('+'), nPrizes: c.prizes.length, clip: +c.clip || 0, maxPlayers: max,
@@ -423,7 +423,7 @@
   function publicState() {
     const cur = currentPrize();
     const prizes = S.cfg.prizes.map((p, k) => ({ name: prizeTitle(k), pat: p.pat }));
-    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, name: gameName(), winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null };
+    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, name: gameName(), winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null, remote: REMOTE.holder() };
   }
   function onMessage(cid, m, reply, relayed) {
     if (!m || !m.t) return;
@@ -441,7 +441,9 @@
       p.relayed = relayed;   // through our server, not directly
       peers[cid] = m.dev; save();
       reply({ ...publicState(), t: 'welcome', code: S.code, card: cardForPlayer(m.dev) });
-      drawGame();
+      REMOTE.joined(m.dev, cid, reply); drawGame();
+    } else if (m.t === 'remote') {
+      if (S.players[peers[cid]]) REMOTE.order(peers[cid], m, reply);   // only the device that joined on this connection
     } else if (m.t === 'claim') {
       const dev = peers[cid] || m.dev; const p = S.players[dev]; if (!p) return;
       const cur = currentPrize();
@@ -471,7 +473,8 @@
     if (net) net.close();
     netDown = relayUp = false; roomLoading(true); blockedNotice(false);
     if (!S.netKey) { S.netKey = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); save(); }
-    net = NET.hostRoom(S.code, { key: S.netKey, onMessage, onStatus: (s, e) => {
+    REMOTE.start();
+    net = NET.hostRoom(S.code, { key: S.netKey, onMessage, onPeerLeft: cid => { delete peers[cid]; REMOTE.left(cid); }, onStatus: (s, e) => {
       if (s === 'open' || s === 'error') roomLoading(false);
       if (s === 'open' && netDown) { netDown = false; drawBanner(); }
       if (s === 'relay-open' || s === 'relay-lost') { relayUp = s === 'relay-open'; drawBanner(); }
@@ -513,10 +516,10 @@
     go.classList.toggle('hidden', !pu); if (pu) { go.href = openUrl(S.playlist); go.textContent = t.openPlaylist(t.providers[S.playlist.provider] || ''); }
     const names = Object.values(S.players);
     $('pCount').textContent = `${names.length}/${S.cards.length}`;
-    $('chips').innerHTML = names.length ? names.map(p => `<span class="pill"${p.relayed ? ` title="${esc(t.viaInternet)}"` : ''}>${p.relayed ? icon('globe') : ''}${esc(p.name)} · #${p.card + 1}</span>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
+    $('chips').innerHTML = names.length ? names.map(p => `<button type="button" class="pill ${p === S.players[S.remote] ? 'holds' : ''}" data-card="${p.card + 1}" title="${esc(p === S.players[S.remote] ? t.remoteHost(p.name) : t.remoteHostGive)}${p.relayed ? ' · ' + esc(t.viaInternet) : ''}">${p === S.players[S.remote] ? icon('remote') : ''}${p.relayed ? icon('globe') : ''}${esc(p.name)} · #${p.card + 1}</button>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
     const cur = currentPrize();
     $('prizeNow').innerHTML = cur !== null ? `${esc(t.playingFor)} <b>${esc(prizeLabel(cur))}</b>${PATUI.html(S.cfg.fmt, S.cfg.prizes[cur].pat)}` : `${icon('party-popper')} ${esc(t.allPrizesDone)}`;
-    drawBanner();
+    drawBanner(); REMOTE.draw();
     $('nowLbl').textContent = t.played(`${P.length} / ${N}`);
     $('nowTitle').innerHTML = P.length ? `${icon('eighth-notes')} ${esc(t.songN(P.length))}` : esc(t.waitingFirst);
     $('nowSub').textContent = P.length ? t.songHidden : '';
@@ -708,7 +711,8 @@
   $('q').oninput = e => { q = e.target.value; drawGame(); };
   let relockT = null;
   $('todo').onclick = $('done').onclick = e => { const r = e.target.closest('[data-s]'); if (!r) return; markSong(+r.dataset.s); clearTimeout(relockT); relockT = setTimeout(() => $('relock').click(), 4000); };
-  $('undo').onclick = () => { S.played.pop(); lyricsSong(); save(); drawGame(); };
+  const undoSong = () => { S.played.pop(); lyricsSong(); save(); drawGame(); };
+  $('undo').onclick = undoSong;
   $('snap').onclick = shuffleSnap;
   document.querySelectorAll('[data-ctl]').forEach(b => {
     b.onclick = () => { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');   // restart the ring on fast taps
@@ -744,6 +748,9 @@
     if (!EXT.playing) return true;
     EXT.playing = false; drawExt(); return (await extControl('pause', 5000)).ok !== false;
   } });
+  // music: the extension takes the controls; mark: nobody else marks the songs
+  REMOTE.init({ state: () => S, controls: () => ({ music: EXT.on && !EXT.lost, playing: EXT.playing && !startShown(), mark: S.mode !== 'auto' || !EXT.on || EXT.lost }),
+    control: ctl, mark: i => markSong(i), undo: undoSong, changed() { save(); drawGame(); net && net.broadcast(publicState()); } });
   if (window.Events) Events.restore();
   texts(); loadPhotos();
   if (S.phase === 'game' && S.code) startGame(); else {

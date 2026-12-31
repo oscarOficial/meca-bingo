@@ -54,7 +54,7 @@
   <details class="dd prefs"><summary data-prefs-label><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#globe"/></svg> pl</summary><div class="dd-pop">
     <span class="cap" data-prefs-t="lang"></span><div class="langs" role="group" aria-label="Language"><a href="/en/" hreflang="en" lang="en">English</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl" aria-current="page">Polski</a><a href="/sk/" hreflang="sk" lang="sk">Slovenčina</a></div>
   </div></details>
-  <a class="btn ink" id="hostBtn" href="/host.html" data-create="Prowadź grę" data-edit="Edytuj grę" data-t="ctaHost">Prowadź grę</a>
+  <a class="btn ink" id="hostBtn" href="/host.html" data-create="Prowadź grę" data-edit="Edytuj grę" data-back="Wróć do gry" data-t="ctaHost">Prowadź grę</a>
 </div></header>
 
 <main id="main">
@@ -124,10 +124,10 @@
 
 <script>
 try { localStorage.setItem('meca-lang', JSON.stringify('pl')); } catch (e) {}
-// a game this browser left half set up (a playlist chosen, not started yet): the button goes on with it. pageshow: also when coming back with the browser's Back
+// a game this browser has started, or left half set up (a playlist chosen): the button goes on with it. pageshow: also when coming back with the browser's Back
 addEventListener('pageshow', () => {
   const b = document.getElementById('hostBtn'); let g = null; try { g = JSON.parse(localStorage.getItem('meca-host')); } catch (e) {}
-  b.textContent = g && g.phase === 'setup' && g.playlist ? b.dataset.edit : b.dataset.create;
+  b.textContent = g && g.phase === 'game' ? b.dataset.back : g && g.phase === 'setup' && g.playlist ? b.dataset.edit : b.dataset.create;
 });
 document.getElementById('joinForm').onsubmit = e => { e.preventDefault(); const c = document.getElementById('code').value.trim().toUpperCase(); if (c.length === 5) location.href = '/play.html?r=' + c; };
 // the card: tap a song to mark it; the line under the card says how many are left in the middle row

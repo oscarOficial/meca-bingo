@@ -24,6 +24,7 @@ own branch, and the human merges them into `develop`. Never push, and never comm
 | `public/js/game.js` | Card generation and prize rules. No DOM, tested by `tests/patterns.test.js`. |
 | `public/js/host.js`, `play.js` | Host screen and player screen. |
 | `public/js/net.js`, `net-*.js` | Host ↔ player connection: `net.js` picks the route, `net-direct.js` (PeerJS), `net-relay.js` (our server, `src/rooms.js`) or `net-local.js` (`?net=local`). |
+| `public/js/remote-host.js`, `remote-play.js` | The remote on a player's phone: the host's side decides who has it and checks every order; the phone never gets the title. |
 | `public/js/i18n.js` | All game texts, one block per language. |
 | `public/js/fx.js`, `patterns-ui.js`, `skin.js`, `stats.js` | Shared helpers, prize pictures, skins, anonymous counters. |
 | `public/js/vendor/` | Third-party code (PeerJS, QR, canvas-confetti). Don't edit. |

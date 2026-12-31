@@ -48,6 +48,10 @@
 @keyframes ksway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 @keyframes kbounce{from{transform:translateY(2px)}to{transform:translateY(-4px)}}
 @keyframes kline{0%{opacity:0;transform:translateY(.4em)}4%,22%{opacity:1;transform:none}26%,100%{opacity:0}}
+.chips .pill{min-height:40px;font-family:inherit;cursor:pointer}.chips .pill.holds{border-color:var(--text-highlight);color:var(--text-highlight)}
+.join:has(>.remotebox:not(.hidden)){grid-template-columns:auto minmax(0,1fr) minmax(240px,330px)}
+.remotebox{border:2px solid var(--highlight);border-radius:var(--card-radius);background:var(--surface-2);padding:14px 16px;font-size:15px;line-height:1.35}.remotebox>b{color:var(--text-highlight);font-size:17px}.remotebox p{color:var(--text-muted);margin-top:4px}.remotebox .row{margin-top:12px}.remotebox .btn{flex:1;min-height:44px}
+@media (max-width:1000px){.join:has(>.remotebox:not(.hidden)){grid-template-columns:auto minmax(0,1fr)}.remotebox{grid-column:1/-1}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .prize{text-align:center;font:800 clamp(22px,2.6vw,40px) var(--font-display)}
 .prize b{color:var(--text-highlight)}
@@ -237,7 +241,7 @@
 .gal button{position:relative}.gal .tick{position:absolute;top:6px;right:8px;color:var(--text-accent);font-weight:800}
 /* pattern next to the prize on the game screen */
 .prize .patpic svg{height:1.3em;width:auto;vertical-align:-.25em;margin-left:.3em}
-@media (max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}.join{grid-template-columns:1fr;justify-items:center;text-align:center}.kload{margin-inline:auto}}
+@media (max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}.join,.join:has(>.remotebox:not(.hidden)){grid-template-columns:1fr;justify-items:center;text-align:center}.kload{margin-inline:auto}}
 </style>
 </head>
 <body>
@@ -398,6 +402,7 @@
       <div><div class="mut" id="tScan"></div><div class="code" id="codeBig"></div><div class="mut"><span id="tGoTo"></span> <a id="joinUrl" target="_blank" rel="noopener"></a></div>
         <div class="kload hidden" id="roomLoading" role="status" aria-live="polite"><span class="kmic" aria-hidden="true"><svg class="kmi" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><svg class="icon kn"><use href="/img/icons.svg#eighth-notes"/></svg><svg class="icon kn"><use href="/img/icons.svg#eighth-notes"/></svg></span><span class="klines" id="roomLoadingLines" aria-hidden="true"></span><span class="sr" id="roomLoadingLabel"></span></div><p class="mut" id="tTvTip" style="margin-top:8px"></p>
         <label class="lbl" style="margin-top:12px"><span id="tPlayers"></span> · <span id="pCount"></span></label><div class="chips" id="chips"></div></div>
+      <div class="remotebox hidden" id="remoteBox"></div>
     </div>
     <div class="card prize" id="prizeNow"></div>
     <div class="modebanner" id="modeBanner"></div>
@@ -468,6 +473,7 @@
 <script src="js/backup.js"></script>
 <script src="js/karaoke-setup.js"></script>
 <script src="js/karaoke-player.js"></script>
+<script src="js/remote-host.js"></script>
 <script src="js/host.js"></script>
 </body>
 </html>
