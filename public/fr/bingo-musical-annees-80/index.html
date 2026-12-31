@@ -53,7 +53,7 @@
   <details class="dd prefs"><summary data-prefs-label><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#globe"/></svg> fr</summary><div class="dd-pop">
     <span class="cap" data-prefs-t="lang"></span><div class="langs" role="group" aria-label="Language"><a href="/en/80s-music-bingo/" hreflang="en" lang="en">English</a><a href="/es/bingo-musical-anos-80/" hreflang="es" lang="es">Español</a><a href="/fr/bingo-musical-annees-80/" hreflang="fr" lang="fr" aria-current="page">Français</a><a href="/de/musik-bingo-80er/" hreflang="de" lang="de">Deutsch</a><a href="/it/bingo-musicale-anni-80/" hreflang="it" lang="it">Italiano</a><a href="/nl/muziekbingo-jaren-80/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/muzyczne-bingo-lata-80/" hreflang="pl" lang="pl">Polski</a><a href="/sk/hudobne-bingo-80-roky/" hreflang="sk" lang="sk">Slovenčina</a></div>
   </div></details>
-  <a class="btn ink" id="hostBtn" href="/host.html" data-create="Animer une partie" data-edit="Modifier la partie" data-t="ctaHost">Animer une partie</a>
+  <a class="btn ink" id="hostBtn" href="/host.html" data-create="Animer une partie" data-edit="Modifier la partie" data-back="Reprendre la partie" data-t="ctaHost">Animer une partie</a>
 </div></header>
 
 <main id="main">
@@ -97,10 +97,10 @@
 
 <script>
 try { localStorage.setItem('meca-lang', JSON.stringify('fr')); } catch (e) {}
-// a game this browser left half set up (a playlist chosen, not started yet): the button goes on with it. pageshow: also when coming back with the browser's Back
+// a game this browser has started, or left half set up (a playlist chosen): the button goes on with it. pageshow: also when coming back with the browser's Back
 addEventListener('pageshow', () => {
   const b = document.getElementById('hostBtn'); let g = null; try { g = JSON.parse(localStorage.getItem('meca-host')); } catch (e) {}
-  b.textContent = g && g.phase === 'setup' && g.playlist ? b.dataset.edit : b.dataset.create;
+  b.textContent = g && g.phase === 'game' ? b.dataset.back : g && g.phase === 'setup' && g.playlist ? b.dataset.edit : b.dataset.create;
 });
 // footer: rate the extension where this browser has a store page (js/stores.js); share the page, or copy its link
 const rate = extStoreFor(navigator.userAgent); if (rate) { document.getElementById('rateLink').href = rate; document.getElementById('rateWrap').hidden = false; }
