@@ -958,6 +958,12 @@ def run():
                     check(f'landing /es/ ({dev}): footer links and Share ≥ 40px tall', not r, str(r))
                 land.close()
             if lang == 'es':
+                # the main button goes on with the game this browser has, prepared or started
+                pg = off_season(browser.new_page(viewport={'width': DEVICES['phone-small'][0], 'height': DEVICES['phone-small'][1]})); pg.goto(base + '/es/'); got = [pg.inner_text('#hostBtn')]
+                for g in ('{"phase":"setup","playlist":{}}', '{"phase":"game","playlist":{}}', '{"phase":"setup","playlist":null}'):
+                    pg.evaluate(f"localStorage.setItem('meca-host', '{g}')"); pg.reload(); got.append(pg.inner_text('#hostBtn'))
+                    if '"game"' in g: page_checks(pg, 'landing /es/ with a game started (phone-small)')
+                check('landing /es/: the main button says create, edit or back to the game, as this browser has', got == ['Crear partida', 'Editar partida', 'Volver a la partida', 'Crear partida'], str(got)); pg.close()
                 # footer Rate: shown where the browser has a store page, hidden on phones and Safari; Share copies without the Web Share API
                 for name, ua, want in (('iPhone Safari', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', False),
                                       ('Mac Safari', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', False), ('desktop Chrome', None, True)):
