@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/skin.js"></script>
 <script src="/js/stores.js"></script>
+<script src="/js/handoff.js"></script>
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip">Naar de inhoud</a>
@@ -81,7 +82,7 @@
         </form>
         <p class="small" data-t="worksWith">Werkt met Spotify, Deezer, Apple Music, YouTube Music en Amazon Music.</p>
         <form class="join" id="joinForm"><label class="small" for="code" data-t="haveCode">Uitgenodigd? Vul de code in:</label><input type="text" id="code" maxlength="5" autocomplete="off" placeholder="CODE"><button class="btn" data-t="ctaJoin">Meedoen</button></form>
-        <p><a class="paper" href="/cards.html" data-t="paperLink">Geen telefoons? Print de kaarten</a></p>
+        <p class="more"><button type="button" id="savedBtn" data-t="loadSaved">Opgeslagen spel laden</button><a class="paper" href="/cards.html" data-t="paperLink">Geen telefoons? Print de kaarten</a></p><input type="file" id="savedFile" accept=".json,application/json" hidden>
       </div>
       <button type="button" class="song side" aria-pressed="false">Ironic<small>Alanis Morissette</small></button>
       <button type="button" class="song side" aria-pressed="false">Say My Name<small>Destiny’s Child</small></button>
@@ -131,6 +132,9 @@ addEventListener('pageshow', () => {
   b.textContent = g && g.phase === 'game' ? b.dataset.back : g && g.phase === 'setup' && g.playlist ? b.dataset.edit : b.dataset.create;
 });
 document.getElementById('joinForm').onsubmit = e => { e.preventDefault(); const c = document.getElementById('code').value.trim().toUpperCase(); if (c.length === 5) location.href = '/play.html?r=' + c; };
+// a game saved as a file: it goes to the host page, which checks it and loads it (js/handoff.js)
+const saved = document.getElementById('savedFile'); document.getElementById('savedBtn').onclick = () => saved.click();
+saved.onchange = async () => { const f = saved.files[0]; if (!f) return; await HANDOFF.put(await f.text().catch(() => '')); saved.value = ''; location.href = '/host.html?load=1'; };
 // the card: tap a song to mark it; the line under the card says how many are left in the middle row
 document.getElementById('card').onclick = e => {
   const b = e.target.closest('.song'), m = document.getElementById('lineMsg'); if (!b) return;

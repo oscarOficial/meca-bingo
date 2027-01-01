@@ -25,6 +25,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
   - `src/playlist.js` – reads a public playlist (no login) and returns its songs
   - `src/lyrics.js` – the lyrics of the song playing, from [LRCLIB](https://lrclib.net), for the host's lyrics panel
   - `public/js/backup.js` – the prepared game as a file: what it carries and what is accepted when it is loaded
+  - `public/js/handoff.js` – takes a saved game chosen on the landing page to the host page, inside the browser
   - `public/js/karaoke-*.js` – karaoke: matching songs with videos, preparing them in the setup, and the video panel of the game
   - `public/js/remote-host.js`, `public/js/remote-play.js` – the remote on a player's phone: the host's side, which decides who has it, and the player's
 
