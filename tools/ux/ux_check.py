@@ -467,6 +467,13 @@ def karaoke_checks(browser, base):
     check('host: a file that is not a saved game changes nothing', not k.is_visible('#modal') and state('S.cfg.gameName') == 'Other', state('S.cfg.gameName'))
     k.set_input_files('#bkFile', saved); k.wait_for_selector('#modal[open]'); k.click('#mNo'); kept = state('S.cfg.gameName'); k.set_input_files('#bkFile', saved); k.wait_for_selector('#modal[open]'); k.click('#mYes'); k.wait_for_timeout(400)
     check('host: loading over a prepared game asks first', kept == 'Other' and k.evaluate(game) == had, kept)
+    # the same file, chosen on the landing page: on an empty browser, then with a game going
+    from_landing = lambda: (k.goto(base + '/en/'), k.set_input_files('#savedFile', saved), k.wait_for_url('**/host.html'), ready(k))
+    k.evaluate("localStorage.removeItem('meca-host'); document.getElementById('clearPhotos').click()"); k.wait_for_function("!document.querySelector('#thumbs img')"); from_landing(); k.wait_for_function("document.querySelectorAll('#thumbs img').length === 1")
+    check('landing: a saved game chosen there opens whole on the host page', k.evaluate(game) == had and not k.is_visible('#modal'), k.url)
+    k.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = 4; s.cfg.gameName = 'Going'; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); k.reload(); ready(k); k.click('#create'); settle(k, "document.body.classList.contains('ingame')")
+    from_landing(); k.wait_for_selector('#modal[open]'); k.click('#mNo'); kept = state('[S.phase, S.cfg.gameName]'); from_landing(); k.wait_for_selector('#modal[open]'); k.click('#mYes'); k.wait_for_timeout(900)
+    check('landing: with a game going, loading another asks before ending it', kept == ['game', 'Going'] and k.evaluate(game) == had and state('S.phase') == 'setup' and not k.is_visible('#thanks'), str(kept)); k.goto(base + '/host.html?net=local'); ready(k)
     k.evaluate("document.getElementById('clearPhotos').click()"); k.wait_for_function("!document.querySelector('#thumbs img')"); os.remove(saved)   # a photo covers the screen after each song
     k.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = 4; s.cfg.maxPlayers = 2; s.cfg.clip = 60; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); k.reload(); ready(k)
     k.click('#create'); settle(k, "document.body.classList.contains('ingame')")
