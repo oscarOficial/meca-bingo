@@ -48,7 +48,7 @@
 @keyframes ksway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 @keyframes kbounce{from{transform:translateY(2px)}to{transform:translateY(-4px)}}
 @keyframes kline{0%{opacity:0;transform:translateY(.4em)}4%,22%{opacity:1;transform:none}26%,100%{opacity:0}}
-.chips .pill{min-height:40px;font-family:inherit;cursor:pointer}.chips .pill.holds{border-color:var(--text-highlight);color:var(--text-highlight)}
+.chips button.pill{min-height:40px;font-family:inherit;cursor:pointer}.chips .pill.holds{border-color:var(--text-highlight);color:var(--text-highlight)}
 .join:has(>.remotebox:not(.hidden)){grid-template-columns:auto minmax(0,1fr) minmax(240px,330px)}
 .remotebox{border:2px solid var(--highlight);border-radius:var(--card-radius);background:var(--surface-2);padding:14px 16px;font-size:15px;line-height:1.35}.remotebox>b{color:var(--text-highlight);font-size:17px}.remotebox p{color:var(--text-muted);margin-top:4px}.remotebox .row{margin-top:12px}.remotebox .btn{flex:1;min-height:44px}
 @media (max-width:1000px){.join:has(>.remotebox:not(.hidden)){grid-template-columns:auto minmax(0,1fr)}.remotebox{grid-column:1/-1}}
@@ -473,6 +473,7 @@
 <script src="js/playlists.js"></script>
 <script src="js/karaoke-match.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/handoff.js"></script>
 <script src="js/karaoke-setup.js"></script>
 <script src="js/karaoke-player.js"></script>
 <script src="js/remote-host.js"></script>

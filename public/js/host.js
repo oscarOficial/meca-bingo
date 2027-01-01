@@ -428,7 +428,7 @@
   function publicState() {
     const cur = currentPrize();
     const prizes = S.cfg.prizes.map((p, k) => ({ name: prizeTitle(k), pat: p.pat }));
-    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, name: gameName(), winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null, remote: REMOTE.holder() };
+    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, name: gameName(), winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null, ...(REMOTE.available() && { remote: REMOTE.holder() }) };
   }
   function onMessage(cid, m, reply, relayed) {
     if (!m || !m.t) return;
@@ -521,7 +521,7 @@
     go.classList.toggle('hidden', !pu); if (pu) { go.href = openUrl(S.playlist); go.textContent = t.openPlaylist(t.providers[S.playlist.provider] || ''); }
     const names = Object.values(S.players);
     $('pCount').textContent = `${names.length}/${S.cards.length}`;
-    $('chips').innerHTML = names.length ? names.map(p => `<button type="button" class="pill ${p === S.players[S.remote] ? 'holds' : ''}" data-card="${p.card + 1}" title="${esc(p === S.players[S.remote] ? t.remoteHost(p.name) : t.remoteHostGive)}${p.relayed ? ' · ' + esc(t.viaInternet) : ''}">${p === S.players[S.remote] ? icon('remote') : ''}${p.relayed ? icon('globe') : ''}${esc(p.name)} · #${p.card + 1}</button>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
+    $('chips').innerHTML = names.length ? names.map(p => !REMOTE.available() ? `<span class="pill"${p.relayed ? ` title="${esc(t.viaInternet)}"` : ''}>${p.relayed ? icon('globe') : ''}${esc(p.name)} · #${p.card + 1}</span>` : `<button type="button" class="pill ${p === S.players[S.remote] ? 'holds' : ''}" data-card="${p.card + 1}" title="${esc(p === S.players[S.remote] ? t.remoteHost(p.name) : t.remoteHostGive)}${p.relayed ? ' · ' + esc(t.viaInternet) : ''}">${p === S.players[S.remote] ? icon('remote') : ''}${p.relayed ? icon('globe') : ''}${esc(p.name)} · #${p.card + 1}</button>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
     const cur = currentPrize();
     $('prizeNow').innerHTML = cur !== null ? `${esc(t.playingFor)} <b>${esc(prizeLabel(cur))}</b>${PATUI.html(S.cfg.fmt, S.cfg.prizes[cur].pat)}` : `${icon('party-popper')} ${esc(t.allPrizesDone)}`;
     drawBanner(); REMOTE.draw();
@@ -696,18 +696,18 @@
     a.href = url; a.download = BACKUP.fileName(S.cfg.gameName, new Date().toLocaleDateString('sv')); a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000); toast(t.bkSaved, 5000);
   };
   $('bkLoad').onclick = $('bkLoadFirst').onclick = () => $('bkFile').click();
-  $('bkFile').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    const b = BACKUP.read(await f.text().catch(() => '')); e.target.value = '';
-    if (!b) return toast(t.bkBad, 8000, 'triangle-exclamation-point');
+  $('bkFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const text = await f.text().catch(() => ''); e.target.value = ''; loadSaved(text); };
+  function loadSaved(text) {
+    const b = BACKUP.read(text); if (!b) return toast(t.bkBad, 8000, 'triangle-exclamation-point');
     const load = async () => {
       S = { phase: 'setup', setupStep: 1, cfg: { ...DEFAULT_CFG, ...b.cfg }, playlist: b.playlist, kar: b.kar, msgs: { ...t.defaults, ...b.msgs } }; changing = false; save();
       if (window.Skin && Skin.valid(b.skin)) Skin.set(b.skin);
       await clearPhotos(); for (const p of b.photos) await addPhoto(p); drawThumbs(); drawReel();
       drawSetup(); goStep(1); toast(t.bkLoaded(b.playlist.tracks.length), 5000);
     };
-    if (S.playlist || photos.length) ask(t.bkAskTitle, t.bkAsk, load); else load();
-  };
+    if (S.phase === 'game') ask(t.endGame, t.endConfirm, () => { endGame(); $('thanks').classList.add('hidden'); load(); });   // chosen on the landing page with a game still going
+    else if (S.playlist || photos.length) ask(t.bkAskTitle, t.bkAsk, load); else load();
+  }
   $('phoneSave').onclick = () => $('bkSave').click();
   $('stepBack').onclick = () => goStep(S.setupStep - 1); $('stepNext').onclick = () => goStep(S.setupStep + 1);
   $('stepper').onclick = e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) goStep(+b.dataset.go); };
@@ -731,7 +731,7 @@
   // leaving keeps the saved game (reopening host.html resumes it), but players drop until then
   $('homeLink').onclick = e => { if (S.phase !== 'game') return; e.preventDefault(); ask(t.leaveTitle, t.leaveHost, () => location.href = $('homeLink').href); };
   // the game's data (playlist, cards, players, karaoke, settings, messages) goes away with it; the photos (IndexedDB), the language and the skin stay
-  $('endBtn').onclick = () => ask(t.endGame, t.endConfirm, () => {
+  function endGame() {
     STATS.track('game_ended', { songs: S.played.length, players: Object.keys(S.players || {}).length, minutes: Math.round((Date.now() - (S.started || Date.now())) / 60000),
       prizesWon: Object.keys(S.awarded || {}).length, mode: S.mode || 'manual', claims: (S.claims || []).length, ext: EXT.on, provider: (S.playlist && S.playlist.provider) || 'unknown', fmt: S.cfg.fmt });
     net && net.broadcast({ t: 'over' }); setTimeout(() => { net && net.close(); net = null; }, 500); roomLoading(false);
@@ -739,7 +739,8 @@
     $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); document.body.classList.remove('ingame'); drawTitle(false); drawSetup(); goStep(1); drawExt(); drawAmazonHint();
     store.del(KEY);   // last: drawing the setup saves it
     $('thanks').classList.remove('hidden');
-  });
+  }
+  $('endBtn').onclick = () => ask(t.endGame, t.endConfirm, endGame);
   $('rateExt').href = extStoreUrl;
   $('shareApp').onclick = () => {
     const url = `https://mecabingo.es/${lang}/`;
@@ -758,7 +759,10 @@
   REMOTE.init({ state: () => S, controls: () => ({ music: EXT.on && !EXT.lost, playing: EXT.playing && !startShown(), mark: S.mode !== 'auto' || !EXT.on || EXT.lost }),
     control: ctl, mark: i => markSong(i), undo: undoSong, changed() { save(); drawGame(); net && net.broadcast(publicState()); } });
   if (window.Events) Events.restore();
-  texts(); loadPhotos();
+  texts(); const photosIn = loadPhotos();
+  // a saved game chosen on the landing page: /host.html?load=1, with the file in js/handoff.js
+  if (new URLSearchParams(location.search).has('load')) { const u = new URL(location.href); u.searchParams.delete('load'); history.replaceState(null, '', u.pathname + u.search);
+    HANDOFF.take().then(async text => { await photosIn; loadSaved(text || ''); }); }
   if (S.phase === 'game' && S.code) startGame(); else {
     S.phase = 'setup'; drawSetup(); goStep(S.setupStep);
     // link pasted on the landing page: /host.html?playlist=…

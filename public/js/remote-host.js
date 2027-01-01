@@ -1,10 +1,12 @@
 // Host side of the remote: one player runs the music, the lyrics and the karaoke of this screen from their phone (js/remote-play.js).
 // This page decides everything: who has it, and whether an order comes from them. Phones only ask, and never get the title of the song.
+// Only in automatic mode: in a manual game the host plays the music somewhere else, so there is nothing to run from here.
 // A phone is known to the others by its card number, never by its device id, which would let them pass for it.
 (function () {
   const { $, icon, esc, toast } = FX, GONE_MS = 60000;
   let H = null, lines = new Map(), offer = null, ask = null, sent = '', goneT = 0;   // lines: device -> { cid, reply }; offer, ask: devices
   const T = () => I18N.get(document.documentElement.lang), S = () => H.state();
+  const available = () => S().mode === 'auto';
   const player = dev => dev && S().players && S().players[dev];
   const tell = (dev, m) => { const l = lines.get(dev); if (l) l.reply(m); };
   const seen = dev => { const p = player(dev); return p ? { card: p.card + 1, name: p.name } : null; };
@@ -17,7 +19,7 @@
       ask: seen(ask), offer: seen(offer), players: Object.keys(s.players).filter(d => d !== s.remote && lines.has(d)).map(seen) };
   }
   function sync() {
-    if (S().phase !== 'game' || !S().remote) return;
+    if (S().phase !== 'game' || !available() || !S().remote) return;
     const m = view(), key = JSON.stringify(m); if (key === sent || !lines.has(S().remote)) return;
     sent = key; tell(S().remote, m);
   }
@@ -33,7 +35,7 @@
   }
   // from: who offers it, for the phone's dialog; from this screen, nobody
   function offerTo(dev, from) {
-    if (!player(dev) || dev === S().remote || !lines.has(dev)) return;
+    if (!available() || !player(dev) || dev === S().remote || !lines.has(dev)) return;
     if (ask === dev) { setHolder(dev); return; }   // they already said they want it
     endOffer(); offer = dev; tell(dev, { t: 'offer', from: from || '' }); draw(); sync();
   }
@@ -44,6 +46,7 @@
   }
 
   function order(dev, m, reply) {
+    if (!available()) return;
     const s = S(), mine = s.remote === dev;
     if (m.do === 'ask') { if (!mine) { endAsk(true); ask = dev; draw(); sync(); } return; }
     if (m.do === 'take') { if (offer === dev) setHolder(dev); return; }
@@ -63,7 +66,7 @@
 
   // the box next to the players: who has it, who asks for it, and how to give it or take it back
   function draw() {
-    const box = $('remoteBox'), s = S(), on = s.phase === 'game' && Object.keys(s.players || {}).length > 0; box.classList.toggle('hidden', !on); if (!on) return;
+    const box = $('remoteBox'), s = S(), on = s.phase === 'game' && available() && Object.keys(s.players || {}).length > 0; box.classList.toggle('hidden', !on); if (!on) return;
     const t = T(), has = player(s.remote), asks = player(ask), waits = player(offer), btn = (act, text, cls) => `<button class="btn ${cls || ''}" type="button" data-act="${act}">${esc(text)}</button>`;
     const say = (title, text, btns) => { box.innerHTML = `<b>${icon('remote')} ${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ''}${btns ? `<div class="row">${btns}</div>` : ''}`; };
     if (asks) say(t.remoteAsks(asks.name), has ? t.remoteHost(has.name) : '', btn('give', t.remoteGive, 'cy') + btn('deny', t.notNow));
@@ -84,6 +87,6 @@
     start() { lines = new Map(); offer = ask = null; sent = ''; watchGone(); draw(); },
     joined(dev, cid, reply) { lines.set(dev, { cid, reply }); sent = ''; watchGone(); draw(); sync(); if (offer === dev) tell(dev, { t: 'offer', from: '' }); },
     left(cid) { for (const [dev, l] of lines) if (l.cid === cid) { lines.delete(dev); if (offer === dev) offer = null; if (ask === dev) ask = null; } watchGone(); draw(); },
-    holder: () => seen(S().remote), order, draw
+    available, holder: () => seen(S().remote), order, draw
   };
 })();

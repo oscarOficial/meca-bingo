@@ -81,6 +81,7 @@ input::placeholder{color:var(--ink-soft);opacity:1}
 .paste>div{display:flex;flex-wrap:wrap;gap:10px}
 .paste input{flex:1 1 240px}
 .paste .btn{min-height:52px;padding-inline:26px}
+.more{display:flex;flex-wrap:wrap;gap:0 24px}.more>*{min-height:40px;padding:9px 0;line-height:22px}.more button{border:0;background:none;text-decoration:underline;font-weight:700;text-align:left}.more button:hover{color:var(--red)}
 .join{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .join input{width:112px;height:48px;font-weight:700;text-transform:uppercase}
 .small{font-size:15px}

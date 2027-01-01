@@ -25,6 +25,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
   - `src/playlist.js` – reads a public playlist (no login) and returns its songs
   - `src/lyrics.js` – the lyrics of the song playing, from [LRCLIB](https://lrclib.net), for the host's lyrics panel
   - `public/js/backup.js` – the prepared game as a file: what it carries and what is accepted when it is loaded
+  - `public/js/handoff.js` – takes a saved game chosen on the landing page to the host page, inside the browser
   - `public/js/karaoke-*.js` – karaoke: matching songs with videos, preparing them in the setup, and the video panel of the game
   - `public/js/remote-host.js`, `public/js/remote-play.js` – the remote on a player's phone: the host's side, which decides who has it, and the player's
 
@@ -39,7 +40,7 @@ LINE / 2 LINES / BINGO. The host's screen checks every call automatically.
 | Song length | Whole song, 30 / 45 / 60 / 90 s (timer reminds the host) |
 | Players | Up to 30 |
 | Lyrics | A button on the game screen opens the lyrics of the song playing, big enough for a TV (it gives the song away, so it stays closed until the host opens it). In time with the music, line by line, with the extension and a web player; otherwise the whole lyrics |
-| Remote | One player at a time can run the music, the lyrics and the karaoke of the host's screen from their phone, without ever seeing the title. The host gives it by tapping a player and can take it back; players pass it to each other or ask for it. Previous, pause and next need the extension; without it, the songs are marked by hand from the phone |
+| Remote | In automatic mode, one player at a time can run the music, the lyrics and the karaoke of the host's screen from their phone, without ever seeing the title. The host gives it by tapping a player and can take it back; players pass it to each other or ask for it. If the extension stops answering, the songs are marked by hand from the phone. A manual game has no remote |
 | Extra songs | In step 1 of the setup, songs the playlist lacks can be added by hand (title, artist and an optional YouTube karaoke link) and taken out again |
 | Karaoke | Optional. A button next to the lyrics stops the music and shows the karaoke video of the song playing, from YouTube. The host copies the songs, turns them into a YouTube playlist (public or unlisted, first 100 videos) with TuneMyMusic and pastes its link; the game matches songs and videos |
 | Save the game | In step 1 of the setup, the prepared game (songs, karaoke, prizes, messages, photos and skin) can be saved to a file and loaded later, here or on another computer. On a phone, manual mode can be hosted right there; automatic mode (which needs the extension) can only be prepared and saved |
