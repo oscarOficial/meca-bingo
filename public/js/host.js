@@ -428,7 +428,7 @@
   function publicState() {
     const cur = currentPrize();
     const prizes = S.cfg.prizes.map((p, k) => ({ name: prizeTitle(k), pat: p.pat }));
-    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, name: gameName(), winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null, remote: REMOTE.holder() };
+    return { t: 'state', lang, skin: window.Skin ? Skin.get() : undefined, event: window.Events ? Events.get() : null, prize: cur, prizes, fmt: S.cfg.fmt, name: gameName(), winners: Object.fromEntries(Object.entries(S.awarded).map(([k, v]) => [k, v.names])), over: cur === null, ...(REMOTE.available() && { remote: REMOTE.holder() }) };
   }
   function onMessage(cid, m, reply, relayed) {
     if (!m || !m.t) return;
@@ -521,7 +521,7 @@
     go.classList.toggle('hidden', !pu); if (pu) { go.href = openUrl(S.playlist); go.textContent = t.openPlaylist(t.providers[S.playlist.provider] || ''); }
     const names = Object.values(S.players);
     $('pCount').textContent = `${names.length}/${S.cards.length}`;
-    $('chips').innerHTML = names.length ? names.map(p => `<button type="button" class="pill ${p === S.players[S.remote] ? 'holds' : ''}" data-card="${p.card + 1}" title="${esc(p === S.players[S.remote] ? t.remoteHost(p.name) : t.remoteHostGive)}${p.relayed ? ' · ' + esc(t.viaInternet) : ''}">${p === S.players[S.remote] ? icon('remote') : ''}${p.relayed ? icon('globe') : ''}${esc(p.name)} · #${p.card + 1}</button>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
+    $('chips').innerHTML = names.length ? names.map(p => !REMOTE.available() ? `<span class="pill"${p.relayed ? ` title="${esc(t.viaInternet)}"` : ''}>${p.relayed ? icon('globe') : ''}${esc(p.name)} · #${p.card + 1}</span>` : `<button type="button" class="pill ${p === S.players[S.remote] ? 'holds' : ''}" data-card="${p.card + 1}" title="${esc(p === S.players[S.remote] ? t.remoteHost(p.name) : t.remoteHostGive)}${p.relayed ? ' · ' + esc(t.viaInternet) : ''}">${p === S.players[S.remote] ? icon('remote') : ''}${p.relayed ? icon('globe') : ''}${esc(p.name)} · #${p.card + 1}</button>`).join('') : `<span class="mut">${esc(t.noPlayers)}</span>`;
     const cur = currentPrize();
     $('prizeNow').innerHTML = cur !== null ? `${esc(t.playingFor)} <b>${esc(prizeLabel(cur))}</b>${PATUI.html(S.cfg.fmt, S.cfg.prizes[cur].pat)}` : `${icon('party-popper')} ${esc(t.allPrizesDone)}`;
     drawBanner(); REMOTE.draw();
