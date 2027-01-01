@@ -892,10 +892,10 @@ def run():
             check('player blocked: Wi-Fi box over the card with its two buttons, inside the screen', r == {'over': True, 'step': 'wifi', 'buttons': 2, 'inside': True} and player.is_visible('.cell'), str(r))
             shot(player, 'player-blocked-phone'); page_checks(player, 'player blocked (phone)', card=True)
             part('host'); T = "I18N.get(document.documentElement.lang)"
-            check('host: notice says a player cannot get in and what to do', host.is_visible('#netHelp') and host.evaluate(f"document.getElementById('netHelpText').textContent === {T}.playerBlocked && document.getElementById('netHelpHint').textContent.includes({T}.needHelp)"), host.inner_text('#netHelp'))
+            check('host: notice says a player cannot get in and what to do', host.is_visible('#netHelp') and host.evaluate(f"document.getElementById('netHelpText').textContent === {T}.playerBlocked && document.getElementById('netHelpHint').textContent.includes({T}.useInternet)"), host.inner_text('#netHelp'))
             shot(host, 'host-player-blocked'); page_checks(host, 'host player blocked')
             host.click('#netHelpOk'); check('host: the notice can be closed', not host.is_visible('#netHelp')); part('player')
-            # the player asks for help: in through our server (faked), same card, and the host sees which way
+            # the player chooses the internet: in through our server (faked), same card, and the host sees which way
             player.click('#blockedHelp'); time.sleep(0.15)
             check('player help: says it is connecting over the internet', player.get_attribute('#blocked', 'data-step') == 'relay' and player.is_visible('#blocked'))
             settle(player, "document.getElementById('blocked').classList.contains('hidden')"); time.sleep(0.2)
