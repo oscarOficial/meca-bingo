@@ -499,7 +499,7 @@
   function blockedNotice(on) {
     clearTimeout(blockedT); if (on) blockedT = setTimeout(() => blockedNotice(false), 45000); else blockedSeen = false;
     $('netHelp').classList.toggle('hidden', !on || blockedSeen);
-    $('netHelpText').textContent = t.playerBlocked; $('netHelpHint').textContent = t.playerBlockedHint(t.needHelp);
+    $('netHelpText').textContent = t.playerBlocked; $('netHelpHint').textContent = t.playerBlockedHint(t.useInternet);
   }
   $('netHelpOk').onclick = () => { blockedSeen = true; $('netHelp').classList.add('hidden'); };
   addEventListener('offline', () => { offline = true; drawBanner(); });
@@ -508,7 +508,7 @@
   function drawBanner() {
     if (S.phase !== 'game') return;
     const auto = S.mode === 'auto', mb = $('modeBanner');
-    const warn = offline || (netDown && !relayUp) ? t.roomOffline : netDown ? t.roomRelayOnly(t.needHelp) : !auto ? '' : !EXT.on ? t.autoNoExt : EXT.lost ? t.extNoAnswer
+    const warn = offline || (netDown && !relayUp) ? t.roomOffline : netDown ? t.roomRelayOnly(t.useInternet) : !auto ? '' : !EXT.on ? t.autoNoExt : EXT.lost ? t.extNoAnswer
       : EXT.signedOut ? t.signInPlayer(t.providers[EXT.signedOut] || EXT.signedOut) : EXT.needPlay && EXT.player ? t.pressPlay(playerName()) : EXT.player === false && S.musicStarted ? t.playerClosed(playerName())
       : EXT.player === false && !startShown() ? t.noPlayer : '';
     mb.className = 'modebanner ' + (warn ? 'warn' : auto ? 'auto' : 'manual');
