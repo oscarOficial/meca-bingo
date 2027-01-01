@@ -44,7 +44,7 @@
     $('blockedTips').innerHTML = step === 'wifi' ? t.blockedSteps(t.onWifi).map(x => `<li>${esc(x)}</li>`).join('') : step === 'failed' ? t.failedTips.map(([x, y]) => `<li><b>${esc(x)}</b>${esc(y)}</li>`).join('') : '';
     set('blockedAgain', step === 'wifi' && again && !retrying && t.blockedAgain);
     set('blockedRetry', { wifi: retrying ? t.retrying : t.onWifi, failed: t.tryAgain }[step]); $('blockedRetry').disabled = retrying;
-    set('blockedHelp', { wifi: t.needHelp, relay: t.preferWifi }[step]);
+    set('blockedHelp', { wifi: t.useInternet, relay: t.preferWifi }[step]);
     set('blockedNote', step === 'wifi' ? t.relayNote : step === 'failed' && NET.debug && failure);
     b.className = 'blocked' + (over ? ' over' : '') + (stuck ? '' : ' hidden');
     document.querySelector('.wrap').classList.toggle('stuck', !!stuck && !over);
