@@ -536,7 +536,7 @@ def remote_checks(browser, base):
     rc.route('https://www.youtube.com/**', lambda r: r.fulfill(content_type='text/javascript', body=YT_FAKE))
     h = watch(rc.new_page()); h.set_default_timeout(8000); h.goto(base + '/host.html?net=local'); ready(h)
     h.click('#tOrPaste'); h.fill('#paste', '\n'.join(songs)); h.click('#useList'); settle(h, "!document.getElementById('step2').classList.contains('hidden')")
-    h.evaluate("""(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = 4; s.cfg.maxPlayers = 6; s.cfg.moment = 0;
+    h.evaluate("""(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.setupStep = 4; s.cfg.mode = 'auto'; s.cfg.maxPlayers = 6; s.cfg.moment = 0;
       s.kar = { ...s.kar, rows: s.playlist.tracks.map((t, i) => i === 7 ? { id: 'video000007', name: 'Karaoke', state: 'ok' } : { id: '', name: '', state: 'none' }) }; localStorage.setItem('meca-host', JSON.stringify(s)); })()""")
     h.reload(); ready(h); h.click('#create'); settle(h, "document.body.classList.contains('ingame')")
     state = lambda js: h.evaluate(f"(S => {js})(JSON.parse(localStorage.getItem('meca-host')))")
@@ -558,6 +558,8 @@ def remote_checks(browser, base):
     check('remote: the lyrics open on the host, and neither they nor the title are on the phone', r[0] and 'second line' not in r[1] and 'Secret Tune' not in a.inner_text('#remote'), str(r[0]))
     act(a, 'karaoke'); wait(700); r = h.evaluate('[LYRICS.isOpen(), KARAOKE.isOpen()]'); check('remote: karaoke opens on the host in place of the lyrics', r == [False, True], str(r))
     act(a, 'karaoke'); wait(600); check('remote: karaoke closed from the phone', not h.evaluate('KARAOKE.isOpen()'))
+    # an order from a phone that does not have it, sent as its own page would
+    n = state('S.played.length'); l.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'undo'; document.getElementById('remote').append(b); b.click(); b.remove(); })()"); wait(); check('remote: orders of a player who does not have it do nothing', n == 1 and state('S.played.length') == n and mine() == ['Ana'], f"{n} {state('S.played.length')}")
     act(a, 'undo'); wait(400); check('remote: the last song can be undone', state('S.played') == [], str(state('S.played')))
     h.evaluate(EXT_FAKE); a.wait_for_selector('#remote [data-act=next]'); act(a, 'next'); act(a, 'toggle'); act(a, 'prev'); r = h.evaluate('__orders'); check('remote: with the extension, its buttons run the music of the host', r == ['next', 'toggle', 'prev'], str(r))
     for dev, (w, ht) in DEVICES.items():
@@ -569,13 +571,15 @@ def remote_checks(browser, base):
     act(l, 'ask'); check('remote: whoever has it is told who asks for it', 'Leo' in a.inner_text('#rask') and mine() == ['Ana']); act(a, 'deny'); check('remote: not now, and it can be asked again', mine() == ['Ana'] and l.is_enabled('#rbar [data-act=ask]'))
     act(l, 'ask'); act(a, 'give'); check('remote: given to the one who asked', mine() == ['Leo'], str(mine()))
     act(l, 'open'); act(l, 'pass'); shot(l, 'player-remote-pass-phone'); page_checks(l, 'player remote pass (phone)'); l.click('.rlist [data-card="3"]'); wait(); was = mine(); act(e, 'take'); check('remote: passed to another player, once they take it', was == ['Leo'] and mine() == ['Eva'], f'{was} {mine()}')
-    # an order from a phone that does not have it, sent as its own page would
-    act(e, 'open'); act(e, 'mark'); e.click('.rsong >> nth=3'); act(e, 'yes'); wait(600); act(e, 'close')
-    n = state('S.played.length'); a.evaluate("(() => { const b = document.createElement('button'); b.dataset.act = 'undo'; document.getElementById('remote').append(b); b.click(); b.remove(); })()"); wait(); check('remote: orders of a player who does not have it do nothing', n == 1 and state('S.played.length') == n and mine() == ['Eva'], f"{n} {state('S.played.length')}")
     e.reload(); e.wait_for_selector('#rbar.mine'); h.reload(); ready(h); wait(1500); check('remote: it stays with its player after a reload of the phone and of the host', mine() == ['Eva'], str(mine()))
     part('host'); shot(h, 'host-remote-desktop'); page_checks(h, 'host with a player holding the remote (desktop)'); check('host: says who has the remote', 'Eva' in h.inner_text('#remoteBox'), h.inner_text('#remoteBox'))
     h.set_viewport_size({'width': DEVICES['phone-small'][0], 'height': DEVICES['phone-small'][1]}); wait(); page_checks(h, 'host with a player holding the remote (phone-small)'); h.set_viewport_size({'width': 1366, 'height': 850})
     act(h, 'back'); check('host: takes the remote back', mine() == [] and not e.is_visible('#remote'), str(mine())); part('player')
+    # the same game as a manual one, with somebody who already had the remote
+    h.evaluate("(() => { const s = JSON.parse(localStorage.getItem('meca-host')); s.mode = 'manual'; s.remote = Object.keys(s.players)[0]; localStorage.setItem('meca-host', JSON.stringify(s)); })()"); h.reload(); ready(h)
+    for p in phones.values(): p.reload(); p.wait_for_selector('.cell')
+    wait(1500); got = [h.is_visible('#remoteBox'), h.locator('#chips button').count(), h.locator('#chips .pill').count()] + [p.is_visible('#rbar') for p in phones.values()]
+    check('remote: a manual game has none, on the host or on the phones', got == [False, 0, 3, False, False, False], str(got))
     rc.close()
 
 def shot(page, name, full=False):

@@ -74,7 +74,7 @@
 
   window.REMOTE = {
     init(h) { H = h; ['rbar', 'remote', 'rask'].forEach(id => { $(id).onclick = act; }); addEventListener('keydown', e => { if (e.key === 'Escape' && screen) { screen = screen === 'main' ? null : 'main'; draw(); } }); },
-    // after every state of the game: who has it now (undefined from a host that has no remote)
+    // after every state of the game: who has it now (undefined when the game has no remote: a manual one)
     state(now) {
       const was = mine; holder = now; mine = !!(now && H.card() && now.card === H.card().no);
       if (mine !== was) { screen = null; v = mine ? v : null; asked = false; offer = null; closedAsk = 0; if (mine) toast(() => T().remoteNow, 4000, 'remote'); else if (H.connected()) toast(() => T().remoteGone, 4000, 'remote'); }
